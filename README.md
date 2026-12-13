@@ -1,11 +1,12 @@
-# iOS 27 词典（ioshub-web）
+# iOSHUB（ioshub-web）
 
-一个给 iOS 原生开发 / AI Builder 用的**术语词典**：把「组件名 · 外观状态 · 实现名」三层拆开对照，每个词条配一个前端手写的可交互演示（不是截图）。当前收录 **266 个词条 / 266 个演示**，覆盖 8 个分类。
+一个给 iOS 原生开发 / AI Builder 用的**术语词典**：把「组件名 · 外观状态 · 实现名」三层拆开对照，每个词条配一个前端手写的可交互演示（不是截图）。当前收录 **266 个词条 / 266 个演示**，覆盖 8 个分类，提供中文与英文两个版本。
 
 - 视觉语言参考 [coss.com/ui](https://coss.com/ui)：中性画布、细线框、技术网格、克制的微圆角，橙色只作为品牌强调。
 - 主题支持 Light / Dark，默认跟随系统并记住用户选择；全站通过 `--ds-*` semantic token 切换。
 - 设计规范页：仅本地开发环境可访问 `/design`，包含基础 token、组件、模块模板、空状态、深色模式与 Token 总表，不进入生产站点。
 - 液态玻璃（Liquid Glass）：自研零依赖实现，见 `src/components/LiquidGlass.tsx`；站点导航与分类条使用半透明磨砂玻璃。
+- 国际化：使用 `i18next` + `react-i18next`，中文在 `/`，英文在 `/en`，语言选择会写入 `localStorage`。
 
 ## 快速开始
 
@@ -16,6 +17,7 @@ pnpm build        # tsc -b && vite build → dist/
 pnpm preview      # 本地预览产物
 pnpm typecheck
 pnpm check:content   # 词条 / demo 完整性校验
+pnpm check:i18n      # 266 条词条的英文内容契约校验
 ```
 
 Node ≥ 20，pnpm ≥ 9。
@@ -30,6 +32,8 @@ src/
     categories.ts  八个一级分类
     designTokens.ts  设计系统 token 对照数据
     entries/*.ts   词条内容，按分类分文件，自动收集
+    i18n/          英文词条正文、分类与 demo 文案映射
+  i18n/            i18next 初始化与中英文 UI 文案
   demos/
     kit.tsx        iOS mini UI 积木库（所有 demo 共用）
     anim.css       demo 动画类（demo-in-* 入场 / demo-loop-* 循环）
@@ -52,14 +56,23 @@ scripts/check-content.mjs   内容校验
 
 1. 读 `docs/authoring.md`。
 2. 在 `src/data/entries/<分类>.ts` 加一个 `Entry` 对象，`id` 用 kebab-case。
-3. 在 `src/demos/<分类>.tsx` 加 `'entry-id': () => (...)`，用 `kit.tsx` 的积木拼，设计宽度 360px。
-4. 跑 `pnpm typecheck && pnpm check:content`。
+3. 在 `src/data/i18n/entries/<分类>.ts` 加同 id 的英文内容。
+4. 在 `src/demos/<分类>.tsx` 加 `'entry-id': () => (...)`，用 `kit.tsx` 的积木拼，设计宽度 360px。
+5. 若新增 demo 文案，补充 `src/data/i18n/demo.ts`。
+6. 跑 `pnpm typecheck && pnpm check:content && pnpm check:i18n`。
 
 数据与 demo 都通过 `import.meta.glob` 自动收集，不需要改索引文件。
 
 ## 跨平台扩展
 
 Android 原生、HarmonyOS 与华米 OV 的组件实现方式、公开资料边界、统一数据契约和分期方案见 `docs/platform-plan.md`。
+
+## 国际化
+
+- 英文路由：`/en`、`/en/c/:categoryId`、`/en/entry/:entryId`、`/en/categories`、`/en/saved`。
+- UI 文案在 `src/i18n/resources.ts`；词条正文在 `src/data/i18n/entries/*.ts`；demo 界面文案在 `src/data/i18n/demo.ts`。
+- 中文页显示「中文名 + 英文小字」；英文页只显示英文标题，不重复中文小字。
+- `pnpm check:i18n` 会校验 266 条词条的 quote / summary / detail / states / API / prompt / pitfalls / confusable 覆盖与英文完整性。
 
 ## 液态玻璃实现要点
 

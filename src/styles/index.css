@@ -225,18 +225,20 @@ a {
 }
 .brand-copy {
   display: grid;
-  gap: 1px;
+  gap: 4px;
+  padding-top: 1px;
   line-height: 1;
 }
 .brand-copy strong {
   font-size: 13.5px;
   font-weight: 650;
+  line-height: 1;
   letter-spacing: -0.01em;
 }
 .brand-copy small {
   font-family: var(--ds-font-mono);
   font-size: 8.5px;
-  line-height: 1.1;
+  line-height: 1;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ds-text-3);
@@ -339,7 +341,8 @@ a {
   color: var(--ds-text);
 }
 
-.theme-toggle {
+.theme-toggle,
+.language-toggle {
   width: 34px;
   height: 34px;
   flex: 0 0 auto;
@@ -353,7 +356,18 @@ a {
   transition: color 0.16s var(--ease), background-color 0.16s var(--ease),
     border-color 0.16s var(--ease), transform 0.16s var(--ease);
 }
-.theme-toggle:hover {
+.language-toggle {
+  width: auto;
+  min-width: 34px;
+  padding: 0 8px;
+  font-family: var(--ds-font-mono);
+  font-size: 10.5px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+.theme-toggle:hover,
+.language-toggle:hover {
   color: var(--ds-text);
   border-color: var(--ds-line-strong);
   background: var(--ds-surface-subtle);
@@ -364,7 +378,8 @@ a {
 .theme-toggle:hover svg {
   transform: rotate(-12deg);
 }
-.theme-toggle:active {
+.theme-toggle:active,
+.language-toggle:active {
   transform: scale(0.94);
 }
 
@@ -1490,6 +1505,7 @@ a {
   }
   .site-chrome,
   .nav-search,
+  .language-toggle,
   .theme-toggle {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -1511,6 +1527,7 @@ a {
   }
   .site-chrome,
   .nav-search,
+  .language-toggle,
   .theme-toggle {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;

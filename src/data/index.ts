@@ -1,5 +1,6 @@
 import type { Entry, CategoryId } from './types'
 import { categories, categoryMap } from './categories'
+import { localizeEntry } from './i18n'
 
 export { categories, categoryMap }
 export type { Entry, CategoryId }
@@ -21,6 +22,10 @@ export const entryMap = new Map(entries.map((e) => [e.id, e]))
 
 export function getEntry(id: string) {
   return entryMap.get(id)
+}
+
+export function localizedEntries(locale: 'zh' | 'en') {
+  return locale === 'en' ? entries.map((entry) => localizeEntry(entry, locale)) : entries
 }
 
 /** 按分类分组，组内保持声明顺序 */
@@ -46,11 +51,12 @@ export function groupBySub(items: Entry[]) {
 }
 
 /** 搜索：名称、英文名、中文名、别名、摘要、标签、API 名 */
-export function searchEntries(q: string) {
+export function searchEntries(q: string, locale: 'zh' | 'en' = 'zh') {
   const query = q.trim().toLowerCase()
   if (!query) return []
   const terms = query.split(/\s+/).filter(Boolean)
-  return entries
+  const list = localizedEntries(locale)
+  return list
     .map((e) => {
       const hay = [
         e.name,

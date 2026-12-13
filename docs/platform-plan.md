@@ -1,7 +1,7 @@
 # Android / HarmonyOS 组件词典扩展方案
 
 > 调研截止：2026-12-13  
-> 目标：在现有 iOS 27 词典之外，增加 Android 原生、鸿蒙以及华米 OV 的组件词典和可交互预览。  
+> 目标：在现有 iOSHUB 之外，增加 Android 原生、鸿蒙以及华米 OV 的组件词典和可交互预览。
 > 结论先行：**Android 用 Material 3 做行为与结构基座；HarmonyOS 独立成一个平台；HyperOS / ColorOS / OriginOS 在没有公开通用控件 API 的前提下，只做“有出处的视觉皮肤”，不伪造官方组件名。**
 
 ## 1. 边界与结论

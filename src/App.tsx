@@ -8,6 +8,7 @@ import { EntryPage } from './pages/EntryPage'
 import { SavedPage } from './pages/SavedPage'
 import { useLocalStorage } from './lib/useLocalStorage'
 import { useTheme } from './lib/useTheme'
+import { stripLocale, useLocale } from './lib/useLocale'
 import { categoryMap, entries } from './data'
 import type { CategoryId } from './data/types'
 
@@ -25,19 +26,21 @@ const chromeGlass: CSSProperties = {
 export function App() {
   const [saved, setSaved] = useLocalStorage<string[]>('ioshub:saved', [])
   const { theme, toggleTheme } = useTheme()
+  const { t, path } = useLocale()
   const location = useLocation()
+  const routePath = stripLocale(location.pathname)
   const counts = useMemo(() => {
     const map: Record<string, number> = {}
     for (const entry of entries) map[entry.category] = (map[entry.category] ?? 0) + 1
     return map
   }, [])
-  const categorySlug = location.pathname.match(/^\/c\/([^/]+)/)?.[1]
+  const categorySlug = routePath.match(/^\/c\/([^/]+)/)?.[1]
   const activeCategory =
     categorySlug && categoryMap[categorySlug as CategoryId] ? (categorySlug as CategoryId) : 'all'
   const showChipBar =
-    location.pathname === '/' ||
-    location.pathname === '/categories' ||
-    location.pathname.startsWith('/c/')
+    routePath === '/' ||
+    routePath === '/categories' ||
+    routePath.startsWith('/c/')
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
@@ -63,10 +66,15 @@ export function App() {
         <div className="route-stage" key={`${location.pathname}${location.search}`}>
           <Routes location={location}>
             <Route path="/" element={<CatalogPage saved={saved} onToggleSave={toggleSave} />} />
+            <Route path="/en" element={<CatalogPage saved={saved} onToggleSave={toggleSave} />} />
             <Route path="/c/:categoryId" element={<CatalogPage saved={saved} onToggleSave={toggleSave} />} />
+            <Route path="/en/c/:categoryId" element={<CatalogPage saved={saved} onToggleSave={toggleSave} />} />
             <Route path="/categories" element={<CategoriesPage />} />
+            <Route path="/en/categories" element={<CategoriesPage />} />
             <Route path="/saved" element={<SavedPage saved={saved} onToggleSave={toggleSave} />} />
+            <Route path="/en/saved" element={<SavedPage saved={saved} onToggleSave={toggleSave} />} />
             <Route path="/entry/:entryId" element={<EntryPage saved={saved} onToggleSave={toggleSave} />} />
+            <Route path="/en/entry/:entryId" element={<EntryPage saved={saved} onToggleSave={toggleSave} />} />
             {DesignSystemPage ? (
               <Route
                 path="/design"
@@ -77,20 +85,18 @@ export function App() {
                 }
               />
             ) : null}
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<Navigate to={path('/')} replace />} />
           </Routes>
         </div>
       </div>
       <footer className="site-footer">
         <div className="site-footer-inner">
           <div className="footer-brand">
-            <strong>iOS 27 词典</strong>
-            <span>组件名 · 外观状态 · 实现名</span>
+            <strong>{t('footer.brand')}</strong>
+            <span>{t('footer.tagline')}</span>
           </div>
           <div className="footer-meta">
-            <span>
-              内容参考 Apple HIG 与 WWDC26；演示为前端手写还原，非官方截图。
-            </span>
+            <span>{t('footer.note')}</span>
           </div>
         </div>
       </footer>

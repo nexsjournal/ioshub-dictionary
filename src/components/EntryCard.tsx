@@ -3,6 +3,8 @@ import { Star } from 'lucide-react'
 import type { Entry } from '../data/types'
 import { DemoStage } from '../demos/DemoStage'
 import { getDemo } from '../demos/registry'
+import { useLocale } from '../lib/useLocale'
+import { LocalizedDemo } from './LocalizedDemo'
 
 export function EntryCard({
   entry,
@@ -14,22 +16,23 @@ export function EntryCard({
   onToggleSave: (id: string) => void
 }) {
   const Demo = getDemo(entry.demo)
+  const { locale, t, path } = useLocale()
   return (
     <article className="entry-card">
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
         <Link
-          to={`/entry/${entry.id}`}
+          to={path(`/entry/${entry.id}`)}
           className="entry-card-link"
         >
           <h3>
-            {entry.zh}
-            <span>{entry.name}</span>
+            {locale === 'en' ? entry.name : entry.zh}
+            {locale === 'zh' ? <span>{entry.name}</span> : null}
           </h3>
         </Link>
         <button
           type="button"
           className="save-button"
-          aria-label={saved ? '取消收藏' : '收藏'}
+          aria-label={saved ? t('entry.cancelSave') : t('entry.save')}
           aria-pressed={saved}
           data-saved={saved || undefined}
           onClick={(e) => {
@@ -41,17 +44,21 @@ export function EntryCard({
         </button>
       </div>
       <Link
-        to={`/entry/${entry.id}`}
+        to={path(`/entry/${entry.id}`)}
         className="entry-card-body"
       >
         <p className="card-quote">{entry.quote}</p>
         {Demo ? (
           <DemoStage compact paused>
-            <Demo />
+            <LocalizedDemo>
+              <Demo />
+            </LocalizedDemo>
           </DemoStage>
         ) : (
           <div className="demo-stage" data-compact="true">
-            <span style={{ fontSize: 12, color: 'var(--ds-text-3)' }}>演示待补充</span>
+            <span style={{ fontSize: 12, color: 'var(--ds-text-3)' }}>
+              {t('entry.demoPending')}
+            </span>
           </div>
         )}
       </Link>

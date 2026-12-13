@@ -182,7 +182,7 @@ function ThemePreview({ theme }: { theme: 'light' | 'dark' }) {
       <div className="ds-theme-sample-nav">
         <span className="ds-theme-sample-brand">
           <img src="/logo.svg" alt="" width={20} height={20} />
-          iOS 27 词典
+          iOSHUB
         </span>
         <span className="ds-theme-sample-links">词典　分类　规范</span>
       </div>
@@ -212,9 +212,9 @@ export function DesignSystemPage() {
   const [activeGroup, setActiveGroup] = useState(tokenGroups[0] ?? 'Color')
 
   useEffect(() => {
-    document.title = '设计规范 · iOS 27 词典'
+    document.title = '设计规范 · iOSHUB'
     return () => {
-      document.title = 'iOS 27 词典 · iOSHub'
+      document.title = 'iOSHUB'
     }
   }, [])
 
@@ -240,7 +240,7 @@ export function DesignSystemPage() {
         <Link className="ds-rail-brand" to="/">
           <img src="/logo.svg" alt="" width={30} height={30} />
           <span>
-            iOS 27 词典
+            iOSHUB
             <small>Design system</small>
           </span>
         </Link>
@@ -274,7 +274,7 @@ export function DesignSystemPage() {
         <header className="ds-hero" id="overview">
           <div className="ds-hero-topline">
             <div className="ds-breadcrumb">
-              <Link to="/">iOS 27 词典</Link>
+              <Link to="/">iOSHUB</Link>
               <ChevronRight size={13} />
               <span>设计规范</span>
             </div>
@@ -293,7 +293,7 @@ export function DesignSystemPage() {
                 <span>清晰</span>先于风格。
               </h1>
               <p className="ds-hero-lead">
-                为 iOS 27 词典建立一套可扩展的界面语言。用中性表面托住高密度内容，用细线建立层级，
+                为 iOSHUB 建立一套可扩展的界面语言。用中性表面托住高密度内容，用细线建立层级，
                 把橙色留给真正需要被看见的焦点。
               </p>
               <div className="ds-hero-actions">
@@ -1081,7 +1081,7 @@ export function DesignSystemPage() {
         <footer className="ds-footer">
           <div>
             <img src="/logo.svg" alt="" width={24} height={24} />
-            <strong>iOS 27 词典</strong>
+            <strong>iOSHUB</strong>
             <span>Design system v1.0</span>
           </div>
           <p>Neutral structure · Orange focus · Two themes</p>

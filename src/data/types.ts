@@ -15,6 +15,7 @@ export interface Category {
   name: string
   zh: string
   desc: string
+  descEn?: string
   /** 分类图标（lucide 名） */
   icon: string
 }

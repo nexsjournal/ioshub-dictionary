@@ -1,8 +1,10 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Star } from 'lucide-react'
-import { entries } from '../data'
+import { localizedEntries } from '../data'
 import { EntryCard } from '../components/EntryCard'
 import { EmptyState } from '../components/EmptyState'
+import { useLocale } from '../lib/useLocale'
 
 export function SavedPage({
   saved,
@@ -11,24 +13,29 @@ export function SavedPage({
   saved: string[]
   onToggleSave: (id: string) => void
 }) {
+  const { locale, t, path } = useLocale()
+  const entries = localizedEntries(locale)
   const items = entries.filter((e) => saved.includes(e.id))
+  useEffect(() => {
+    document.title = `${t('savedPage.title')} · iOSHUB`
+  }, [t])
   return (
     <main className="catalog-layout" style={{ gridTemplateColumns: 'minmax(0,1fr)' }}>
       <div>
         <header className="catalog-heading">
-          <h1>收藏</h1>
+          <h1>{t('savedPage.title')}</h1>
           <p style={{ color: 'var(--ds-text-2)', fontSize: 14, margin: 0 }}>
-            存在本机浏览器里（localStorage），换设备不同步。
+            {t('savedPage.subtitle')}
           </p>
         </header>
         {items.length === 0 ? (
           <EmptyState
             icon={<Star size={19} />}
-            title="还没有收藏"
-            description="点卡片右上角的星标把常用词条收进来，下次查组件时就不用重新搜索。"
+              title={t('savedPage.emptyTitle')}
+              description={t('savedPage.emptyDescription')}
             action={
               <Link
-                to="/"
+                  to={path('/')}
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -41,7 +48,7 @@ export function SavedPage({
                   fontWeight: 600,
                 }}
               >
-                去逛逛词典 →
+                {t('savedPage.browse')} →
               </Link>
             }
           />

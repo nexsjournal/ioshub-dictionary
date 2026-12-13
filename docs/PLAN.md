@@ -1,4 +1,4 @@
-# 产品规划：iOS 27 词典（ioshub-web）
+# 产品规划：iOSHUB（ioshub-web）
 
 > 目标：把「iOS 27 里这个东西叫什么」这件事做成一本站得住的词典。遇到不知道的东西，直接从这里查。
 > 核心逻辑对标 [vibe-hub.org](https://vibe-hub.org/)：每个词条配一个前端手写的迷你界面演示，而不是截图。
@@ -24,6 +24,11 @@
   /saved                       本地收藏
   /entry/:entryId              词条详情页
   /?q=关键词                    搜索结果（按分类分组）
+/en                          英文首页
+/en/c/:categoryId            英文分类页
+/en/entry/:entryId           英文词条详情
+/en/saved                    英文收藏
+/en/categories               英文分类总览
 ```
 
 八个一级分类（覆盖用户要求的"不只是控件"）：

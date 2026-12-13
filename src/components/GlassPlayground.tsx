@@ -5,11 +5,13 @@
  */
 import { useState } from 'react'
 import { LiquidGlass, supportsSvgBackdrop } from './LiquidGlass'
+import { useLocale } from '../lib/useLocale'
 
 const STRIPES =
   'repeating-linear-gradient(115deg, #f75c03 0 14px, #ffd8bf 14px 28px, #1f2937 28px 42px, #fff3e8 42px 56px)'
 
 export function GlassPlayground() {
+  const { t } = useLocale()
   const [bezel, setBezel] = useState(22)
   const [ior, setIor] = useState(1.5)
   const [dispersion, setDispersion] = useState(0.08)
@@ -21,7 +23,7 @@ export function GlassPlayground() {
 
   return (
     <section style={{ marginTop: 32 }}>
-      <h2 className="section-title">自己调参数</h2>
+      <h2 className="section-title">{t('glass.title')}</h2>
       <div
         style={{
           position: 'relative',
@@ -78,13 +80,13 @@ export function GlassPlayground() {
                 color: '#18181b',
               }}
             >
-              <span>折射</span>
+              <span>{t('glass.refraction')}</span>
               <span>·</span>
-              <span>色散</span>
+              <span>{t('glass.dispersion')}</span>
               <span>·</span>
-              <span>高光</span>
+              <span>{t('glass.specular')}</span>
               <span>·</span>
-              <span>弹簧</span>
+              <span>{t('glass.spring')}</span>
             </div>
           </LiquidGlass>
         </div>
@@ -99,18 +101,16 @@ export function GlassPlayground() {
             borderTop: '1px solid var(--ds-line)',
           }}
         >
-          <Slider label="折射带 bezel" value={bezel} min={4} max={48} step={1} unit="px" onChange={setBezel} />
-          <Slider label="折射率 ior" value={ior} min={1.1} max={2.2} step={0.05} onChange={setIor} />
-          <Slider label="色散 dispersion" value={dispersion} min={0} max={0.2} step={0.01} onChange={setDispersion} />
-          <Slider label="高光 specular" value={specular} min={0} max={1} step={0.05} onChange={setSpecular} />
-          <Slider label="模糊 blur" value={blur} min={0} max={24} step={1} unit="px" onChange={setBlur} />
-          <Slider label="圆角 radius" value={radius} min={0} max={42} step={1} unit="px" onChange={setRadius} />
+          <Slider label={t('glass.bezel')} value={bezel} min={4} max={48} step={1} unit="px" onChange={setBezel} />
+          <Slider label={t('glass.ior')} value={ior} min={1.1} max={2.2} step={0.05} onChange={setIor} />
+          <Slider label={t('glass.dispersionControl')} value={dispersion} min={0} max={0.2} step={0.01} onChange={setDispersion} />
+          <Slider label={t('glass.specularControl')} value={specular} min={0} max={1} step={0.05} onChange={setSpecular} />
+          <Slider label={t('glass.blur')} value={blur} min={0} max={24} step={1} unit="px" onChange={setBlur} />
+          <Slider label={t('glass.radius')} value={radius} min={0} max={42} step={1} unit="px" onChange={setRadius} />
         </div>
       </div>
       <p style={{ fontSize: 13, color: 'var(--ds-text-2)', marginTop: 10 }}>
-        {svgOk
-          ? '当前浏览器（Chromium）走 SVG 位移贴图折射：边缘把背景拉进来放大，中心 1:1 不变形。'
-          : '当前浏览器不走 backdrop-filter 的 SVG 滤镜（Safari / Firefox 会整条丢弃），这里降级为加厚磨砂 + 高光，折射只当加分项。'}
+        {svgOk ? t('glass.svgActive') : t('glass.fallback')}
       </p>
     </section>
   )

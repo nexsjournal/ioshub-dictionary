@@ -1,13 +1,23 @@
 import { useEffect, useMemo } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowRight, SearchX } from 'lucide-react'
-import { categories, categoryMap, entries, entriesByCategory, groupBySub, searchEntries } from '../data'
+import {
+  categories,
+  categoryMap,
+  entries,
+  entriesByCategory,
+  groupBySub,
+  localizedEntries,
+  searchEntries,
+} from '../data'
 import type { CategoryId, Entry } from '../data/types'
+import { localizeCategory } from '../data/i18n'
 import { Sidebar, type SideItem } from '../components/Sidebar'
 import { EntryCard } from '../components/EntryCard'
 import { EmptyState } from '../components/EmptyState'
 import { CategoryIcon } from '../components/CategoryIcons'
 import { demoKeys } from '../demos/registry'
+import { useLocale } from '../lib/useLocale'
 
 export function CatalogPage({
   saved,
@@ -19,14 +29,19 @@ export function CatalogPage({
   const { categoryId } = useParams<{ categoryId?: string }>()
   const [params] = useSearchParams()
   const query = params.get('q') ?? ''
+  const { locale, t, path } = useLocale()
 
   const activeCategory = categoryId && categoryMap[categoryId as CategoryId] ? (categoryId as CategoryId) : null
+  const list = useMemo(() => localizedEntries(locale), [locale])
+  const activeCategoryData = activeCategory
+    ? localizeCategory(categoryMap[activeCategory], locale)
+    : null
 
   const results = useMemo(() => {
-    if (query) return searchEntries(query)
-    if (activeCategory) return entries.filter((e) => e.category === activeCategory)
-    return entries
-  }, [query, activeCategory])
+    if (query) return searchEntries(query, locale)
+    if (activeCategory) return list.filter((e) => e.category === activeCategory)
+    return list
+  }, [query, activeCategory, list, locale])
 
   type Group = { category: (typeof categories)[number]; sub?: string; items: Entry[] }
   const groups = useMemo<Group[]>(() => {
@@ -42,27 +57,29 @@ export function CatalogPage({
     () =>
       groups.map((g) => ({
         id: `sec-${g.category.id}-${g.sub ?? 'all'}`.replace(/\s+/g, '-'),
-        label: g.sub ?? g.category.zh,
+        label: g.sub ?? (locale === 'en' ? g.category.name : g.category.zh),
         count: g.items.length,
       })),
-    [groups],
+    [groups, locale],
   )
 
   const title = query
-    ? `「${query}」的搜索结果`
+    ? t('catalog.searchTitle', { query })
     : activeCategory
-      ? `${categoryMap[activeCategory].zh} ${categoryMap[activeCategory].name}`
-      : 'iOS 27 组件与术语词典'
+      ? locale === 'en'
+        ? activeCategoryData!.name
+        : `${activeCategoryData!.zh} ${activeCategoryData!.name}`
+      : t('catalog.allTitle')
 
   const subtitle = query
-    ? `命中 ${results.length} 条`
+    ? t('catalog.searchSubtitle', { count: results.length })
     : activeCategory
-      ? categoryMap[activeCategory].desc
-      : `组件名 · 外观状态 · 实现名，三层对照。${entries.length} 个词条，${demoKeys.length} 个前端手写演示。`
+      ? activeCategoryData!.desc
+      : t('catalog.allSubtitle', { entries: entries.length, demos: demoKeys.length })
 
   useEffect(() => {
-    document.title = query || activeCategory ? `${title} · iOS 27 词典` : 'iOS 27 词典 · iOSHub'
-  }, [title, query, activeCategory])
+    document.title = query || activeCategory ? `${title} · iOSHUB` : t('meta.siteTitle')
+  }, [title, query, activeCategory, t])
 
   return (
     <>
@@ -78,11 +95,12 @@ export function CatalogPage({
                 {query
                   ? 'Search / Index'
                   : activeCategory
-                    ? `Category / ${categoryMap[activeCategory].name}`
+                    ? t('catalog.categoryEyebrow', { name: activeCategoryData!.name })
                     : 'iOS 27 / Component Index'}
               </span>
               <span className="heading-meta">
-                {results.length} Terms <i /> {demoKeys.length} Demos
+                {t('catalog.terms', { count: results.length })} <i />{' '}
+                {t('catalog.demos', { count: demoKeys.length })}
               </span>
             </div>
             <h1>{title}</h1>
@@ -92,11 +110,11 @@ export function CatalogPage({
           {results.length === 0 ? (
             <EmptyState
               icon={<SearchX size={19} />}
-              title={`没有找到「${query}」`}
-              description="试试搜英文名（Sheet、ZStack）、中文俗称（弹窗、导航栏），或直接浏览全部词条。"
+              title={t('catalog.emptyTitle', { query })}
+              description={t('catalog.emptyDescription')}
               action={
-                <Link to="/" className="button-primary">
-                  浏览全部词条 <ArrowRight size={13} />
+                <Link to={path('/')} className="button-primary">
+                  {t('catalog.browseAll')} <ArrowRight size={13} />
                 </Link>
               }
             />
@@ -106,13 +124,15 @@ export function CatalogPage({
               return (
                 <section key={id} id={id} style={{ scrollMarginTop: 'calc(var(--nav-h) + var(--chip-h) + 16px)' }}>
                   <h2 className="cat-title">
-                    {g.sub ?? g.category.zh}
-                    {g.sub ? (
-                      <span className="cat-title-en">{g.category.zh}</span>
-                    ) : (
-                      <span className="cat-title-en">{g.category.name}</span>
-                    )}
-                    <span className="cat-title-count">{g.items.length} 个条目</span>
+                    {g.sub ?? (locale === 'en' ? g.category.name : g.category.zh)}
+                    {locale === 'zh' ? (
+                      <span className="cat-title-en">
+                        {g.sub ? g.category.zh : g.category.name}
+                      </span>
+                    ) : null}
+                    <span className="cat-title-count">
+                      {t('catalog.entries', { count: g.items.length })}
+                    </span>
                   </h2>
                   <div className="entry-grid">
                     {g.items.map((e: Entry) => (
@@ -135,49 +155,57 @@ export function CatalogPage({
 }
 
 export function CategoriesPage() {
+  const { locale, t, path } = useLocale()
   const counts = useMemo(() => {
     const map: Record<string, number> = {}
     for (const e of entries) map[e.category] = (map[e.category] ?? 0) + 1
     return map
   }, [])
+  useEffect(() => {
+    document.title = `${t('categoriesPage.title')} · iOSHUB`
+  }, [t])
   return (
     <>
       <main className="catalog-layout" style={{ gridTemplateColumns: 'minmax(0,1fr)' }}>
         <div>
           <header className="catalog-heading">
             <div className="catalog-heading-top">
-              <span className="eyebrow">Taxonomy / 08 Collections</span>
-              <span className="heading-meta">{entries.length} Terms</span>
+              <span className="eyebrow">{t('categoriesPage.eyebrow')}</span>
+              <span className="heading-meta">
+                {t('catalog.terms', { count: entries.length })}
+              </span>
             </div>
-            <h1>分类</h1>
-            <p>
-              八个大类：系统组件、布局结构、页面切换、交互方式、动画与过渡、图标与符号、底层架构、前后端通信。
-            </p>
+            <h1>{t('categoriesPage.title')}</h1>
+            <p>{t('categoriesPage.subtitle')}</p>
           </header>
           <div className="category-grid">
-            {categories.map((c, index) => (
-              <Link
-                key={c.id}
-                to={`/c/${c.id}`}
-                className="category-card"
-                style={{ animationDelay: `${index * 35}ms` }}
-              >
-                <div className="category-card-top">
-                  <span className="category-index">{String(index + 1).padStart(2, '0')}</span>
-                  <span className="category-icon" aria-hidden>
-                    <CategoryIcon name={c.icon} size={17} />
+            {categories.map((rawCategory, index) => {
+              const c = localizeCategory(rawCategory, locale)
+              return (
+                <Link
+                  key={c.id}
+                  to={path(`/c/${c.id}`)}
+                  className="category-card"
+                  style={{ animationDelay: `${index * 35}ms` }}
+                >
+                  <div className="category-card-top">
+                    <span className="category-index">{String(index + 1).padStart(2, '0')}</span>
+                    <span className="category-icon" aria-hidden>
+                      <CategoryIcon name={c.icon} size={17} />
+                    </span>
+                  </div>
+                  <h3>
+                    {locale === 'en' ? c.name : c.zh}
+                    {locale === 'zh' ? <span>{c.name}</span> : null}
+                  </h3>
+                  <p>{c.desc}</p>
+                  <span className="category-card-link">
+                    {t('categoriesPage.count', { count: counts[c.id] ?? 0 })}{' '}
+                    <ArrowRight size={13} />
                   </span>
-                </div>
-                <h3>
-                  {c.zh}
-                  <span>{c.name}</span>
-                </h3>
-                <p>{c.desc}</p>
-                <span className="category-card-link">
-                  {counts[c.id] ?? 0} 个条目 <ArrowRight size={13} />
-                </span>
-              </Link>
-            ))}
+                </Link>
+              )
+            })}
           </div>
         </div>
       </main>

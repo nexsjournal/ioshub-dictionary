@@ -5236,7 +5236,7 @@ export const demos = {
       <div style={{ display: 'grid', gap: 10 }}>
         <Cell label="siri phrase 语音短语 + spotlight 搜索建议">
           <div style={{ display: 'grid', gap: 6 }}>
-            {['用 iOSHub 扫一扫', '用 iOSHub 看账单'].map((t) => (
+            {['用 iOSHUB 扫一扫', '用 iOSHUB 看账单'].map((t) => (
               <div
                 key={t}
                 style={{

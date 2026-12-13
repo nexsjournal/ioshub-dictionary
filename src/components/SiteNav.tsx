@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Moon, Search, Sun, X } from 'lucide-react'
 import type { Theme } from '../lib/useTheme'
+import { stripLocale, useLocale } from '../lib/useLocale'
 
 export function SiteNav({
   theme,
@@ -13,8 +14,10 @@ export function SiteNav({
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const location = useLocation()
+  const { locale, t, path, switchPath } = useLocale()
   const inputRef = useRef<HTMLInputElement>(null)
   const [value, setValue] = useState(params.get('q') ?? '')
+  const routePath = stripLocale(location.pathname)
 
   useEffect(() => {
     setValue(params.get('q') ?? '')
@@ -35,42 +38,42 @@ export function SiteNav({
 
   const submit = (q: string) => {
     const query = q.trim()
-    navigate(query ? `/?q=${encodeURIComponent(query)}` : '/')
+    navigate(query ? `${path('/')}?q=${encodeURIComponent(query)}` : path('/'))
   }
 
   const dictActive =
-    location.pathname === '/' ||
-    location.pathname.startsWith('/c/') ||
-    location.pathname.startsWith('/entry/')
+    routePath === '/' ||
+    routePath.startsWith('/c/') ||
+    routePath.startsWith('/entry/')
 
   return (
     <div className="site-nav">
       <div className="nav-inner">
-        <Link to="/" className="brand" aria-label="iOS 27 词典首页">
+        <Link to={path('/')} className="brand" aria-label={t('nav.home')}>
           <img src="/logo.svg" alt="" width={28} height={28} />
           <span className="brand-copy">
-            <strong>iOS 27 词典</strong>
-            <small>Component Index</small>
+            <strong>{t('brand.name')}</strong>
+            <small>{t('brand.subtitle')}</small>
           </span>
         </Link>
 
-        <nav className="nav-links" aria-label="主导航">
-          <Link to="/" className="nav-link" data-active={dictActive || undefined}>
-            词典
+        <nav className="nav-links" aria-label={t('nav.main')}>
+          <Link to={path('/')} className="nav-link" data-active={dictActive || undefined}>
+            {t('nav.dictionary')}
           </Link>
           <Link
-            to="/categories"
+            to={path('/categories')}
             className="nav-link"
-            data-active={location.pathname === '/categories' || undefined}
+            data-active={routePath === '/categories' || undefined}
           >
-            分类
+            {t('nav.categories')}
           </Link>
           <Link
-            to="/saved"
+            to={path('/saved')}
             className="nav-link"
-            data-active={location.pathname === '/saved' || undefined}
+            data-active={routePath === '/saved' || undefined}
           >
-            收藏
+            {t('nav.saved')}
           </Link>
         </nav>
 
@@ -87,14 +90,14 @@ export function SiteNav({
             ref={inputRef}
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="搜索组件、术语或 API"
-            aria-label="搜索术语"
+            placeholder={t('nav.searchPlaceholder')}
+            aria-label={t('nav.search')}
           />
           {value ? (
             <button
               type="button"
               className="nav-search-clear"
-              aria-label="清除搜索"
+              aria-label={t('nav.clearSearch')}
               onClick={() => {
                 setValue('')
                 submit('')
@@ -108,11 +111,20 @@ export function SiteNav({
           )}
         </form>
 
+        <Link
+          to={switchPath}
+          className="language-toggle"
+          aria-label={locale === 'zh' ? t('nav.english') : t('nav.chinese')}
+          title={locale === 'zh' ? t('nav.english') : t('nav.chinese')}
+        >
+          {locale === 'zh' ? 'EN' : '中文'}
+        </Link>
+
         <button
           type="button"
           className="theme-toggle"
-          aria-label={theme === 'dark' ? '切换到浅色模式' : '切换到深色模式'}
-          title={theme === 'dark' ? '切换到浅色模式' : '切换到深色模式'}
+          aria-label={theme === 'dark' ? t('nav.light') : t('nav.dark')}
+          title={theme === 'dark' ? t('nav.light') : t('nav.dark')}
           onClick={onToggleTheme}
         >
           {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}

@@ -1,15 +1,20 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Check, Copy, Star } from 'lucide-react'
-import { entries, entryMap, categoryMap } from '../data'
+import { entryMap, categoryMap, localizedEntries } from '../data'
 import type { Entry } from '../data/types'
+import { localizeCategory, localizeEntry } from '../data/i18n'
 import { DemoStage } from '../demos/DemoStage'
 import { getDemo } from '../demos/registry'
 import { GlassPlayground } from '../components/GlassPlayground'
+import { LocalizedDemo } from '../components/LocalizedDemo'
+import { useLocale } from '../lib/useLocale'
 
-function entryToMarkdown(e: Entry) {
+type Translate = (key: string, values?: Record<string, string | number>) => string
+
+function entryToMarkdown(e: Entry, locale: 'zh' | 'en', t: Translate) {
   const lines = [
-    `# ${e.zh} ${e.name}`,
+    `# ${locale === 'en' ? e.name : `${e.zh} ${e.name}`}`,
     '',
     `> ${e.quote}`,
     '',
@@ -20,27 +25,48 @@ function entryToMarkdown(e: Entry) {
     lines.push(...e.detail.flatMap((d) => [d, '']))
   }
   if (e.states?.length) {
-    lines.push('## 外观与状态', '', '| 状态 | 说明 | SwiftUI | UIKit |', '| --- | --- | --- | --- |')
+    lines.push(
+      `## ${t('entry.states')}`,
+      '',
+      locale === 'en'
+        ? '| State | Description | SwiftUI | UIKit |'
+        : '| 状态 | 说明 | SwiftUI | UIKit |',
+      '| --- | --- | --- | --- |',
+    )
     for (const s of e.states) {
-      lines.push(`| ${s.name}（${s.zh}） | ${s.desc} | ${s.swiftui ?? ''} | ${s.uikit ?? ''} |`)
+      lines.push(
+        locale === 'en'
+          ? `| ${s.name} | ${s.desc} | ${s.swiftui ?? ''} | ${s.uikit ?? ''} |`
+          : `| ${s.name}（${s.zh}） | ${s.desc} | ${s.swiftui ?? ''} | ${s.uikit ?? ''} |`,
+      )
     }
     lines.push('')
   }
   if (e.api?.length) {
-    lines.push('## 实现名', '', '| 术语 | SwiftUI | UIKit |', '| --- | --- | --- |')
-    for (const a of e.api) lines.push(`| ${a.term} | ${a.swiftui ?? ''} | ${a.uikit ?? ''} |`)
+    lines.push(
+      `## ${t('entry.implementation')}`,
+      '',
+      locale === 'en' ? '| Term | SwiftUI | UIKit |' : '| 术语 | SwiftUI | UIKit |',
+      '| --- | --- | --- |',
+    )
+    for (const a of e.api) {
+      lines.push(`| ${a.term} | ${a.swiftui ?? ''} | ${a.uikit ?? ''} |`)
+    }
     lines.push('')
   }
-  if (e.prompt) lines.push('## 给 AI Builder 的写法', '', '```text', e.prompt, '```', '')
-  if (e.pitfalls?.length) lines.push('## 注意', '', ...e.pitfalls.map((p) => `- ${p}`), '')
+  if (e.prompt) lines.push(`## ${t('entry.aiPrompt')}`, '', '```text', e.prompt, '```', '')
+  if (e.pitfalls?.length) {
+    lines.push(`## ${t('entry.pitfalls')}`, '', ...e.pitfalls.map((p) => `- ${p}`), '')
+  }
   if (e.refs?.length) {
-    lines.push('## 出处', '', ...e.refs.map((r) => `- [${r.label}](${r.url})`), '')
+    lines.push(`## ${t('entry.references')}`, '', ...e.refs.map((r) => `- [${r.label}](${r.url})`), '')
   }
   return lines.join('\n')
 }
 
-function CopyButton({ text, label = '复制' }: { text: string; label?: string }) {
+function CopyButton({ text, label }: { text: string; label?: string }) {
   const [done, setDone] = useState(false)
+  const { t } = useLocale()
   return (
     <button
       type="button"
@@ -68,7 +94,7 @@ function CopyButton({ text, label = '复制' }: { text: string; label?: string }
       }}
     >
       {done ? <Check size={14} /> : <Copy size={14} />}
-      <span className="topbar-copy-label">{done ? '已复制' : label}</span>
+      <span className="topbar-copy-label">{done ? t('entry.copied') : (label ?? t('entry.copy'))}</span>
     </button>
   )
 }
@@ -81,53 +107,74 @@ export function EntryPage({
   onToggleSave: (id: string) => void
 }) {
   const { entryId } = useParams<{ entryId: string }>()
-  const entry = entryId ? entryMap.get(entryId) : undefined
+  const { locale, t, path } = useLocale()
+  const list = useMemo(() => localizedEntries(locale), [locale])
+  const sourceEntry = entryId ? entryMap.get(entryId) : undefined
+  const entry = sourceEntry ? localizeEntry(sourceEntry, locale) : undefined
 
   const { prev, next } = useMemo(() => {
-    const i = entries.findIndex((e) => e.id === entryId)
-    return { prev: i > 0 ? entries[i - 1] : undefined, next: i >= 0 && i < entries.length - 1 ? entries[i + 1] : undefined }
-  }, [entryId])
+    const i = list.findIndex((e) => e.id === entryId)
+    return {
+      prev: i > 0 ? list[i - 1] : undefined,
+      next: i >= 0 && i < list.length - 1 ? list[i + 1] : undefined,
+    }
+  }, [entryId, list])
 
   useEffect(() => {
-    if (entry) document.title = `${entry.zh} ${entry.name} · iOS 27 词典`
-    return () => {
-      document.title = 'iOS 27 词典 · iOSHub'
+    if (entry) {
+      document.title =
+        locale === 'en'
+          ? t('meta.entryTitle', { name: entry.name })
+          : `${entry.zh} ${entry.name} · iOSHUB`
     }
-  }, [entry])
+    return () => {
+      document.title = t('meta.siteTitle')
+    }
+  }, [entry, locale, t])
 
   if (!entry) {
     return (
       <main className="detail">
-        <p style={{ color: 'var(--ds-text-2)' }}>没有这个词条。</p>
-        <Link to="/" style={{ color: 'var(--ds-accent)', fontWeight: 600 }}>
-          ← 返回词典
+        <p style={{ color: 'var(--ds-text-2)' }}>{t('entry.notFound')}</p>
+        <Link to={path('/')} style={{ color: 'var(--ds-accent)', fontWeight: 600 }}>
+          ← {t('entry.backToDictionary')}
         </Link>
       </main>
     )
   }
 
   const Demo = getDemo(entry.demo)
-  const category = categoryMap[entry.category]
+  const category = localizeCategory(categoryMap[entry.category], locale)
   const isSaved = saved.includes(entry.id)
-  const markdown = entryToMarkdown(entry)
+  const markdown = entryToMarkdown(entry, locale, t)
 
   return (
     <>
       {prev ? (
-        <Link to={`/entry/${prev.id}`} className="float-nav" style={{ left: 24 }} title={prev.zh}>
-          <ArrowLeft size={15} /> {prev.zh}
+        <Link
+          to={path(`/entry/${prev.id}`)}
+          className="float-nav"
+          style={{ left: 24 }}
+          title={locale === 'en' ? prev.name : prev.zh}
+        >
+          <ArrowLeft size={15} /> {locale === 'en' ? prev.name : prev.zh}
         </Link>
       ) : null}
       {next ? (
-        <Link to={`/entry/${next.id}`} className="float-nav" style={{ right: 24 }} title={next.zh}>
-          {next.zh} <ArrowRight size={15} />
+        <Link
+          to={path(`/entry/${next.id}`)}
+          className="float-nav"
+          style={{ right: 24 }}
+          title={locale === 'en' ? next.name : next.zh}
+        >
+          {locale === 'en' ? next.name : next.zh} <ArrowRight size={15} />
         </Link>
       ) : null}
 
       <main className="detail">
         <div className="detail-topbar">
           <Link
-            to={`/c/${entry.category}`}
+            to={path(`/c/${entry.category}`)}
             className="topbar-back"
             style={{
               display: 'inline-flex',
@@ -142,15 +189,15 @@ export function EntryPage({
             }}
           >
             <ArrowLeft size={14} />
-            词典
+            {t('entry.back')}
           </Link>
           <span className="topbar-crumb" style={{ fontSize: 13, color: 'var(--ds-text-3)' }}>
-            {category.zh} › {entry.sub ?? entry.name}
+            {locale === 'en' ? category.name : category.zh} › {entry.sub ?? entry.name}
           </span>
           <div className="topbar-actions" style={{ marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center' }}>
             <button
               type="button"
-              aria-label={isSaved ? '取消收藏' : '收藏'}
+              aria-label={isSaved ? t('entry.cancelSave') : t('entry.save')}
               aria-pressed={isSaved}
               onClick={() => onToggleSave(entry.id)}
               style={{
@@ -164,17 +211,17 @@ export function EntryPage({
             >
               <Star size={17} fill={isSaved ? 'var(--ds-accent)' : 'none'} />
             </button>
-            <CopyButton text={markdown} label="复制为 Markdown" />
+            <CopyButton text={markdown} label={t('entry.copyMarkdown')} />
           </div>
         </div>
 
         <header className="detail-hero">
           <h1>
-            {entry.zh}
-            <span>{entry.name}</span>
+            {locale === 'en' ? entry.name : entry.zh}
+            {locale === 'zh' ? <span>{entry.name}</span> : null}
           </h1>
           <div className="dh-quote">
-            <small>你可能会说</small>
+            <small>{t('entry.youMightSay')}</small>
             {entry.quote}
           </div>
           <p style={{ fontSize: 16, lineHeight: '28.8px', color: 'var(--ds-text-2)', marginBottom: 22 }}>
@@ -182,7 +229,7 @@ export function EntryPage({
           </p>
           {entry.aliases?.length ? (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginBottom: 22 }}>
-              <span style={{ fontSize: 12, color: 'var(--ds-text-3)' }}>也常被叫作</span>
+              <span style={{ fontSize: 12, color: 'var(--ds-text-3)' }}>{t('entry.alsoCalled')}</span>
               {entry.aliases.map((a) => (
                 <em key={a} className="alias-pill" style={{ fontStyle: 'normal' }}>
                   {a}
@@ -193,7 +240,9 @@ export function EntryPage({
 
           {Demo ? (
             <DemoStage designWidth={380} maxScale={1.6}>
-              <Demo />
+              <LocalizedDemo>
+                <Demo />
+              </LocalizedDemo>
             </DemoStage>
           ) : null}
         </header>
@@ -222,7 +271,7 @@ export function EntryPage({
                   borderBottom: '1px solid var(--ds-line)',
                 }}
               >
-                <strong style={{ fontSize: 15 }}>你可以这样告诉 AI Builder</strong>
+                <strong style={{ fontSize: 15 }}>{t('entry.aiPrompt')}</strong>
                 <span style={{ marginLeft: 'auto' }}>
                   <CopyButton text={entry.prompt} />
                 </span>
@@ -247,13 +296,13 @@ export function EntryPage({
 
         {entry.states?.length ? (
           <section style={{ marginTop: 36 }}>
-            <h2 className="section-title">外观与状态</h2>
+            <h2 className="section-title">{t('entry.states')}</h2>
             <div style={{ border: '1px solid var(--ds-line)', borderRadius: 'var(--ds-radius-md)', overflow: 'hidden' }}>
               <table className="state-table">
                 <thead>
                   <tr>
-                    <th style={{ width: '26%' }}>状态</th>
-                    <th>说明</th>
+                    <th style={{ width: '26%' }}>{t('entry.state')}</th>
+                    <th>{t('entry.description')}</th>
                     <th style={{ width: '28%' }}>SwiftUI</th>
                     <th style={{ width: '24%' }}>UIKit</th>
                   </tr>
@@ -263,7 +312,9 @@ export function EntryPage({
                     <tr key={s.name}>
                       <td>
                         <div style={{ fontWeight: 600 }}>{s.name}</div>
-                        <div style={{ fontSize: 12, color: 'var(--ds-text-3)' }}>{s.zh}</div>
+                        {locale === 'zh' ? (
+                          <div style={{ fontSize: 12, color: 'var(--ds-text-3)' }}>{s.zh}</div>
+                        ) : null}
                       </td>
                       <td style={{ color: 'var(--ds-text-2)' }}>{s.desc}</td>
                       <td>{s.swiftui ? <code className="code-chip">{s.swiftui}</code> : '—'}</td>
@@ -278,15 +329,15 @@ export function EntryPage({
 
         {entry.api?.length ? (
           <section style={{ marginTop: 36 }}>
-            <h2 className="section-title">实现名</h2>
+            <h2 className="section-title">{t('entry.implementation')}</h2>
             <div style={{ border: '1px solid var(--ds-line)', borderRadius: 'var(--ds-radius-md)', overflow: 'hidden' }}>
               <table className="state-table">
                 <thead>
                   <tr>
-                    <th style={{ width: '24%' }}>术语</th>
+                    <th style={{ width: '24%' }}>{t('entry.term')}</th>
                     <th style={{ width: '34%' }}>SwiftUI</th>
                     <th style={{ width: '30%' }}>UIKit</th>
-                    <th>备注</th>
+                    <th>{t('entry.notes')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -306,7 +357,7 @@ export function EntryPage({
 
         {entry.confusable?.length ? (
           <section style={{ marginTop: 36 }}>
-            <h2 className="section-title">容易混淆？这样区分</h2>
+            <h2 className="section-title">{t('entry.confusable')}</h2>
             <div style={{ display: 'grid', gap: 10 }}>
               {entry.confusable.map((c) => {
                 const other = entryMap.get(c.id)
@@ -322,9 +373,10 @@ export function EntryPage({
                     }}
                   >
                     <div style={{ fontWeight: 600, fontSize: 15, marginBottom: 4 }}>
-                      {entry.zh} {entry.name} <span style={{ color: 'var(--ds-text-3)' }}>≠</span>{' '}
-                      <Link to={`/entry/${other.id}`} style={{ color: 'var(--ds-accent)' }}>
-                        {other.zh} {other.name}
+                      {locale === 'en' ? entry.name : `${entry.zh} ${entry.name}`}{' '}
+                      <span style={{ color: 'var(--ds-text-3)' }}>≠</span>{' '}
+                      <Link to={path(`/entry/${other.id}`)} style={{ color: 'var(--ds-accent)' }}>
+                        {locale === 'en' ? other.name : `${other.zh} ${other.name}`}
                       </Link>
                     </div>
                     <div style={{ fontSize: 14, color: 'var(--ds-text-2)' }}>{c.diff}</div>
@@ -337,7 +389,7 @@ export function EntryPage({
 
         {entry.pitfalls?.length ? (
           <section style={{ marginTop: 36 }}>
-            <h2 className="section-title">注意</h2>
+            <h2 className="section-title">{t('entry.pitfalls')}</h2>
             <ul style={{ margin: 0, paddingLeft: 20, display: 'grid', gap: 8, color: 'var(--ds-text-2)', fontSize: 14.5 }}>
               {entry.pitfalls.map((p, i) => (
                 <li key={i}>{p}</li>
@@ -348,7 +400,7 @@ export function EntryPage({
 
         {entry.related?.length ? (
           <section style={{ marginTop: 36 }}>
-            <h2 className="section-title">相关词条</h2>
+            <h2 className="section-title">{t('entry.related')}</h2>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {entry.related.map((id) => {
                 const other = entryMap.get(id)
@@ -356,7 +408,7 @@ export function EntryPage({
                 return (
                   <Link
                     key={id}
-                    to={`/entry/${id}`}
+                    to={path(`/entry/${id}`)}
                     style={{
                       padding: '7px 12px',
                       border: '1px solid var(--ds-line)',
@@ -365,7 +417,14 @@ export function EntryPage({
                       color: 'var(--ds-text-2)',
                     }}
                   >
-                    {other.zh} <span style={{ color: 'var(--ds-accent)' }}>{other.name}</span>
+                    {locale === 'en' ? (
+                      other.name
+                    ) : (
+                      <>
+                        {other.zh}{' '}
+                        <span style={{ color: 'var(--ds-accent)' }}>{other.name}</span>
+                      </>
+                    )}
                   </Link>
                 )
               })}
@@ -375,7 +434,7 @@ export function EntryPage({
 
         {entry.refs?.length ? (
           <section style={{ marginTop: 36 }}>
-            <h2 className="section-title">延伸阅读 · 权威出处</h2>
+            <h2 className="section-title">{t('entry.references')}</h2>
             <div style={{ display: 'grid', gap: 8 }}>
               {entry.refs.map((r) => (
                 <a

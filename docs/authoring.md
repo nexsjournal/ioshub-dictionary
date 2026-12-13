@@ -6,6 +6,8 @@
 
 ```
 src/data/entries/*.ts     每个文件 export const entries: Entry[]   （自动收集）
+src/data/i18n/entries/*.ts  同 id 的英文正文映射（自动收集）
+src/data/i18n/demo.ts     英文版 demo 界面文案映射
 src/demos/*.tsx           每个文件 export const demos = { 'entry-id': () => JSX }  （自动收集）
                           新增 demo 后跑一遍 `pnpm gen:demos` 生成懒加载注册表
 src/demos/kit.tsx         iOS mini UI 积木库（必须复用，不要自己重画）
@@ -15,6 +17,7 @@ src/demos/anim.css        动画类：demo-in-*（播一次）/ demo-loop-*（�
 **硬性约束**
 
 - `entry.id` 用 kebab-case，且等于 `entry.demo`（demo 的 key 就是词条 id）。
+- 每个中文词条必须在 `src/data/i18n/entries/<分类>.ts` 有同 id 的英文映射；中文 `state.name` 或 `api.term` 还要在 `stateNames` / `apiTerms` 中给出英文名。
 - demo 的写法必须是 `  'entry-id': () => (`（两个空格缩进、无参箭头函数），校验脚本靠它识别。
 - 只改自己负责的文件；不要动 `src/data/index.ts`、`src/demos/registry.ts`、`kit.tsx`、`index.css`。
 - 不引入任何新依赖、不使用网络资源/外链图片/字体，demo 必须是纯 HTML + 内联 CSS/SVG。
@@ -59,6 +62,13 @@ src/demos/anim.css        动画类：demo-in-*（播一次）/ demo-loop-*（�
 - `/design` 是仅本地开发环境可用的设计规范与 Token 活文档；新增页面级 UI 前先查这里的颜色、字号、间距、圆角和组件规则。该页面不进入生产站点。
 - 站点框架、导航、卡片、详情页与表单只使用 `--ds-*` semantic token，不直接写死浅色 / 深色值。
 - 词条 demo 固定在浅色 iOS 预览舞台中展示，以保持与系统组件外观一致；demo 内部不跟随站点 Dark Mode 反转。
+
+## 国际化
+
+- 英文 UI 走 `src/i18n/resources.ts` 的 key，不在页面里写死中英文。
+- 英文词条契约见 `src/data/i18n/types.ts`：`quote`、`summary`、`detail`、`aliases`、`stateNames`、`states`、`apiTerms`、`apiNotes`、`prompt`、`pitfalls`、`confusable`。
+- 英文页只显示英文标题；中文页才显示「中文名 + 英文小字」。
+- 新增 demo 中的中文界面文案时，在 `src/data/i18n/demo.ts` 增加原文到英文的映射；英文版由 demo 容器自动替换。
 3. **一眼能认出是什么**：卡片缩略图要在 120–260px 高度内把"这个词最典型的形态"画出来；`Caption` 用一行小字点明"这是 X 的 Y 状态"。
 4. **状态对比优先**：一个 demo 里并排 2–4 个状态（例：Navigation bar 的 inline / large / subtitle），比画一个大而全的界面更有用。
 5. **动画**：入场用 `demo-in-*`（`demo-in-pop` `demo-in-fade-up` `demo-in-slide-up` `demo-in-slide-right` `demo-in-spring`）；循环用 `demo-loop-*`（`demo-loop-float` `demo-loop-caret` `demo-loop-dash` `demo-loop-pulse` `demo-loop-spin` `demo-loop-bounce` `demo-loop-packet` `demo-loop-shimmer`），**循环动画的 0% 帧必须是静止可读的状态**（卡片里默认暂停）。需要新动画就写在 `anim.css` 里并遵守同样的前缀规则。
@@ -72,4 +82,5 @@ src/demos/anim.css        动画类：demo-in-*（播一次）/ demo-loop-*（�
 pnpm gen:demos             # 新增/改名 demo 后必须重新生成懒加载注册表
 npx tsc --noEmit            # 必须零报错
 node scripts/check-content.mjs   # 必须通过（跨文件引用缺失只算警告）
+pnpm check:i18n             # 英文词条必须完整
 ```
