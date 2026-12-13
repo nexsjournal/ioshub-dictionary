@@ -21,7 +21,6 @@
   --ds-surface-raised: #ffffff;
   --ds-overlay: rgba(251, 251, 250, 0.88);
   --ds-glass-nav: rgba(251, 251, 250, 0.84);
-  --ds-glass-chip: rgba(251, 251, 250, 0.78);
   --ds-glass-border: rgba(23, 23, 20, 0.12);
   --ds-glass-highlight: rgba(255, 255, 255, 0.56);
   --ds-text: #171714;
@@ -70,6 +69,7 @@
   --brand-soft: var(--ds-accent-soft);
   --nav-h: 58px;
   --chip-h: 48px;
+  --chrome-backdrop: blur(30px) saturate(180%);
   --page-max: 1480px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --radius: var(--ds-radius-sm);
@@ -87,7 +87,6 @@
   --ds-surface-raised: #222220;
   --ds-overlay: rgba(17, 17, 16, 0.86);
   --ds-glass-nav: rgba(17, 17, 16, 0.82);
-  --ds-glass-chip: rgba(17, 17, 16, 0.76);
   --ds-glass-border: rgba(255, 255, 255, 0.12);
   --ds-glass-highlight: rgba(255, 255, 255, 0.1);
   --ds-text: #f1f1ed;
@@ -183,14 +182,17 @@ a {
   animation: route-fade-in 0.28s var(--ease) both;
 }
 
-.site-nav {
+.site-chrome {
   position: sticky;
   top: 0;
   z-index: 50;
-  height: var(--nav-h);
-  border-bottom: 1px solid var(--ds-glass-border);
   background: var(--ds-glass-nav);
   box-shadow: inset 0 1px 0 var(--ds-glass-highlight);
+  border-bottom: 1px solid var(--ds-glass-border);
+}
+
+.site-nav {
+  height: var(--nav-h);
 }
 
 .nav-inner {
@@ -367,12 +369,7 @@ a {
 }
 
 .chipbar {
-  position: sticky;
-  top: var(--nav-h);
-  z-index: 40;
-  border-bottom: 1px solid var(--ds-glass-border);
-  background: var(--ds-glass-chip);
-  box-shadow: inset 0 1px 0 var(--ds-glass-highlight);
+  border-top: 1px solid var(--ds-glass-border);
 }
 
 .chipbar-inner {
@@ -1482,8 +1479,8 @@ a {
 @media (prefers-reduced-transparency: reduce) {
   :root {
     --lg-backdrop-override: none;
+    --chrome-backdrop: none;
   }
-  .site-nav,
   .detail-topbar,
   .float-nav,
   .catalog-sidebar {
@@ -1491,8 +1488,7 @@ a {
     -webkit-backdrop-filter: none;
     background: var(--ds-surface);
   }
-  .site-nav,
-  .chipbar,
+  .site-chrome,
   .nav-search,
   .theme-toggle {
     backdrop-filter: none !important;
@@ -1511,9 +1507,9 @@ a {
 @media (forced-colors: active) {
   :root {
     --lg-backdrop-override: none;
+    --chrome-backdrop: none;
   }
-  .site-nav,
-  .chipbar,
+  .site-chrome,
   .nav-search,
   .theme-toggle {
     backdrop-filter: none !important;

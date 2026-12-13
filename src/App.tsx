@@ -1,12 +1,15 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useMemo, type CSSProperties } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { SiteNav } from './components/SiteNav'
+import { ChipBar } from './components/ChipBar'
 import { FloatingScrollbar } from './components/FloatingScrollbar'
 import { CatalogPage, CategoriesPage } from './pages/CatalogPage'
 import { EntryPage } from './pages/EntryPage'
 import { SavedPage } from './pages/SavedPage'
 import { useLocalStorage } from './lib/useLocalStorage'
 import { useTheme } from './lib/useTheme'
+import { categoryMap, entries } from './data'
+import type { CategoryId } from './data/types'
 
 const DesignSystemPage = import.meta.env.DEV
   ? lazy(() =>
@@ -14,10 +17,27 @@ const DesignSystemPage = import.meta.env.DEV
     )
   : null
 
+const chromeGlass: CSSProperties = {
+  backdropFilter: 'var(--chrome-backdrop)',
+  WebkitBackdropFilter: 'var(--chrome-backdrop)',
+}
+
 export function App() {
   const [saved, setSaved] = useLocalStorage<string[]>('ioshub:saved', [])
   const { theme, toggleTheme } = useTheme()
   const location = useLocation()
+  const counts = useMemo(() => {
+    const map: Record<string, number> = {}
+    for (const entry of entries) map[entry.category] = (map[entry.category] ?? 0) + 1
+    return map
+  }, [])
+  const categorySlug = location.pathname.match(/^\/c\/([^/]+)/)?.[1]
+  const activeCategory =
+    categorySlug && categoryMap[categorySlug as CategoryId] ? (categorySlug as CategoryId) : 'all'
+  const showChipBar =
+    location.pathname === '/' ||
+    location.pathname === '/categories' ||
+    location.pathname.startsWith('/c/')
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
@@ -28,7 +48,17 @@ export function App() {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <SiteNav theme={theme} onToggleTheme={toggleTheme} />
+      <header className="site-chrome" style={chromeGlass}>
+        <SiteNav theme={theme} onToggleTheme={toggleTheme} />
+        {showChipBar ? (
+          <ChipBar
+            active={activeCategory}
+            counts={counts}
+            total={entries.length}
+            savedCount={saved.length}
+          />
+        ) : null}
+      </header>
       <div style={{ flex: 1 }}>
         <div className="route-stage" key={`${location.pathname}${location.search}`}>
           <Routes location={location}>

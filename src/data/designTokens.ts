@@ -122,13 +122,6 @@ export const colorTokens: ColorToken[] = [
     usage: '顶部导航磨砂玻璃底层',
   },
   {
-    name: '--ds-glass-chip',
-    label: 'Toolbar glass',
-    light: 'rgba(251,251,250,0.78)',
-    dark: 'rgba(17,17,16,0.76)',
-    usage: '分类工具条磨砂玻璃底层',
-  },
-  {
     name: '--ds-glass-border',
     label: 'Glass rim',
     light: 'rgba(23,23,20,0.12)',

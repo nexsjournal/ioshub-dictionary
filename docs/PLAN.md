@@ -51,7 +51,7 @@
 
 沿用 vibe-hub 的骨架与节奏，主题色换成橙：
 
-- `60px` sticky 导航（Liquid Glass）→ sticky 分类 chip 栏 → 左侧 `168px` 二级锚点 → `repeat(auto-fill, minmax(340px, 1fr))` 卡片网格。
+- 一个 sticky 磨砂玻璃容器：`58px` 导航 + `48px` 分类 chip 栏，中间仅一条分隔线 → 左侧 `168px` 二级锚点 → `repeat(auto-fill, minmax(340px, 1fr))` 卡片网格。
 - 卡片：白底 + `1px #e4e4e7` + `12px` 圆角，静态无阴影，hover 抬 `3px`。文字只有三行：中文名 / 品牌橙英文名 / 口语需求（左侧橙色引号）。
 - demo 舞台：`#fafafa` 底 + `1px #f0f0f2` + `8px` 圆角；360px 设计宽度等比缩放；卡片里 `pointer-events: none` 且循环动画暂停，hover 才播放；详情页放大到 1.6× 并可交互。
 - 详情页单栏 `980px`，左右浮动「上一条 / 下一条」胶囊。

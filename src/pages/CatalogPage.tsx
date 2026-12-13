@@ -3,7 +3,6 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowRight, SearchX } from 'lucide-react'
 import { categories, categoryMap, entries, entriesByCategory, groupBySub, searchEntries } from '../data'
 import type { CategoryId, Entry } from '../data/types'
-import { ChipBar } from '../components/ChipBar'
 import { Sidebar, type SideItem } from '../components/Sidebar'
 import { EntryCard } from '../components/EntryCard'
 import { EmptyState } from '../components/EmptyState'
@@ -20,12 +19,6 @@ export function CatalogPage({
   const { categoryId } = useParams<{ categoryId?: string }>()
   const [params] = useSearchParams()
   const query = params.get('q') ?? ''
-
-  const counts = useMemo(() => {
-    const map: Record<string, number> = {}
-    for (const e of entries) map[e.category] = (map[e.category] ?? 0) + 1
-    return map
-  }, [])
 
   const activeCategory = categoryId && categoryMap[categoryId as CategoryId] ? (categoryId as CategoryId) : null
 
@@ -73,12 +66,6 @@ export function CatalogPage({
 
   return (
     <>
-      <ChipBar
-        active={activeCategory ?? 'all'}
-        counts={counts}
-        total={entries.length}
-        savedCount={saved.length}
-      />
       <main
         className="catalog-layout"
         style={activeCategory ? undefined : { gridTemplateColumns: 'minmax(0, 1fr)' }}
@@ -155,7 +142,6 @@ export function CategoriesPage() {
   }, [])
   return (
     <>
-      <ChipBar active="all" counts={counts} total={entries.length} savedCount={0} />
       <main className="catalog-layout" style={{ gridTemplateColumns: 'minmax(0,1fr)' }}>
         <div>
           <header className="catalog-heading">
