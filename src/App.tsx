@@ -1,7 +1,6 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, type CSSProperties } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, type CSSProperties } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { SiteNav } from './components/SiteNav'
-import { ChipBar } from './components/ChipBar'
 import { FloatingScrollbar } from './components/FloatingScrollbar'
 import { CatalogPage, CategoriesPage } from './pages/CatalogPage'
 import { EntryPage } from './pages/EntryPage'
@@ -11,8 +10,23 @@ import { useLocalStorage } from './lib/useLocalStorage'
 import { useTheme } from './lib/useTheme'
 import { stripLocale, useLocale } from './lib/useLocale'
 import { getRememberedScroll, rememberScroll, scrollToInstant } from './lib/viewTransition'
-import { categoryMap, entries } from './data'
-import type { CategoryId } from './data/types'
+import { PlatformBar, platformFromPathname } from './components/platform/PlatformBar'
+
+const PlatformCatalogPage = lazy(() =>
+  import('./pages/PlatformCatalogPage').then((module) => ({
+    default: module.PlatformCatalogPage,
+  })),
+)
+const PlatformCategoriesPage = lazy(() =>
+  import('./pages/PlatformCatalogPage').then((module) => ({
+    default: module.PlatformCategoriesPage,
+  })),
+)
+const PlatformEntryPage = lazy(() =>
+  import('./pages/PlatformEntryPage').then((module) => ({
+    default: module.PlatformEntryPage,
+  })),
+)
 
 const DesignSystemPage = import.meta.env.DEV
   ? lazy(() =>
@@ -32,22 +46,20 @@ export function App() {
   const location = useLocation()
   const navigationType = useNavigationType()
   const routePath = stripLocale(location.pathname)
-  const counts = useMemo(() => {
-    const map: Record<string, number> = {}
-    for (const entry of entries) map[entry.category] = (map[entry.category] ?? 0) + 1
-    return map
-  }, [])
-  const categorySlug = routePath.match(/^\/c\/([^/]+)/)?.[1]
-  const activeCategory =
-    categorySlug && categoryMap[categorySlug as CategoryId] ? (categorySlug as CategoryId) : 'all'
-  const showChipBar =
-    routePath === '/' ||
-    routePath === '/categories' ||
-    routePath.startsWith('/c/')
+  const platform = platformFromPathname(routePath)
+  const isEntryRoute = routePath.includes('/entry/')
+  const showPlatformBar =
+    !isEntryRoute &&
+    (routePath === '/' ||
+      routePath === '/categories' ||
+      routePath === '/saved' ||
+      routePath.startsWith('/c/') ||
+      routePath.startsWith('/android') ||
+      routePath.startsWith('/harmony'))
 
   useLayoutEffect(() => {
     const key = `${location.pathname}${location.search}`
-    if (routePath.startsWith('/entry/')) {
+    if (routePath.includes('/entry/')) {
       scrollToInstant(0)
       return
     }
@@ -60,7 +72,7 @@ export function App() {
   }, [location.pathname, location.search, location.state, navigationType, routePath])
 
   useEffect(() => {
-    if (routePath.startsWith('/entry/')) return
+    if (routePath.includes('/entry/')) return
     const key = `${location.pathname}${location.search}`
     const save = () => rememberScroll(key)
     save()
@@ -73,32 +85,180 @@ export function App() {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <header className="site-chrome" style={chromeGlass}>
+      <header className="site-chrome" data-platform={platform} style={chromeGlass}>
         <SiteNav theme={theme} onToggleTheme={toggleTheme} />
-        {showChipBar ? (
-          <ChipBar
-            active={activeCategory}
-            counts={counts}
-            total={entries.length}
-            savedCount={saved.length}
-          />
-        ) : null}
+        {showPlatformBar ? <PlatformBar savedCount={saved.length} /> : null}
       </header>
       <div style={{ flex: 1 }}>
         <div className="route-stage" key={`${location.pathname}${location.search}`}>
-          <Routes location={location}>
+          <Suspense fallback={<div className="route-loading" />}>
+            <Routes location={location}>
             <Route path="/" element={<CatalogPage saved={saved} onToggleSave={toggleSave} />} />
             <Route path="/en" element={<CatalogPage saved={saved} onToggleSave={toggleSave} />} />
             <Route path="/c/:categoryId" element={<CatalogPage saved={saved} onToggleSave={toggleSave} />} />
             <Route path="/en/c/:categoryId" element={<CatalogPage saved={saved} onToggleSave={toggleSave} />} />
             <Route path="/categories" element={<CategoriesPage />} />
             <Route path="/en/categories" element={<CategoriesPage />} />
-            <Route path="/saved" element={<SavedPage saved={saved} onToggleSave={toggleSave} />} />
-            <Route path="/en/saved" element={<SavedPage saved={saved} onToggleSave={toggleSave} />} />
             <Route path="/skill" element={<SkillPage />} />
             <Route path="/en/skill" element={<SkillPage />} />
             <Route path="/entry/:entryId" element={<EntryPage saved={saved} onToggleSave={toggleSave} />} />
             <Route path="/en/entry/:entryId" element={<EntryPage saved={saved} onToggleSave={toggleSave} />} />
+            <Route
+              path="/android"
+              element={
+                <PlatformCatalogPage
+                  platform="android"
+                  theme={theme}
+                  saved={saved}
+                  onToggleSave={toggleSave}
+                />
+              }
+            />
+            <Route
+              path="/en/android"
+              element={
+                <PlatformCatalogPage
+                  platform="android"
+                  theme={theme}
+                  saved={saved}
+                  onToggleSave={toggleSave}
+                />
+              }
+            />
+            <Route
+              path="/android/categories"
+              element={<PlatformCategoriesPage platform="android" />}
+            />
+            <Route
+              path="/en/android/categories"
+              element={<PlatformCategoriesPage platform="android" />}
+            />
+            <Route
+              path="/android/c/:categoryId"
+              element={
+                <PlatformCatalogPage
+                  platform="android"
+                  theme={theme}
+                  saved={saved}
+                  onToggleSave={toggleSave}
+                />
+              }
+            />
+            <Route
+              path="/en/android/c/:categoryId"
+              element={
+                <PlatformCatalogPage
+                  platform="android"
+                  theme={theme}
+                  saved={saved}
+                  onToggleSave={toggleSave}
+                />
+              }
+            />
+            <Route
+              path="/android/entry/:entryId"
+              element={
+                <PlatformEntryPage
+                  platform="android"
+                  theme={theme}
+                  saved={saved}
+                  onToggleSave={toggleSave}
+                />
+              }
+            />
+            <Route
+              path="/en/android/entry/:entryId"
+              element={
+                <PlatformEntryPage
+                  platform="android"
+                  theme={theme}
+                  saved={saved}
+                  onToggleSave={toggleSave}
+                />
+              }
+            />
+            <Route
+              path="/harmony"
+              element={
+                <PlatformCatalogPage
+                  platform="harmony"
+                  theme={theme}
+                  saved={saved}
+                  onToggleSave={toggleSave}
+                />
+              }
+            />
+            <Route
+              path="/en/harmony"
+              element={
+                <PlatformCatalogPage
+                  platform="harmony"
+                  theme={theme}
+                  saved={saved}
+                  onToggleSave={toggleSave}
+                />
+              }
+            />
+            <Route
+              path="/harmony/categories"
+              element={<PlatformCategoriesPage platform="harmony" />}
+            />
+            <Route
+              path="/en/harmony/categories"
+              element={<PlatformCategoriesPage platform="harmony" />}
+            />
+            <Route
+              path="/harmony/c/:categoryId"
+              element={
+                <PlatformCatalogPage
+                  platform="harmony"
+                  theme={theme}
+                  saved={saved}
+                  onToggleSave={toggleSave}
+                />
+              }
+            />
+            <Route
+              path="/en/harmony/c/:categoryId"
+              element={
+                <PlatformCatalogPage
+                  platform="harmony"
+                  theme={theme}
+                  saved={saved}
+                  onToggleSave={toggleSave}
+                />
+              }
+            />
+            <Route
+              path="/harmony/entry/:entryId"
+              element={
+                <PlatformEntryPage
+                  platform="harmony"
+                  theme={theme}
+                  saved={saved}
+                  onToggleSave={toggleSave}
+                />
+              }
+            />
+            <Route
+              path="/en/harmony/entry/:entryId"
+              element={
+                <PlatformEntryPage
+                  platform="harmony"
+                  theme={theme}
+                  saved={saved}
+                  onToggleSave={toggleSave}
+                />
+              }
+            />
+            <Route
+              path="/saved"
+              element={<SavedPage saved={saved} onToggleSave={toggleSave} theme={theme} />}
+            />
+            <Route
+              path="/en/saved"
+              element={<SavedPage saved={saved} onToggleSave={toggleSave} theme={theme} />}
+            />
             {DesignSystemPage ? (
               <Route
                 path="/design"
@@ -110,7 +270,8 @@ export function App() {
               />
             ) : null}
             <Route path="*" element={<Navigate to={path('/')} replace />} />
-          </Routes>
+            </Routes>
+          </Suspense>
         </div>
       </div>
       <footer className="site-footer">

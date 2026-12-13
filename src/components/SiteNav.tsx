@@ -1,9 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { Moon, Search, Sparkles, Sun, X } from 'lucide-react'
+import { ArrowUpRight, Moon, Search, Sparkles, Sun, X } from 'lucide-react'
 import type { Theme } from '../lib/useTheme'
 import { stripLocale, useLocale } from '../lib/useLocale'
 import { GitHubStars } from './GitHubStars'
+import { platformFromPathname } from './platform/PlatformBar'
+import {
+  platformCategoriesPath,
+  platformRoot,
+  withSkin,
+} from '../platforms/routes'
+import { isAndroidSkin } from '../platforms/config'
+import type { AndroidSkin } from '../platforms/types'
 
 export function SiteNav({
   theme,
@@ -19,6 +27,14 @@ export function SiteNav({
   const inputRef = useRef<HTMLInputElement>(null)
   const [value, setValue] = useState(params.get('q') ?? '')
   const routePath = stripLocale(location.pathname)
+  const platform = platformFromPathname(routePath)
+  const rawSkin = params.get('skin')
+  const skin: AndroidSkin = isAndroidSkin(rawSkin) ? rawSkin : 'material'
+  const platformBase = platform === 'ios' ? '/' : platformRoot(platform)
+  const categoryBase =
+    platform === 'ios' ? '/categories' : platformCategoriesPath(platform)
+  const withCurrentSkin = (target: string) =>
+    platform === 'android' ? withSkin(target, skin) : target
 
   useEffect(() => {
     setValue(params.get('q') ?? '')
@@ -39,33 +55,39 @@ export function SiteNav({
 
   const submit = (q: string) => {
     const query = q.trim()
-    navigate(query ? `${path('/')}?q=${encodeURIComponent(query)}` : path('/'))
+    const base = path(withCurrentSkin(platformBase))
+    navigate(query ? `${base}${base.includes('?') ? '&' : '?'}q=${encodeURIComponent(query)}` : base)
   }
 
   const dictActive =
-    routePath === '/' ||
-    routePath.startsWith('/c/') ||
-    routePath.startsWith('/entry/')
+    platform === 'ios'
+      ? routePath === '/' || routePath.startsWith('/c/') || routePath.startsWith('/entry/')
+      : routePath === platformRoot(platform) ||
+        routePath.startsWith(`${platformRoot(platform)}/c/`) ||
+        routePath.startsWith(`${platformRoot(platform)}/entry/`)
+  const categoriesActive =
+    platform === 'ios'
+      ? routePath === '/categories'
+      : routePath === platformCategoriesPath(platform)
 
   return (
     <div className="site-nav">
       <div className="nav-inner">
-        <Link to={path('/')} className="brand" aria-label={t('nav.home')}>
+        <Link to={path(platformBase)} className="brand" aria-label={t('nav.home')}>
           <img src="/logo.svg" alt="" width={28} height={28} />
           <span className="brand-copy">
             <strong>{t('brand.name')}</strong>
-            <small>{t('brand.subtitle')}</small>
           </span>
         </Link>
 
         <nav className="nav-links" aria-label={t('nav.main')}>
-          <Link to={path('/')} className="nav-link" data-active={dictActive || undefined}>
+          <Link to={path(withCurrentSkin(platformBase))} className="nav-link" data-active={dictActive || undefined}>
             {t('nav.dictionary')}
           </Link>
           <Link
-            to={path('/categories')}
+            to={path(withCurrentSkin(categoryBase))}
             className="nav-link"
-            data-active={routePath === '/categories' || undefined}
+            data-active={categoriesActive || undefined}
           >
             {t('nav.categories')}
           </Link>
@@ -85,6 +107,19 @@ export function SiteNav({
             {t('nav.skill')}
           </Link>
         </nav>
+
+        <a
+          href="https://watcha.cn/products/ioshub?utm_source=product-badge&utm_content=invite"
+          className="nav-watcha"
+          target="_blank"
+          rel="noopener"
+          aria-label={t('nav.watchaAria')}
+          title={t('nav.watchaTitle')}
+        >
+          <img src="/watcha-logo.svg" alt="" width={22} height={22} />
+          <span>{t('nav.watchaRate')}</span>
+          <ArrowUpRight size={12} aria-hidden />
+        </a>
 
         <form
           className="nav-search"

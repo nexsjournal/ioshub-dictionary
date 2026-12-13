@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { entries, entryMap } from '../data'
 import { demoKeys } from '../demos/registry'
+import { platformEntries } from '../platforms'
 import { useLocale } from '../lib/useLocale'
 import '../styles/skill.css'
 
@@ -129,7 +130,7 @@ export function SkillPage() {
             <p className="skill-hero-desc">{t('skill.heroDesc')}</p>
             <div className="skill-stats">
               <span>
-                <strong>{entries.length}</strong>
+                <strong>{entries.length + platformEntries.length}</strong>
                 <small>{t('skill.stats.terms')}</small>
               </span>
               <span>
@@ -286,7 +287,7 @@ export function SkillPage() {
           <header className="skill-section-head">
             <span className="skill-eyebrow">{t('skill.feature3.eyebrow')}</span>
             <h2>{t('skill.feature3.title')}</h2>
-            <p>{t('skill.feature3.desc', { count: demoKeys.length })}</p>
+            <p>{t('skill.feature3.desc', { count: demoKeys.length, platforms: platformEntries.length })}</p>
           </header>
           <div className="skill-style-grid">
             <article className="skill-style-card">

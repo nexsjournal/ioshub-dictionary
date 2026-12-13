@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 
 const SITE_URL = 'https://ioshub.site'
-const EXPECTED_COUNT = 266
+const EXPECTED_IOS_COUNT = 266
 const root = fileURLToPath(new URL('..', import.meta.url))
 const outputPath = join(root, 'public/ioshub-skill-index.json')
 
@@ -25,6 +25,7 @@ function indexEntry(entry, localizeEntry) {
 
   return {
     id: entry.id,
+    platform: 'ios',
     name: entry.name,
     zh: entry.zh,
     aliases: unique([...aliasesZh, ...aliasesEn]),
@@ -66,6 +67,49 @@ function indexEntry(entry, localizeEntry) {
   }
 }
 
+function indexPlatformEntry(entry) {
+  const platformRoot = entry.platform === 'android' ? '/android' : '/harmony'
+  const skins = entry.skins ?? []
+
+  return {
+    id: entry.id,
+    platform: entry.platform,
+    skins,
+    name: entry.name.en,
+    zh: entry.name.zh,
+    aliases: unique(entry.aliases ?? []),
+    aliasesZh: unique(entry.aliases ?? []),
+    aliasesEn: unique(entry.aliases ?? []),
+    quote: entry.quote.zh,
+    quoteEn: entry.quote.en,
+    summary: entry.summary.zh,
+    summaryEn: entry.summary.en,
+    category: entry.category,
+    sub: entry.sub.zh,
+    subEn: entry.sub.en,
+    tags: unique([...(entry.tags ?? []), entry.platform]),
+    states: entry.states.map((state) => ({
+      name: state.zh,
+      zh: state.zh,
+      desc: state.trigger.zh,
+      nameEn: state.en,
+      descEn: state.trigger.en,
+      swiftui: '',
+      uikit: '',
+    })),
+    api: entry.implementation.map((item) => ({
+      term: item.symbol,
+      termEn: item.symbol,
+      note: item.note?.zh ?? item.runtime,
+      noteEn: item.note?.en ?? item.runtime,
+      swiftui: '',
+      uikit: '',
+    })),
+    url: `${SITE_URL}${platformRoot}/entry/${entry.id}`,
+    urlEn: `${SITE_URL}/en${platformRoot}/entry/${entry.id}`,
+  }
+}
+
 const server = await createServer({
   root,
   appType: 'custom',
@@ -76,12 +120,25 @@ const server = await createServer({
 try {
   const { entries } = await server.ssrLoadModule('/src/data/index.ts')
   const { localizeEntry } = await server.ssrLoadModule('/src/data/i18n/index.ts')
+  const { platformEntries } = await server.ssrLoadModule('/src/platforms/index.ts')
 
-  if (!Array.isArray(entries) || entries.length !== EXPECTED_COUNT) {
-    throw new Error(`Expected ${EXPECTED_COUNT} entries, got ${entries?.length ?? 0}`)
+  if (!Array.isArray(entries) || entries.length !== EXPECTED_IOS_COUNT) {
+    throw new Error(`Expected ${EXPECTED_IOS_COUNT} iOS entries, got ${entries?.length ?? 0}`)
+  }
+  if (!Array.isArray(platformEntries) || platformEntries.length === 0) {
+    throw new Error('Expected platform entries for Android and HarmonyOS')
   }
 
-  const indexEntries = entries.map((entry) => indexEntry(entry, localizeEntry))
+  const ids = new Set(entries.map((entry) => entry.id))
+  for (const entry of platformEntries) {
+    if (ids.has(entry.id)) throw new Error(`Duplicate entry id across platforms: ${entry.id}`)
+    ids.add(entry.id)
+  }
+
+  const indexEntries = [
+    ...entries.map((entry) => indexEntry(entry, localizeEntry)),
+    ...platformEntries.map(indexPlatformEntry),
+  ]
   const payload = {
     schemaVersion: 1,
     siteUrl: SITE_URL,

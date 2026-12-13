@@ -1,7 +1,7 @@
 interface:
   display_name: "iOSHUB"
-  short_description: "解析 iOS 组件三层命名，并提供 iOSHUB 词条与 demo 参考"
-  default_prompt: "使用 $ioshub 将模糊的 iOS 界面描述映射为组件名、外观状态与 SwiftUI/UIKit 实现名，并引用 iOSHUB 词条和 demo。"
+  short_description: "解析 iOS / Android / HarmonyOS 组件命名，并提供词条与 demo 参考"
+  default_prompt: "使用 $ioshub 将模糊的移动端界面描述映射为组件名、平台/外观状态与真实实现名，并引用 iOSHUB 词条和 demo。"
 
 policy:
   allow_implicit_invocation: true

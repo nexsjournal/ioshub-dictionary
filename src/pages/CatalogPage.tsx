@@ -43,6 +43,16 @@ export function CatalogPage({
     return list
   }, [query, activeCategory, list, locale])
 
+  const stats = useMemo(() => {
+    const registeredDemos = new Set(demoKeys)
+    return {
+      terms: results.length,
+      demos: results.filter((entry) => registeredDemos.has(entry.demo)).length,
+      categories: new Set(results.map((entry) => entry.category)).size,
+      saved: results.filter((entry) => saved.includes(entry.id)).length,
+    }
+  }, [results, saved])
+
   type Group = { category: (typeof categories)[number]; sub?: string; items: Entry[] }
   const groups = useMemo<Group[]>(() => {
     if (activeCategory) {
@@ -77,36 +87,81 @@ export function CatalogPage({
       ? activeCategoryData!.desc
       : t('catalog.allSubtitle', { entries: entries.length, demos: demoKeys.length })
 
+  const eyebrow = query
+    ? t('catalog.searchEyebrow')
+    : activeCategory
+      ? t('catalog.categoryEyebrow', { name: activeCategoryData!.name })
+      : t('catalog.allEyebrow')
+
+  const englishSubtitle = query
+    ? t('catalog.searchEnglish', { count: results.length })
+    : activeCategory
+      ? t('catalog.categoryEnglish', { name: activeCategoryData!.name })
+      : t('catalog.allEnglish')
+
   useEffect(() => {
     document.title = query || activeCategory ? `${title} · iOSHUB` : t('meta.siteTitle')
   }, [title, query, activeCategory, t])
 
   return (
-    <>
-      <main
-        className="catalog-layout"
+    <main className="platform-page catalog-page" data-platform="ios">
+      <header className="platform-hero">
+        <div className="platform-hero-copy">
+          <span className="platform-hero-eyebrow">{eyebrow}</span>
+          <h1>
+            {title}
+            <span>{englishSubtitle}</span>
+          </h1>
+          <p className="platform-hero-desc">{subtitle}</p>
+          <div className="platform-tag-row">
+            <span className="platform-tag" data-tone="accent">iOS 27</span>
+            <span className="platform-tag">HIG</span>
+            <span className="platform-tag">SwiftUI</span>
+            <span className="platform-tag">UIKit</span>
+            <span className="platform-tag">
+              {t('platformCatalog.checkedAt', { date: '2026-12-13' })}
+            </span>
+          </div>
+        </div>
+
+        <aside className="platform-spec-card" aria-label={t('catalog.statsLabel')}>
+          <div className="platform-spec-head">
+            <span>
+              <CategoryIcon name="Smartphone" size={15} />
+              {t('catalog.platformTitle')}
+            </span>
+            <small>{activeCategoryData?.name ?? t('catalog.platformMeta')}</small>
+          </div>
+          <div className="platform-spec-grid">
+            <span>
+              <small>{t('catalog.termsLabel')}</small>
+              <strong>{stats.terms}</strong>
+            </span>
+            <span>
+              <small>{t('catalog.demosLabel')}</small>
+              <strong>{stats.demos}</strong>
+            </span>
+            <span>
+              <small>{t('catalog.categoriesLabel')}</small>
+              <strong>{stats.categories}</strong>
+            </span>
+            <span>
+              <small>{t('catalog.savedLabel')}</small>
+              <strong>{stats.saved}</strong>
+            </span>
+          </div>
+          <p className="platform-spec-note">
+            {t('catalog.statsNote', { total: entries.length })}
+          </p>
+        </aside>
+      </header>
+
+      <div
+        className="platform-layout"
         style={activeCategory ? undefined : { gridTemplateColumns: 'minmax(0, 1fr)' }}
       >
         {activeCategory ? <Sidebar items={sideItems} /> : null}
         <div style={{ minWidth: 0 }}>
-          <header className="catalog-heading">
-            <div className="catalog-heading-top">
-              <span className="eyebrow">
-                {query
-                  ? 'Search / Index'
-                  : activeCategory
-                    ? t('catalog.categoryEyebrow', { name: activeCategoryData!.name })
-                    : 'iOS 27 / Component Index'}
-              </span>
-              <span className="heading-meta">
-                {t('catalog.terms', { count: results.length })} <i />{' '}
-                {t('catalog.demos', { count: demoKeys.length })}
-              </span>
-            </div>
-            <h1>{title}</h1>
-            <p>{subtitle}</p>
-          </header>
-
           {results.length === 0 ? (
             <EmptyState
               icon={<SearchX size={19} />}
@@ -149,8 +204,8 @@ export function CatalogPage({
             })
           )}
         </div>
-      </main>
-    </>
+      </div>
+    </main>
   )
 }
 

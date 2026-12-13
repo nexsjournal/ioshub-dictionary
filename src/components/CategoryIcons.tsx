@@ -1,4 +1,19 @@
-import { Cpu, Hand, Layers, LayoutGrid, Navigation, Network, Shapes, Sparkles } from 'lucide-react'
+import {
+  Blocks,
+  Cpu,
+  Hand,
+  Layers,
+  LayoutGrid,
+  MessageSquare,
+  MousePointerClick,
+  Navigation,
+  Network,
+  Rows3,
+  Shapes,
+  Smartphone,
+  Sparkles,
+  TextCursorInput,
+} from 'lucide-react'
 
 const map = {
   LayoutGrid,
@@ -9,6 +24,12 @@ const map = {
   Shapes,
   Cpu,
   Network,
+  Blocks,
+  MessageSquare,
+  MousePointerClick,
+  Rows3,
+  Smartphone,
+  TextCursorInput,
 } as const
 
 export function CategoryIcon({ name, size = 16 }: { name: string; size?: number }) {

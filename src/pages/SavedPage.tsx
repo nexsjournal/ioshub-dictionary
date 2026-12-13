@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Star } from 'lucide-react'
 import { localizedEntries } from '../data'
@@ -6,16 +6,25 @@ import { EntryCard } from '../components/EntryCard'
 import { EmptyState } from '../components/EmptyState'
 import { useLocale } from '../lib/useLocale'
 
+const PlatformSavedSection = lazy(
+  () => import('../components/platform/PlatformSavedSection'),
+)
+
 export function SavedPage({
   saved,
   onToggleSave,
+  theme,
 }: {
   saved: string[]
   onToggleSave: (id: string) => void
+  theme: 'light' | 'dark'
 }) {
   const { locale, t, path } = useLocale()
   const entries = localizedEntries(locale)
   const items = entries.filter((e) => saved.includes(e.id))
+  const hasPlatformSaved = saved.some(
+    (id) => id.startsWith('android-') || id.startsWith('harmony-'),
+  )
   useEffect(() => {
     document.title = `${t('savedPage.title')} · iOSHUB`
   }, [t])
@@ -28,7 +37,7 @@ export function SavedPage({
             {t('savedPage.subtitle')}
           </p>
         </header>
-        {items.length === 0 ? (
+        {items.length === 0 && !hasPlatformSaved ? (
           <EmptyState
             icon={<Star size={19} />}
               title={t('savedPage.emptyTitle')}
@@ -53,10 +62,29 @@ export function SavedPage({
             }
           />
         ) : (
-          <div className="entry-grid" style={{ marginTop: 24 }}>
-            {items.map((e) => (
-              <EntryCard key={e.id} entry={e} saved onToggleSave={onToggleSave} />
-            ))}
+          <div style={{ marginTop: 24 }}>
+            {items.length ? (
+              <section>
+                <div className="saved-group-head">
+                  <span>iOS · HIG</span>
+                  <small>{items.length}</small>
+                </div>
+                <div className="entry-grid">
+                  {items.map((e) => (
+                    <EntryCard key={e.id} entry={e} saved onToggleSave={onToggleSave} />
+                  ))}
+                </div>
+              </section>
+            ) : null}
+            {hasPlatformSaved ? (
+              <Suspense fallback={null}>
+                <PlatformSavedSection
+                  saved={saved}
+                  theme={theme}
+                  onToggleSave={onToggleSave}
+                />
+              </Suspense>
+            ) : null}
           </div>
         )}
       </div>

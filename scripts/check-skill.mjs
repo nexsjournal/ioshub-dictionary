@@ -48,16 +48,25 @@ if (!existsSync(INDEX_PATH)) {
 }
 const index = JSON.parse(readFileSync(INDEX_PATH, 'utf8'))
 if (index.schemaVersion !== 1) throw new Error('索引 schemaVersion 必须为 1')
-if (!Array.isArray(index.entries) || index.entries.length !== 266) {
-  throw new Error(`索引词条数应为 266，实际为 ${index.entries?.length ?? 0}`)
+if (!Array.isArray(index.entries) || index.entries.length < 266) {
+  throw new Error(`索引词条数不应少于 266，实际为 ${index.entries?.length ?? 0}`)
 }
 if (index.count !== index.entries.length) throw new Error('索引 count 与 entries 不一致')
+const platformCounts = { ios: 0, android: 0, harmony: 0 }
 for (const entry of index.entries) {
   for (const key of ['id', 'name', 'zh', 'summary', 'summaryEn', 'url', 'urlEn']) {
     if (typeof entry[key] !== 'string' || !entry[key]) {
       throw new Error(`索引 ${entry.id ?? '<unknown>'} 缺少 ${key}`)
     }
   }
+  if (!(entry.platform in platformCounts)) {
+    throw new Error(`索引 ${entry.id} 的 platform 无效`)
+  }
+  platformCounts[entry.platform] += 1
+}
+if (platformCounts.ios !== 266) throw new Error(`iOS 词条数应为 266，实际为 ${platformCounts.ios}`)
+if (platformCounts.android === 0 || platformCounts.harmony === 0) {
+  throw new Error('索引缺少 Android 或 HarmonyOS 词条')
 }
 
 const resolver = path.join(SKILL_DIR, 'scripts/ioshub.mjs')
@@ -91,7 +100,9 @@ try {
       '--query',
       'navigation bar',
       '--query',
-      '底部导航栏',
+      '顶部应用栏',
+      '--query',
+      'harmony navigation',
       '--compact',
       '--site-url',
       siteUrl,
@@ -99,14 +110,17 @@ try {
     { encoding: 'utf8' },
   )
   const batch = JSON.parse(stdout)
-  if (batch.mode !== 'compact' || batch.results?.length !== 2) {
+  if (batch.mode !== 'compact' || batch.results?.length !== 3) {
     throw new Error('resolver 批量查询输出不正确')
   }
   if (batch.results[0].candidates[0]?.id !== 'navigation-bar') {
     throw new Error('navigation bar 未解析到 navigation-bar')
   }
-  if (batch.results[1].candidates[0]?.id !== 'tab-bar') {
-    throw new Error('底部导航栏未解析到 tab-bar')
+  if (batch.results[1].candidates[0]?.platform !== 'android') {
+    throw new Error('顶部应用栏未解析到 Android 词条')
+  }
+  if (batch.results[2].candidates[0]?.platform !== 'harmony') {
+    throw new Error('harmony navigation 未解析到 HarmonyOS 词条')
   }
   if (indexRequests !== 1) throw new Error(`resolver 应只请求一次索引，实际 ${indexRequests} 次`)
 } finally {
@@ -115,5 +129,5 @@ try {
 
 const size = statSync(INDEX_PATH).size
 process.stdout.write(
-  `iOSHUB Skill 检查通过：266 条词条索引 ${(size / 1024).toFixed(1)} KB，resolver 批量查询正常。\n`,
+  `iOSHUB Skill 检查通过：${index.entries.length} 条词条索引 ${(size / 1024).toFixed(1)} KB，resolver 跨平台查询正常。\n`,
 )

@@ -1,6 +1,6 @@
 # iOSHUB（ioshub-web）
 
-一个给 iOS 原生开发 / AI Builder 用的**术语词典**：把「组件名 · 外观状态 · 实现名」三层拆开对照，每个词条配一个前端手写的可交互演示（不是截图）。当前收录 **266 个词条 / 266 个演示**，覆盖 8 个分类，提供中文与英文两个版本，并附带可安装的 iOSHUB Agent Skill。
+一个给移动端开发 / AI Builder 用的**跨平台组件词典**：把「组件名 · 状态 · 实现名 · 证据」拆开对照，每个词条配一个前端手写的可交互演示（不是截图）。iOS 侧收录 **266 个词条 / 266 个演示**，Android 70 条（每个皮肤展示 64 条：Material 3 基座 + 该厂商系统表面），HarmonyOS 38 条，覆盖中文与英文两个版本。
 
 - 视觉语言参考 [coss.com/ui](https://coss.com/ui)：中性画布、细线框、技术网格、克制的微圆角，橙色只作为品牌强调。
 - 主题支持 Light / Dark，默认跟随系统并记住用户选择；全站通过 `--ds-*` semantic token 切换。
@@ -53,6 +53,11 @@ docs/
   authoring.md     词条与 demo 编写规范（加词条前必读）
   skill.md         Agent Skill 的包结构、索引与 resolver 说明
   platform-plan.md Android / HarmonyOS / 华米 OV 扩展方案
+  android-platform-research.md  Android / HarmonyOS 前端实现调研
+  research/hyperos-design.md    HyperOS 4 设计语言拆解
+  research/coloros-design.md    ColorOS 17 流体设计拆解
+  research/originos-design.md   OriginOS 7 光影与原子组件拆解
+  research/harmonyos-design.md  HarmonyOS 7 / HDS 组件规范拆解
 scripts/check-content.mjs   内容校验
 scripts/gen-skill-index.mjs Agent Skill 索引生成
 skills/ioshub/              可安装的 iOSHUB Skill
@@ -73,7 +78,12 @@ public/ioshub-skill-index.json  构建时生成的公开索引（不提交）
 
 ## 跨平台扩展
 
-Android 原生、HarmonyOS 与华米 OV 的组件实现方式、公开资料边界、统一数据契约和分期方案见 `docs/platform-plan.md`。
+- Android：`/android`（英文 `/en/android`），70 条 Android 词条，每个皮肤展示 64 条；`?skin=hyperos|coloros|originos` 切换按官方设计语言重建的壳层、组件与图标字形（HyperOS 圆润实心 / ColorOS 几何实心 / OriginOS 细线），含 HyperOS 控制中心、ColorOS 流体云、OriginOS 原子组件。
+- HarmonyOS：`/harmony`（英文 `/en/harmony`），38 个 HDS / ArkUI 词条（含 HdsActionBar），独立于 Android 皮肤体系。
+- 平台页与 Android / HarmonyOS 数据按路由懒加载，不增加 iOS 首页首包；卡片与详情共用 `PlatformPreview` 渲染器。
+- 每条平台词条包含 anatomy、variants、states、token、Compose / Views / ArkUI 实现名、`evidence`、`confidence` 与官方 `sources`。
+- 调研与技术边界见 `docs/android-platform-research.md`；总体契约与分期见 `docs/platform-plan.md`。
+- Agent Skill 索引覆盖 374 条词条（iOS 266 + Android 70 + HarmonyOS 38），resolver 返回 `platform` 与各平台真实 URL；`/skill` 页面与 `skills/ioshub` 均按跨平台说明维护。
 
 ## 国际化
 

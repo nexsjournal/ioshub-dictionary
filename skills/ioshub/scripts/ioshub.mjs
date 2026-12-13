@@ -443,6 +443,7 @@ function matchStrength(text, query, tokens, label, cjkQuery) {
 function compactCandidate(match) {
   return {
     id: match.entry.id,
+    platform: match.entry.platform ?? "ios",
     name: match.entry.name,
     zh: match.entry.zh,
     summary: match.entry.summary,
@@ -457,6 +458,7 @@ function fullCandidate(match) {
   const { entry } = match;
   return {
     id: entry.id,
+    platform: entry.platform ?? "ios",
     name: entry.name,
     zh: entry.zh,
     aliases: stringList(entry.aliases),
