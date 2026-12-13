@@ -1,7 +1,13 @@
+import type { CSSProperties } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { categories } from '../data'
 import type { CategoryId } from '../data/types'
 import { CategoryIcon } from './CategoryIcons'
+
+const chipGlass: CSSProperties = {
+  backdropFilter: 'blur(24px) saturate(170%)',
+  WebkitBackdropFilter: 'blur(24px) saturate(170%)',
+}
 
 export function ChipBar({
   active,
@@ -17,7 +23,7 @@ export function ChipBar({
   const { pathname } = useLocation()
 
   return (
-    <div className="chipbar">
+    <div className="chipbar" style={chipGlass}>
       <div className="chipbar-inner">
         <Link
           to="/"

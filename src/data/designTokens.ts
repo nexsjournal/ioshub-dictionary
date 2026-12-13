@@ -117,15 +117,15 @@ export const colorTokens: ColorToken[] = [
   {
     name: '--ds-glass-nav',
     label: 'Navigation glass',
-    light: 'rgba(251,251,250,0.76)',
-    dark: 'rgba(17,17,16,0.72)',
+    light: 'rgba(251,251,250,0.84)',
+    dark: 'rgba(17,17,16,0.82)',
     usage: '顶部导航磨砂玻璃底层',
   },
   {
     name: '--ds-glass-chip',
     label: 'Toolbar glass',
-    light: 'rgba(251,251,250,0.7)',
-    dark: 'rgba(17,17,16,0.66)',
+    light: 'rgba(251,251,250,0.78)',
+    dark: 'rgba(17,17,16,0.76)',
     usage: '分类工具条磨砂玻璃底层',
   },
   {

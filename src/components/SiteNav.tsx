@@ -1,7 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Moon, Search, Sun, X } from 'lucide-react'
 import type { Theme } from '../lib/useTheme'
+
+const navGlass: CSSProperties = {
+  backdropFilter: 'blur(30px) saturate(180%)',
+  WebkitBackdropFilter: 'blur(30px) saturate(180%)',
+}
+
+const controlGlass: CSSProperties = {
+  backdropFilter: 'blur(12px) saturate(150%)',
+  WebkitBackdropFilter: 'blur(12px) saturate(150%)',
+}
 
 export function SiteNav({
   theme,
@@ -44,7 +54,7 @@ export function SiteNav({
     location.pathname.startsWith('/entry/')
 
   return (
-    <header className="site-nav">
+    <header className="site-nav" style={navGlass}>
       <div className="nav-inner">
         <Link to="/" className="brand" aria-label="iOS 27 词典首页">
           <img src="/logo.svg" alt="" width={28} height={28} />
@@ -76,6 +86,7 @@ export function SiteNav({
 
         <form
           className="nav-search"
+          style={controlGlass}
           onSubmit={(e) => {
             e.preventDefault()
             submit(value)
@@ -111,6 +122,7 @@ export function SiteNav({
         <button
           type="button"
           className="theme-toggle"
+          style={controlGlass}
           aria-label={theme === 'dark' ? '切换到浅色模式' : '切换到深色模式'}
           title={theme === 'dark' ? '切换到浅色模式' : '切换到深色模式'}
           onClick={onToggleTheme}
