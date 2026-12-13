@@ -87,7 +87,7 @@
 
 - [x] Vite + React 19 + TS + Tailwind v4 工程
 - [x] 设计令牌、目录页 / 分类页 / 详情页 / 收藏页 / 搜索
-- [x] `LiquidGlass` 自研实现 + 导航栏 / chip 栏 / 浮动导航应用
+- [x] `LiquidGlass` 自研实现 + 词条调参台；站点导航与分类条使用半透明磨砂玻璃
 - [x] mini UI 积木库 + 缩放舞台 + 动画约定
 - [x] 词条数据契约 + 自动收集 + 内容校验脚本
 - [x] 编写规范 `docs/authoring.md`
@@ -108,6 +108,7 @@
 
 ### P3 — 增长
 
+- [ ] Android / HarmonyOS / 华米 OV 组件词典：见 `docs/platform-plan.md`
 - [ ] `llms.txt` 与 Agent API：让 AI Builder 直接查词典（对标 vibe-hub 的 `/api/agent/v1/lessons/{id}`）
 - [ ] 每个词条「复制为 Markdown」（已实现）与「复制为 prompt」
 - [ ] 练习题：每个词条一道辨析选择题（vibe-hub 有此形态）

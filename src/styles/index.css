@@ -20,6 +20,10 @@
   --ds-surface-subtle: #f6f6f3;
   --ds-surface-raised: #ffffff;
   --ds-overlay: rgba(251, 251, 250, 0.88);
+  --ds-glass-nav: rgba(251, 251, 250, 0.76);
+  --ds-glass-chip: rgba(251, 251, 250, 0.7);
+  --ds-glass-border: rgba(23, 23, 20, 0.12);
+  --ds-glass-highlight: rgba(255, 255, 255, 0.56);
   --ds-text: #171714;
   --ds-text-2: #60605a;
   --ds-text-3: #92928a;
@@ -82,6 +86,10 @@
   --ds-surface-subtle: #1f1f1d;
   --ds-surface-raised: #222220;
   --ds-overlay: rgba(17, 17, 16, 0.86);
+  --ds-glass-nav: rgba(17, 17, 16, 0.72);
+  --ds-glass-chip: rgba(17, 17, 16, 0.66);
+  --ds-glass-border: rgba(255, 255, 255, 0.12);
+  --ds-glass-highlight: rgba(255, 255, 255, 0.1);
   --ds-text: #f1f1ed;
   --ds-text-2: #a5a59d;
   --ds-text-3: #75756e;
@@ -180,10 +188,11 @@ a {
   top: 0;
   z-index: 50;
   height: var(--nav-h);
-  background: var(--ds-overlay);
-  border-bottom: 1px solid var(--ds-line);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border-bottom: 1px solid var(--ds-glass-border);
+  background: var(--ds-glass-nav);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: inset 0 1px 0 var(--ds-glass-highlight);
 }
 
 .nav-inner {
@@ -257,7 +266,7 @@ a {
 }
 .nav-link[data-active="true"] {
   color: var(--ds-text);
-  background: var(--ds-surface-subtle);
+  background: color-mix(in srgb, var(--ds-surface) 54%, transparent);
 }
 
 .nav-search {
@@ -271,7 +280,9 @@ a {
   gap: 7px;
   border: 1px solid var(--ds-line);
   border-radius: var(--ds-radius-sm);
-  background: var(--ds-surface);
+  background: color-mix(in srgb, var(--ds-surface) 58%, transparent);
+  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
   color: var(--ds-text-3);
   box-shadow: var(--ds-shadow-xs);
   transition: border-color 0.16s var(--ease), box-shadow 0.16s var(--ease);
@@ -338,7 +349,9 @@ a {
   place-items: center;
   border: 1px solid var(--ds-line);
   border-radius: var(--ds-radius-sm);
-  background: var(--ds-surface);
+  background: color-mix(in srgb, var(--ds-surface) 58%, transparent);
+  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
   color: var(--ds-text-2);
   box-shadow: var(--ds-shadow-xs);
   transition: color 0.16s var(--ease), background-color 0.16s var(--ease),
@@ -363,10 +376,11 @@ a {
   position: sticky;
   top: var(--nav-h);
   z-index: 40;
-  border-bottom: 1px solid var(--ds-line);
-  background: var(--ds-overlay);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border-bottom: 1px solid var(--ds-glass-border);
+  background: var(--ds-glass-chip);
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  box-shadow: inset 0 1px 0 var(--ds-glass-highlight);
 }
 
 .chipbar-inner {
@@ -401,7 +415,7 @@ a {
 }
 .cat-chip:hover {
   color: var(--ds-text);
-  background: var(--ds-surface-subtle);
+  background: color-mix(in srgb, var(--ds-surface) 52%, transparent);
 }
 .cat-chip[data-active="true"] {
   color: var(--ds-primary-fg);
@@ -1478,13 +1492,18 @@ a {
     --lg-backdrop-override: none;
   }
   .site-nav,
-  .chipbar,
   .detail-topbar,
   .float-nav,
   .catalog-sidebar {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     background: var(--ds-surface);
+  }
+  .site-nav,
+  .chipbar {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--ds-surface) !important;
   }
 }
 

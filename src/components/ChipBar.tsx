@@ -19,7 +19,11 @@ export function ChipBar({
   return (
     <div className="chipbar">
       <div className="chipbar-inner">
-        <Link to="/" className="cat-chip" data-active={active === 'all' && pathname !== '/saved' || undefined}>
+        <Link
+          to="/"
+          className="cat-chip"
+          data-active={(active === 'all' && pathname !== '/saved') || undefined}
+        >
           全部 <small>{total}</small>
         </Link>
         {categories.map((c) => (

@@ -72,13 +72,6 @@ export function SiteNav({
           >
             收藏
           </Link>
-          <Link
-            to="/design"
-            className="nav-link"
-            data-active={location.pathname === '/design' || undefined}
-          >
-            设计规范
-          </Link>
         </nav>
 
         <form

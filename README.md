@@ -4,8 +4,8 @@
 
 - 视觉语言参考 [coss.com/ui](https://coss.com/ui)：中性画布、细线框、技术网格、克制的微圆角，橙色只作为品牌强调。
 - 主题支持 Light / Dark，默认跟随系统并记住用户选择；全站通过 `--ds-*` semantic token 切换。
-- 设计规范页：`/design`，包含基础 token、组件、模块模板、空状态、深色模式与 Token 总表。
-- 液态玻璃（Liquid Glass）：自研零依赖实现，见 `src/components/LiquidGlass.tsx`。
+- 设计规范页：仅本地开发环境可访问 `/design`，包含基础 token、组件、模块模板、空状态、深色模式与 Token 总表，不进入生产站点。
+- 液态玻璃（Liquid Glass）：自研零依赖实现，见 `src/components/LiquidGlass.tsx`；站点导航与分类条使用半透明磨砂玻璃。
 
 ## 快速开始
 
@@ -43,6 +43,7 @@ src/
 docs/
   article.md       公众号原文（内容与口吻来源）
   authoring.md     词条与 demo 编写规范（加词条前必读）
+  platform-plan.md Android / HarmonyOS / 华米 OV 扩展方案
 scripts/check-content.mjs   内容校验
 .research/        调研产物（vibe-hub 结构、liquid glass 方案、截图）
 ```
@@ -55,6 +56,10 @@ scripts/check-content.mjs   内容校验
 4. 跑 `pnpm typecheck && pnpm check:content`。
 
 数据与 demo 都通过 `import.meta.glob` 自动收集，不需要改索引文件。
+
+## 跨平台扩展
+
+Android 原生、HarmonyOS 与华米 OV 的组件实现方式、公开资料边界、统一数据契约和分期方案见 `docs/platform-plan.md`。
 
 ## 液态玻璃实现要点
 
@@ -83,7 +88,7 @@ scripts/check-content.mjs   内容校验
 
 - 全局颜色、边框、排版、圆角与阴影统一在 `src/styles/index.css` 的 `:root` / `[data-theme="dark"]` 中定义。
 - 组件与页面只使用 `--ds-*` semantic token，不在业务代码里直接写浅色或深色值。
-- `/design` 是活文档：修改 token 时同步更新 `src/data/designTokens.ts`，页面会自动展示 Light / Dark 对照。
+- `/design` 是本地活文档：修改 token 时同步更新 `src/data/designTokens.ts`；该路由和样式只在开发环境加载，生产构建会排除。
 - iOS 组件 demo 的舞台固定使用浅色预览底，目的是保留 iOS Light 外观的可读性；页面框架、导航、详情与控件全部跟随主题。
 
 ## 部署
