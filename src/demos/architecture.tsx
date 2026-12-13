@@ -949,9 +949,9 @@ export const demos = {
       <div style={{ display: 'grid', gap: 10 }}>
         <Cell label="UIKit：约束求解">
           <div style={flow}>
-            <Layer label="updateConstraints" w={110} h={36} tint={ios.blue} />
+            <Layer label="updateConstraints" w={124} h={36} tint={ios.blue} />
             <ArrowRight size={14} color={ios.gray} />
-            <Layer label="layoutSubviews" w={110} h={36} tint={ios.green} />
+            <Layer label="layoutSubviews" w={124} h={36} tint={ios.green} />
           </div>
         </Cell>
         <Cell label="SwiftUI：父提议 → 子返回">

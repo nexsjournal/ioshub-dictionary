@@ -104,7 +104,7 @@ function Col({
   w = 100,
 }: {
   children: ReactNode
-  label: string
+  label: ReactNode
   w?: number
 }) {
   return (
@@ -118,7 +118,7 @@ function Col({
       }}
     >
       {children}
-      <Code>{label}</Code>
+      {typeof label === 'string' ? <Code>{label}</Code> : label}
     </div>
   )
 }
@@ -669,68 +669,100 @@ export const demos = {
   ),
   'page-sheet': () => (
     <div style={{ width: 360 }}>
-      <Line>
-        <Col w={150} label="pageSheet 默认形态">
-          <Mini w={150} h={90} bg={ios.bgGrouped}>
+      <Line gap={8}>
+        <Col
+          w={168}
+          label={
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+              <Code>pageSheet</Code>
+              <span style={{ fontFamily: FONT, fontSize: 10, color: ios.gray }}>
+                默认形态 · 可下拉
+              </span>
+            </div>
+          }
+        >
+          <Mini w={168} h={104} bg={ios.bgGrouped}>
             <div
-              style={{
-                position: 'absolute',
-                left: 0,
-                right: 0,
-                top: 0,
-                height: 12,
-                background: 'rgba(0,0,0,0.22)',
-              }}
+              aria-hidden
+              style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.12)' }}
             />
             <div
               style={{
                 position: 'absolute',
                 left: 0,
                 right: 0,
-                top: 12,
+                top: 14,
                 bottom: 0,
-                background: 'rgba(250,250,252,0.96)',
-                borderRadius: '12px 12px 0 0',
+                background: 'rgba(250,250,252,0.98)',
+                borderRadius: '14px 14px 0 0',
                 boxShadow: '0 -4px 12px -6px rgba(15,23,42,0.3)',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                paddingTop: 5,
+                paddingTop: 6,
               }}
             >
               <div style={{ width: 26, height: 3, borderRadius: 2, background: 'rgba(60,60,67,0.3)' }} />
-              <div style={{ marginTop: 6 }}>
-                <PageBox label="全高卡片" tint={ios.teal} w={110} h={22} />
+              <div style={{ marginTop: 8 }}>
+                <PageBox label="全高卡片" tint={ios.teal} w={112} h={24} />
               </div>
-              <div style={{ fontFamily: FONT, fontSize: 10, color: ios.gray, marginTop: 4 }}>
+              <div style={{ fontFamily: FONT, fontSize: 10, lineHeight: '13px', color: ios.gray, marginTop: 6 }}>
                 下层露出顶部一条
               </div>
             </div>
           </Mini>
         </Col>
-        <Col w={150} label=".interactiveDismissDisabled(true)">
-          <Mini w={150} h={90} bg={ios.bgGrouped}>
+        <Col
+          w={168}
+          label={
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+              <div
+                style={{
+                  fontFamily: '"SF Mono", ui-monospace, Menlo, monospace',
+                  fontSize: 9.3,
+                  lineHeight: '14px',
+                  padding: '2px 6px',
+                  borderRadius: 5,
+                  background: 'rgba(60,60,67,0.08)',
+                  color: '#3a3a3c',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                <div>.interactiveDismissDisabled</div>
+                <div>(true)</div>
+              </div>
+              <span style={{ fontFamily: FONT, fontSize: 10, color: ios.gray }}>
+                禁止下拉 · 需自放关闭按钮
+              </span>
+            </div>
+          }
+        >
+          <Mini w={168} h={104} bg={ios.bgGrouped}>
+            <div
+              aria-hidden
+              style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.12)' }}
+            />
             <div
               style={{
                 position: 'absolute',
                 left: 0,
                 right: 0,
-                top: 12,
+                top: 14,
                 bottom: 0,
-                background: 'rgba(250,250,252,0.96)',
-                borderRadius: '12px 12px 0 0',
+                background: 'rgba(250,250,252,0.98)',
+                borderRadius: '14px 14px 0 0',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                paddingTop: 5,
+                paddingTop: 6,
               }}
             >
               <div style={{ width: 26, height: 3, borderRadius: 2, background: 'rgba(60,60,67,0.15)' }} />
-              <div style={{ marginTop: 6 }}>
-                <PageBox label="不可下拉" tint={ios.red} w={110} h={22} />
+              <div style={{ marginTop: 8 }}>
+                <PageBox label="不可下拉" tint={ios.red} w={112} h={24} />
               </div>
-              <div style={{ marginTop: 5 }}>
-                <PageBox label="关闭按钮" tint={ios.blue} w={66} h={18} />
+              <div style={{ marginTop: 6 }}>
+                <PageBox label="关闭按钮" tint={ios.blue} w={78} h={20} />
               </div>
             </div>
           </Mini>

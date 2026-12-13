@@ -1198,7 +1198,7 @@ export const demos = {
                 background: 'rgba(249,249,249,0.96)',
                 backdropFilter: 'blur(28px) saturate(180%)',
                 WebkitBackdropFilter: 'blur(28px) saturate(180%)',
-                borderRadius: '20px 20px 0 0',
+                borderRadius: '20px 20px 30px 30px',
                 boxShadow: '0 -12px 44px -18px rgba(15,23,42,0.45), 0 0 0 0.5px rgba(0,0,0,0.06)',
                 padding: '6px 16px 16px',
                 transition: 'height .35s cubic-bezier(.2,.8,.2,1)',
@@ -2152,7 +2152,7 @@ export const demos = {
                   bottom: 0,
                   zIndex: 2,
                   height: kind === 'wheels' ? 276 : 318,
-                  borderRadius: '20px 20px 0 0',
+                  borderRadius: '20px 20px 30px 30px',
                   background: 'rgba(251,251,253,0.96)',
                   backdropFilter: 'blur(28px) saturate(180%)',
                   WebkitBackdropFilter: 'blur(28px) saturate(180%)',
@@ -3198,6 +3198,8 @@ export const demos = {
             height: 330,
             borderTopLeftRadius: 24,
             borderTopRightRadius: 24,
+            borderBottomLeftRadius: 30,
+            borderBottomRightRadius: 30,
             background: 'rgba(250,250,252,0.94)',
             backdropFilter: 'blur(30px) saturate(180%)',
             WebkitBackdropFilter: 'blur(30px) saturate(180%)',
@@ -5044,11 +5046,12 @@ export const demos = {
               </div>
               <div
                 style={{
-                  width: 156,
+                  width: 158,
                   height: 118,
                   display: 'grid',
-                  gridTemplateColumns: '1fr 1fr',
-                  gap: '10px 26px',
+                  gridTemplateColumns: 'repeat(2, 58px)',
+                  gap: '10px 29.5px',
+                  justifyContent: 'end',
                   justifyItems: 'center',
                   alignContent: 'center',
                 }}

@@ -168,13 +168,13 @@ export const demos = {
           </div>
         </Spec>
         <div style={{ display: 'flex', gap: 10 }}>
-          <Spec label="与文字字重对齐" w={174} h={64}>
+          <Spec label="与文字字重对齐" w={150} h={64}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <Bell size={18} strokeWidth={3} color={ios.label} />
-              <span style={{ fontSize: 16, fontWeight: 600 }}>通知</span>
+              <span style={{ fontSize: 16, fontWeight: 600, color: ios.label }}>通知</span>
             </div>
           </Spec>
-          <Spec label="不是描边加粗" w={166} h={64}>
+          <Spec label="不是描边加粗" w={190} h={64}>
             <div style={{ fontSize: 12, color: ios.label2 }}>
               每个字重是重新设计的轮廓
               <div style={{ marginTop: 3 }}>
