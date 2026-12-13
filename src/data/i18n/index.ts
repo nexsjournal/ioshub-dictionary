@@ -1,5 +1,6 @@
 import type { Category, Entry } from '../types'
 import type { EntryTranslation, EntryTranslationMap } from './types'
+import { codeEn } from './code'
 
 const subcategoryEn: Record<string, string> = {
   状态与数据流: 'State & data flow',
@@ -70,6 +71,7 @@ export function translateSub(sub: string | undefined, locale: 'zh' | 'en') {
 export function localizeEntry(entry: Entry, locale: 'zh' | 'en'): Entry {
   if (locale === 'zh') return entry
   const tr: EntryTranslation | undefined = entryEn[entry.id]
+  const localizeCode = (value: string | undefined) => (value ? codeEn[value] ?? value : value)
 
   return {
     ...entry,
@@ -82,11 +84,15 @@ export function localizeEntry(entry: Entry, locale: 'zh' | 'en'): Entry {
       ...state,
       name: tr?.stateNames?.[state.name] ?? state.name,
       desc: tr?.states?.[state.name] ?? state.desc,
+      swiftui: localizeCode(state.swiftui),
+      uikit: localizeCode(state.uikit),
     })),
     api: entry.api?.map((api) => ({
       ...api,
       term: tr?.apiTerms?.[api.term] ?? api.term,
       note: tr?.apiNotes?.[api.term] ?? api.note,
+      swiftui: localizeCode(api.swiftui),
+      uikit: localizeCode(api.uikit),
     })),
     prompt: tr?.prompt ?? entry.prompt,
     pitfalls: tr?.pitfalls ?? entry.pitfalls,

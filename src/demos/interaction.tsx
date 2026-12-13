@@ -1635,7 +1635,7 @@ export const demos = {
             }}
           />
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 14, fontWeight: 600 }}>iOS 27 组件词典</div>
+            <div style={{ fontSize: 14, fontWeight: 600 }}>iOSHUB</div>
             <div style={{ fontSize: 12, color: ios.label2 }}>developer.apple.com</div>
           </div>
         </div>

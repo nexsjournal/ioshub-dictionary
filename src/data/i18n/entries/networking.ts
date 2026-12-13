@@ -285,6 +285,7 @@ export const entriesEn: EntryTranslationMap = {
   graphql: {
     quote:
       'We need a dozen fields at once, but REST would require several requests.',
+    aliases: ['GraphQL query'],
     summary:
       'A query language in which the client declares the fields it needs and the server returns only those fields, using a single endpoint for all reads.',
     detail: [
@@ -353,6 +354,7 @@ export const entriesEn: EntryTranslationMap = {
   },
   polling: {
     quote: 'Checking for new messages every few seconds seems wasteful, right?',
+    aliases: ['Scheduled requests', 'Short polling', 'Long polling'],
     summary:
       'A client periodically asks the server whether anything has changed. Short polling uses a fixed interval, while long polling keeps a request open until data is available or the request times out.',
     detail: [

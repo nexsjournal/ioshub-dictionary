@@ -4,6 +4,8 @@
  */
 import { useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
+import { useLocale } from '../lib/useLocale'
+import { translateDemoString } from '../lib/demoText'
 import {
   ArrowUp,
   Battery,
@@ -529,6 +531,11 @@ function WheelColumn({ values, active }: { values: string[]; active: string }) {
   )
 }
 
+function useWeekdayLabels() {
+  const { locale } = useLocale()
+  return [...(locale === 'en' ? translateDemoString('一二三四五六日') : '一二三四五六日')]
+}
+
 /** 内联日历：和 iOS Calendar / DatePicker 一致的 7 列网格 */
 function MiniCalendar({
   selected = 13,
@@ -539,6 +546,7 @@ function MiniCalendar({
   compact?: boolean
   tint?: string
 }) {
+  const weekdays = useWeekdayLabels()
   const leading = (new Date(2026, 11, 1).getDay() + 6) % 7
   const prevMonthDays = new Date(2026, 11, 0).getDate()
   const cells = [
@@ -563,9 +571,9 @@ function MiniCalendar({
         </span>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: compact ? 2 : 3 }}>
-        {'一二三四五六日'.split('').map((d) => (
+        {weekdays.map((d, i) => (
           <span
-            key={d}
+            key={`${d}-${i}`}
             style={{
               textAlign: 'center',
               fontSize: compact ? 9.5 : 10.5,
@@ -2159,6 +2167,7 @@ export const demos = {
   'segmented-control': () => {
     const [mode, setMode] = useState<'photos' | 'icons' | 'tinted'>('photos')
     const [seg, setSeg] = useState(0)
+    const weekdays = useWeekdayLabels()
     const titles = { photos: '图库', icons: '文件', tinted: '日历' }
     const scenes: ('mountain' | 'coast' | 'city' | 'desert')[] = [
       'mountain',
@@ -2344,8 +2353,8 @@ export const demos = {
                   color: ios.label2,
                 }}
               >
-                {'一二三四五六日'.split('').map((d) => (
-                  <span key={d} style={{ width: 32, textAlign: 'center' }}>
+                {weekdays.map((d, i) => (
+                  <span key={`${d}-${i}`} style={{ width: 32, textAlign: 'center' }}>
                     {d}
                   </span>
                 ))}
@@ -4450,69 +4459,72 @@ export const demos = {
       <Caption>Split views · 双栏 / 三栏 / 窄屏合并成单栏</Caption>
     </div>
   ),
-  'charts': () => (
-    <div style={{ width: 360 }}>
-      <div style={{ display: 'grid', gap: 10 }}>
-        <Cell label="bar 柱状（BarMark）+ selection 选中提示">
-          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 62, padding: '0 4px' }}>
-            {[38, 52, 30, 64, 44, 58, 26].map((v, i) => (
-              <div key={i} style={{ flex: 1, display: 'grid', justifyItems: 'center', gap: 3 }}>
-                <div
-                  className="demo-in-fade-up"
-                  style={{
-                    animationDelay: `${i * 60}ms`,
-                    width: '100%',
-                    height: v,
-                    borderRadius: 4,
-                    background: i === 3 ? ios.blue : 'rgba(0,122,255,0.25)',
-                  }}
-                />
-                <span style={{ fontSize: 9, color: ios.label2 }}>{'一二三四五六日'[i]}</span>
-              </div>
-            ))}
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6, fontSize: 11, color: ios.label2 }}>
-            <Dot tint={ios.blue} />
-            周四 · 64 分钟
-          </div>
-        </Cell>
-        <div style={{ display: 'flex', gap: 10 }}>
-          <Cell label="line 折线（LineMark）" w={174} h={80}>
-            <svg width={150} height={44} viewBox="0 0 150 44">
-              <polyline
-                points="4,34 28,22 52,28 76,12 100,18 124,6 146,14"
-                fill="none"
-                stroke={ios.orange}
-                strokeWidth={2.5}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </Cell>
-          <Cell label="sector 扇形（SectorMark）" w={166} h={80}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <svg width={46} height={46} viewBox="0 0 46 46">
-                <circle cx={23} cy={23} r={17} fill="none" stroke={ios.gray5} strokeWidth={12} />
-                <circle
-                  cx={23}
-                  cy={23}
-                  r={17}
-                  fill="none"
-                  stroke={ios.green}
-                  strokeWidth={12}
-                  strokeDasharray={107}
-                  strokeDashoffset={40}
-                  transform="rotate(-90 23 23)"
-                />
-              </svg>
-              <span style={{ fontSize: 12, color: ios.label2 }}>62%</span>
+  'charts': () => {
+    const weekdays = useWeekdayLabels()
+    return (
+      <div style={{ width: 360 }}>
+        <div style={{ display: 'grid', gap: 10 }}>
+          <Cell label="bar 柱状（BarMark）+ selection 选中提示">
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 62, padding: '0 4px' }}>
+              {[38, 52, 30, 64, 44, 58, 26].map((v, i) => (
+                <div key={i} style={{ flex: 1, display: 'grid', justifyItems: 'center', gap: 3 }}>
+                  <div
+                    className="demo-in-fade-up"
+                    style={{
+                      animationDelay: `${i * 60}ms`,
+                      width: '100%',
+                      height: v,
+                      borderRadius: 4,
+                      background: i === 3 ? ios.blue : 'rgba(0,122,255,0.25)',
+                    }}
+                  />
+                  <span style={{ fontSize: 9, color: ios.label2 }}>{weekdays[i]}</span>
+                </div>
+              ))}
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6, fontSize: 11, color: ios.label2 }}>
+              <Dot tint={ios.blue} />
+              周四 · 64 分钟
             </div>
           </Cell>
+          <div style={{ display: 'flex', gap: 10 }}>
+            <Cell label="line 折线（LineMark）" w={174} h={80}>
+              <svg width={150} height={44} viewBox="0 0 150 44">
+                <polyline
+                  points="4,34 28,22 52,28 76,12 100,18 124,6 146,14"
+                  fill="none"
+                  stroke={ios.orange}
+                  strokeWidth={2.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </Cell>
+            <Cell label="sector 扇形（SectorMark）" w={166} h={80}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <svg width={46} height={46} viewBox="0 0 46 46">
+                  <circle cx={23} cy={23} r={17} fill="none" stroke={ios.gray5} strokeWidth={12} />
+                  <circle
+                    cx={23}
+                    cy={23}
+                    r={17}
+                    fill="none"
+                    stroke={ios.green}
+                    strokeWidth={12}
+                    strokeDasharray={107}
+                    strokeDashoffset={40}
+                    transform="rotate(-90 23 23)"
+                  />
+                </svg>
+                <span style={{ fontSize: 12, color: ios.label2 }}>62%</span>
+              </div>
+            </Cell>
+          </div>
         </div>
+        <Caption>Charts · 柱状 / 折线 / 扇形 + 选中提示（Swift Charts）</Caption>
       </div>
-      <Caption>Charts · 柱状 / 折线 / 扇形 + 选中提示（Swift Charts）</Caption>
-    </div>
-  ),
+    )
+  },
   'disclosure-control': () => {
     const [open, setOpen] = useState(true)
     return (

@@ -6,12 +6,15 @@
 import { useState } from 'react'
 import { Bell, Cloud, Database, Lock, RefreshCw, Server, Smartphone, Wifi, WifiOff } from 'lucide-react'
 import { Caption, Code, Layer, Pill, ios } from './kit'
+import { useLocale } from '../lib/useLocale'
+import { translateDemoString } from '../lib/demoText'
 
 /* ── 通用小件 ─────────────────────────────────────── */
 
 /** 在点、连字符与 camelCase 前提供自然换行点，避免长 API 名从中间硬断 */
 function Breakable({ text }: { text: string }) {
-  const characters = [...text]
+  const { locale } = useLocale()
+  const characters = [...(locale === 'en' ? translateDemoString(text) : text)]
   const parts: React.ReactNode[] = []
   characters.forEach((character, index) => {
     if (index > 0) {

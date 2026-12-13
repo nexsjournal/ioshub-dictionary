@@ -1,4 +1,12 @@
 import type { DemoTranslationMap } from './types'
+import { demoAnimationEn } from './demo-extras/animation'
+import { demoArchitectureEn } from './demo-extras/architecture'
+import { demoComponentsEn } from './demo-extras/components'
+import { demoIconsEn } from './demo-extras/icons'
+import { demoInteractionEn } from './demo-extras/interaction'
+import { demoLayoutEn } from './demo-extras/layout'
+import { demoNavigationEn } from './demo-extras/navigation'
+import { demoNetworkingEn } from './demo-extras/networking'
 
 export const demoEn: DemoTranslationMap = {
   "减少": "Decrease",
@@ -87,7 +95,7 @@ export const demoEn: DemoTranslationMap = {
   "包定义": "Package definition",
   "对外暴露的库": "Exposed library",
   "编译单元": "Compilation unit",
-  "一二三四五六日": "M T W T F S S",
+  "一二三四五六日": "MTWTFSS",
   "关于本机": "About This Device",
   "软件更新": "Software Update",
   "1 项可用": "1 Update Available",
@@ -494,11 +502,11 @@ export const demoEn: DemoTranslationMap = {
   "日期": "Date",
   "时间": "Time",
   "标签": "Tags",
-  "栏背景": "Bar Background",
+  "栏背景": "Bar bg",
   "样式": "Style",
   "深色外观": "Dark Appearance",
   "添加": "Add",
-  "滚动边缘": "Scroll Edge",
+  "滚动边缘": "Edge",
   "滚动边缘、弹出位置与辅助功能都由系统 Picker 统一处理。": "Scroll edge, pop-up position, and accessibility are all handled consistently by the system Picker.",
   "登录": "Sign In",
   "继续即表示你同意服务条款和隐私政策。验证码输入框将打开数字键盘。": "By continuing, you agree to the Terms of Service and Privacy Policy. The verification code field opens the numeric keyboard.",
@@ -526,4 +534,16 @@ export const demoEn: DemoTranslationMap = {
   "验证码": "Code",
   "验证码将发送到你的手机。此设备会保留登录状态。": "A verification code will be sent to your phone. You'll stay signed in on this device.",
   "高度": "Height",
+}
+
+export const demoEnAll: DemoTranslationMap = {
+  ...demoEn,
+  ...demoComponentsEn,
+  ...demoIconsEn,
+  ...demoLayoutEn,
+  ...demoNavigationEn,
+  ...demoInteractionEn,
+  ...demoAnimationEn,
+  ...demoArchitectureEn,
+  ...demoNetworkingEn,
 }

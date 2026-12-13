@@ -18,6 +18,7 @@ pnpm preview      # 本地预览产物
 pnpm typecheck
 pnpm check:content   # 词条 / demo 完整性校验
 pnpm check:i18n      # 266 条词条的英文内容契约校验
+pnpm check:demo-i18n # demo 内全部界面文案的英文覆盖校验
 ```
 
 Node ≥ 20，pnpm ≥ 9。
@@ -32,7 +33,7 @@ src/
     categories.ts  八个一级分类
     designTokens.ts  设计系统 token 对照数据
     entries/*.ts   词条内容，按分类分文件，自动收集
-    i18n/          英文词条正文、分类与 demo 文案映射
+    i18n/          英文词条正文、分类与 demo 文案映射（demo.ts + demo-extras/）
   i18n/            i18next 初始化与中英文 UI 文案
   demos/
     kit.tsx        iOS mini UI 积木库（所有 demo 共用）
@@ -58,8 +59,8 @@ scripts/check-content.mjs   内容校验
 2. 在 `src/data/entries/<分类>.ts` 加一个 `Entry` 对象，`id` 用 kebab-case。
 3. 在 `src/data/i18n/entries/<分类>.ts` 加同 id 的英文内容。
 4. 在 `src/demos/<分类>.tsx` 加 `'entry-id': () => (...)`，用 `kit.tsx` 的积木拼，设计宽度 360px。
-5. 若新增 demo 文案，补充 `src/data/i18n/demo.ts`。
-6. 跑 `pnpm typecheck && pnpm check:content && pnpm check:i18n`。
+5. 若新增 demo 文案，在 `src/data/i18n/demo.ts` 或 `src/data/i18n/demo-extras/<分类>.ts` 补充映射。
+6. 跑 `pnpm typecheck && pnpm check:content && pnpm check:i18n && pnpm check:demo-i18n`。
 
 数据与 demo 都通过 `import.meta.glob` 自动收集，不需要改索引文件。
 
@@ -70,9 +71,11 @@ Android 原生、HarmonyOS 与华米 OV 的组件实现方式、公开资料边�
 ## 国际化
 
 - 英文路由：`/en`、`/en/c/:categoryId`、`/en/entry/:entryId`、`/en/categories`、`/en/saved`。
-- UI 文案在 `src/i18n/resources.ts`；词条正文在 `src/data/i18n/entries/*.ts`；demo 界面文案在 `src/data/i18n/demo.ts`。
+- UI 文案在 `src/i18n/resources.ts`；词条正文在 `src/data/i18n/entries/*.ts`；demo 界面文案在 `src/data/i18n/demo.ts` 与 `src/data/i18n/demo-extras/*.ts`。
+- API 代码片段中的中文示例与注释在 `src/data/i18n/code.ts` 统一映射，英文页由 `localizeEntry` 自动替换。
 - 中文页显示「中文名 + 英文小字」；英文页只显示英文标题，不重复中文小字。
 - `pnpm check:i18n` 会校验 266 条词条的 quote / summary / detail / states / API / prompt / pitfalls / confusable 覆盖与英文完整性。
+- `pnpm check:demo-i18n` 会扫描全部 demo 源码中的中文文案，确保每一条都有英文映射；动态数字（页码、层级、开关值）由 `src/lib/demoText.ts` 统一处理。
 
 ## 液态玻璃实现要点
 

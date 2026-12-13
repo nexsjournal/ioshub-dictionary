@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "check:content": "node scripts/check-content.mjs",
     "check:i18n": "node scripts/check-i18n.mjs",
+    "check:demo-i18n": "node scripts/check-demo-i18n.mjs",
     "gen:demos": "node scripts/gen-demo-registry.mjs"
   },
   "dependencies": {
@@ -21,6 +22,7 @@
     "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
+    "@babel/parser": "^8.1.7",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

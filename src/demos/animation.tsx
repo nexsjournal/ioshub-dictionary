@@ -346,7 +346,7 @@ function WithAnimationDemo() {
           }}
         >
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 15, fontWeight: 600 }}>iOS 27 组件词典</div>
+            <div style={{ fontSize: 15, fontWeight: 600 }}>iOSHUB</div>
             <div style={{ fontSize: 12, color: ios.label2 }}>这一次变化带动画</div>
           </div>
           <button
