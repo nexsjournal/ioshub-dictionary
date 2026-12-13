@@ -90,4 +90,6 @@ npx tsc --noEmit            # 必须零报错
 node scripts/check-content.mjs   # 必须通过（跨文件引用缺失只算警告）
 pnpm check:i18n             # 英文词条必须完整
 pnpm check:demo-i18n         # demo 界面文案必须全部有英文映射
+pnpm gen:skill-index         # 同步 Agent Skill 的公开索引
+pnpm check:skill             # Skill 文件、索引与 resolver 联调
 ```

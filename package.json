@@ -5,13 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "node scripts/gen-skill-index.mjs && tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "check:content": "node scripts/check-content.mjs",
     "check:i18n": "node scripts/check-i18n.mjs",
     "check:demo-i18n": "node scripts/check-demo-i18n.mjs",
-    "gen:demos": "node scripts/gen-demo-registry.mjs"
+    "check:skill": "node scripts/check-skill.mjs",
+    "gen:demos": "node scripts/gen-demo-registry.mjs",
+    "gen:skill-index": "node scripts/gen-skill-index.mjs"
   },
   "dependencies": {
     "i18next": "^27.2.12",

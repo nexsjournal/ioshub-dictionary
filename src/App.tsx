@@ -6,6 +6,7 @@ import { FloatingScrollbar } from './components/FloatingScrollbar'
 import { CatalogPage, CategoriesPage } from './pages/CatalogPage'
 import { EntryPage } from './pages/EntryPage'
 import { SavedPage } from './pages/SavedPage'
+import { SkillPage } from './pages/SkillPage'
 import { useLocalStorage } from './lib/useLocalStorage'
 import { useTheme } from './lib/useTheme'
 import { stripLocale, useLocale } from './lib/useLocale'
@@ -73,6 +74,8 @@ export function App() {
             <Route path="/en/categories" element={<CategoriesPage />} />
             <Route path="/saved" element={<SavedPage saved={saved} onToggleSave={toggleSave} />} />
             <Route path="/en/saved" element={<SavedPage saved={saved} onToggleSave={toggleSave} />} />
+            <Route path="/skill" element={<SkillPage />} />
+            <Route path="/en/skill" element={<SkillPage />} />
             <Route path="/entry/:entryId" element={<EntryPage saved={saved} onToggleSave={toggleSave} />} />
             <Route path="/en/entry/:entryId" element={<EntryPage saved={saved} onToggleSave={toggleSave} />} />
             {DesignSystemPage ? (

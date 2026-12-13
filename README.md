@@ -1,6 +1,6 @@
 # iOSHUB（ioshub-web）
 
-一个给 iOS 原生开发 / AI Builder 用的**术语词典**：把「组件名 · 外观状态 · 实现名」三层拆开对照，每个词条配一个前端手写的可交互演示（不是截图）。当前收录 **266 个词条 / 266 个演示**，覆盖 8 个分类，提供中文与英文两个版本。
+一个给 iOS 原生开发 / AI Builder 用的**术语词典**：把「组件名 · 外观状态 · 实现名」三层拆开对照，每个词条配一个前端手写的可交互演示（不是截图）。当前收录 **266 个词条 / 266 个演示**，覆盖 8 个分类，提供中文与英文两个版本，并附带可安装的 iOSHUB Agent Skill。
 
 - 视觉语言参考 [coss.com/ui](https://coss.com/ui)：中性画布、细线框、技术网格、克制的微圆角，橙色只作为品牌强调。
 - 主题支持 Light / Dark，默认跟随系统并记住用户选择；全站通过 `--ds-*` semantic token 切换。
@@ -19,6 +19,8 @@ pnpm typecheck
 pnpm check:content   # 词条 / demo 完整性校验
 pnpm check:i18n      # 266 条词条的英文内容契约校验
 pnpm check:demo-i18n # demo 内全部界面文案的英文覆盖校验
+pnpm gen:skill-index # 生成 Agent Skill 的公开搜索索引
+pnpm check:skill     # Skill 文件、索引与 resolver 联调校验
 ```
 
 Node ≥ 20，pnpm ≥ 9。
@@ -35,6 +37,7 @@ src/
     entries/*.ts   词条内容，按分类分文件，自动收集
     i18n/          英文词条正文、分类与 demo 文案映射（demo.ts + demo-extras/）
   i18n/            i18next 初始化与中英文 UI 文案
+  pages/SkillPage.tsx  Agent Skill 落地页（/skill、/en/skill）
   demos/
     kit.tsx        iOS mini UI 积木库（所有 demo 共用）
     anim.css       demo 动画类（demo-in-* 入场 / demo-loop-* 循环）
@@ -48,8 +51,12 @@ src/
 docs/
   article.md       公众号原文（内容与口吻来源）
   authoring.md     词条与 demo 编写规范（加词条前必读）
+  skill.md         Agent Skill 的包结构、索引与 resolver 说明
   platform-plan.md Android / HarmonyOS / 华米 OV 扩展方案
 scripts/check-content.mjs   内容校验
+scripts/gen-skill-index.mjs Agent Skill 索引生成
+skills/ioshub/              可安装的 iOSHUB Skill
+public/ioshub-skill-index.json  构建时生成的公开索引（不提交）
 .research/        调研产物（vibe-hub 结构、liquid glass 方案、截图）
 ```
 
@@ -60,7 +67,7 @@ scripts/check-content.mjs   内容校验
 3. 在 `src/data/i18n/entries/<分类>.ts` 加同 id 的英文内容。
 4. 在 `src/demos/<分类>.tsx` 加 `'entry-id': () => (...)`，用 `kit.tsx` 的积木拼，设计宽度 360px。
 5. 若新增 demo 文案，在 `src/data/i18n/demo.ts` 或 `src/data/i18n/demo-extras/<分类>.ts` 补充映射。
-6. 跑 `pnpm typecheck && pnpm check:content && pnpm check:i18n && pnpm check:demo-i18n`。
+6. 跑 `pnpm gen:skill-index` 更新 Skill 索引，再跑 `pnpm typecheck && pnpm check:content && pnpm check:i18n && pnpm check:demo-i18n && pnpm check:skill`。
 
 数据与 demo 都通过 `import.meta.glob` 自动收集，不需要改索引文件。
 
@@ -70,12 +77,20 @@ Android 原生、HarmonyOS 与华米 OV 的组件实现方式、公开资料边�
 
 ## 国际化
 
-- 英文路由：`/en`、`/en/c/:categoryId`、`/en/entry/:entryId`、`/en/categories`、`/en/saved`。
+- 英文路由：`/en`、`/en/c/:categoryId`、`/en/entry/:entryId`、`/en/categories`、`/en/saved`、`/en/skill`。
 - UI 文案在 `src/i18n/resources.ts`；词条正文在 `src/data/i18n/entries/*.ts`；demo 界面文案在 `src/data/i18n/demo.ts` 与 `src/data/i18n/demo-extras/*.ts`。
 - API 代码片段中的中文示例与注释在 `src/data/i18n/code.ts` 统一映射，英文页由 `localizeEntry` 自动替换。
 - 中文页显示「中文名 + 英文小字」；英文页只显示英文标题，不重复中文小字。
 - `pnpm check:i18n` 会校验 266 条词条的 quote / summary / detail / states / API / prompt / pitfalls / confusable 覆盖与英文完整性。
 - `pnpm check:demo-i18n` 会扫描全部 demo 源码中的中文文案，确保每一条都有英文映射；动态数字（页码、层级、开关值）由 `src/lib/demoText.ts` 统一处理。
+
+## Agent Skill
+
+- 站点入口：`/skill`（中文）、`/en/skill`（英文），导航栏的 `Skill` 链接进入。
+- 安装：把仓库地址和 `skills/ioshub` 路径发给 Agent，或按 `/skill` 页面上的安装指令执行。
+- 能力：把模糊的 iOS UI 描述映射为「组件名 · 外观状态 · 实现名」，返回 iOSHUB 词条链接与 demo 参考；resolver 首次拉取公开索引后在本地搜索。
+- 索引由 `scripts/gen-skill-index.mjs` 在每次 `pnpm build` 前自动生成；新增词条后无需改 Skill 代码，但需要重新生成索引并跑 `pnpm check:skill`。
+- Skill 是术语与 demo 参考，不是可直接 import 的 UI 组件库。详细说明见 `docs/skill.md`。
 
 ## 液态玻璃实现要点
 

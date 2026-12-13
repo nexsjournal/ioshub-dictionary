@@ -4,5 +4,6 @@ dist
 *.local
 .vite
 *.tsbuildinfo
+public/ioshub-skill-index.json
 .research/*
 !.research/*.md

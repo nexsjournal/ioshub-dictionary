@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { Moon, Search, Sun, X } from 'lucide-react'
+import { Moon, Search, Sparkles, Sun, X } from 'lucide-react'
 import type { Theme } from '../lib/useTheme'
 import { stripLocale, useLocale } from '../lib/useLocale'
 
@@ -75,6 +75,14 @@ export function SiteNav({
           >
             {t('nav.saved')}
           </Link>
+          <Link
+            to={path('/skill')}
+            className="nav-link nav-link-skill"
+            data-active={routePath === '/skill' || undefined}
+          >
+            <Sparkles size={13} aria-hidden />
+            {t('nav.skill')}
+          </Link>
         </nav>
 
         <form
@@ -110,6 +118,16 @@ export function SiteNav({
             <kbd className="search-key">/</kbd>
           )}
         </form>
+
+        <Link
+          to={path('/skill')}
+          className="nav-skill-mobile"
+          data-active={routePath === '/skill' || undefined}
+          aria-label={t('nav.skill')}
+          title={t('nav.skill')}
+        >
+          <Sparkles size={15} />
+        </Link>
 
         <Link
           to={switchPath}
