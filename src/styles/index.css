@@ -391,6 +391,59 @@ html[data-vt-active] .detail-topbar {
   color: var(--ds-text);
 }
 
+.github-stars {
+  height: 34px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-sm);
+  background: color-mix(in srgb, var(--ds-surface) 58%, transparent);
+  color: var(--ds-text-2);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: var(--ds-shadow-xs);
+  transition: color 0.16s var(--ease), background-color 0.16s var(--ease),
+    border-color 0.16s var(--ease), transform 0.16s var(--ease);
+}
+.github-stars:hover {
+  color: var(--ds-text);
+  border-color: var(--ds-line-strong);
+  background: var(--ds-surface-subtle);
+}
+.github-stars:active {
+  transform: scale(0.96);
+}
+.github-stars-icon {
+  flex: 0 0 auto;
+  color: var(--ds-text);
+}
+.github-stars-label {
+  line-height: 1;
+}
+.github-stars-divider {
+  width: 1px;
+  height: 14px;
+  flex: 0 0 auto;
+  background: var(--ds-line);
+}
+.github-stars-star {
+  flex: 0 0 auto;
+  color: var(--ds-accent);
+}
+.github-stars-count {
+  min-width: 8px;
+  color: var(--ds-text);
+  font-family: var(--ds-font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
 .nav-skill-mobile {
   display: none;
 }
@@ -1409,6 +1462,10 @@ html[data-vt-active] .detail-topbar {
   .nav-links {
     display: none;
   }
+  .github-stars-label,
+  .github-stars-divider {
+    display: none;
+  }
   .nav-skill-mobile {
     display: grid;
   }
@@ -1462,6 +1519,17 @@ html[data-vt-active] .detail-topbar {
     min-width: 0;
   }
   .search-key {
+    display: none;
+  }
+  .github-stars {
+    width: auto;
+    padding: 0 7px;
+    justify-content: center;
+    gap: 4px;
+  }
+  .github-stars-label,
+  .github-stars-divider,
+  .github-stars-star {
     display: none;
   }
   .chipbar-inner {

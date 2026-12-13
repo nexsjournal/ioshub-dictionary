@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { Moon, Search, Sparkles, Sun, X } from 'lucide-react'
 import type { Theme } from '../lib/useTheme'
 import { stripLocale, useLocale } from '../lib/useLocale'
+import { GitHubStars } from './GitHubStars'
 
 export function SiteNav({
   theme,
@@ -118,6 +119,8 @@ export function SiteNav({
             <kbd className="search-key">/</kbd>
           )}
         </form>
+
+        <GitHubStars />
 
         <Link
           to={path('/skill')}
