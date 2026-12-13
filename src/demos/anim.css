@@ -1,0 +1,236 @@
+/*
+ * demo 内部示意动画统一放这里。
+ *  - demo-in-*   入场动画，播一次并停在终态（卡片里照常播放）
+ *  - demo-loop-* 循环动画，卡片里默认暂停、hover 才播 → 0% 帧必须是"静止态"
+ */
+
+@keyframes demo-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes demo-pop {
+  0% {
+    transform: scale(0.82);
+  }
+  60% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes demo-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes demo-slide-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes demo-slide-right {
+  from {
+    transform: translateX(-14px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes demo-caret {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes demo-dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes demo-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.45;
+  }
+}
+
+@keyframes demo-spring {
+  0% {
+    transform: scale(0.7);
+  }
+  45% {
+    transform: scale(1.12);
+  }
+  70% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes demo-progress-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes demo-shimmer-x {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes demo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes demo-progress {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 24;
+  }
+}
+
+@keyframes demo-bounce-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-10px);
+  }
+  55% {
+    transform: translateY(0);
+  }
+  75% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes demo-packet {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(var(--demo-travel, 120px));
+    opacity: 0;
+  }
+}
+
+.demo-loop-float {
+  animation: demo-float 2.6s ease-in-out infinite;
+}
+.demo-in-pop {
+  animation: demo-pop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.demo-in-fade-up {
+  animation: demo-fade-up 0.5s var(--ease) both;
+}
+.demo-in-slide-up {
+  animation: demo-slide-up 0.6s var(--ease) both;
+}
+.demo-in-slide-right {
+  animation: demo-slide-right 0.5s var(--ease) both;
+}
+.demo-loop-caret {
+  animation: demo-caret 1.1s steps(1) infinite;
+}
+.demo-loop-dash {
+  stroke-dasharray: 6 6;
+  animation: demo-dash 1.2s linear infinite;
+}
+.demo-loop-pulse {
+  animation: demo-pulse 1.8s ease-in-out infinite;
+}
+.demo-in-spring {
+  animation: demo-spring 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.demo-in-progress {
+  transform-origin: left center;
+  animation: demo-progress-in 0.9s var(--ease) both;
+}
+.demo-loop-spin {
+  animation: demo-spin 1.6s linear infinite;
+}
+.demo-loop-bounce {
+  animation: demo-bounce-y 1.6s ease-in-out infinite;
+}
+.demo-loop-packet {
+  animation: demo-packet 1.8s ease-in-out infinite;
+}
+.demo-loop-shimmer {
+  background-size: 200% 100%;
+  animation: demo-shimmer-x 1.8s linear infinite;
+}
+
+/* demo 内的玻璃质感（kit.Glass 用） */
+.demo-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(255, 255, 255, 0.08) 36%,
+    rgba(255, 255, 255, 0) 62%,
+    rgba(255, 255, 255, 0.45) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  padding: 1px;
+}

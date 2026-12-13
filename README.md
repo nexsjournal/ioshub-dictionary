@@ -1,0 +1,100 @@
+# iOS 27 词典（ioshub-web）
+
+一个给 iOS 原生开发 / AI Builder 用的**术语词典**：把「组件名 · 外观状态 · 实现名」三层拆开对照，每个词条配一个前端手写的可交互演示（不是截图）。当前收录 **266 个词条 / 266 个演示**，覆盖 8 个分类。
+
+- 视觉语言参考 [coss.com/ui](https://coss.com/ui)：中性画布、细线框、技术网格、克制的微圆角，橙色只作为品牌强调。
+- 主题支持 Light / Dark，默认跟随系统并记住用户选择；全站通过 `--ds-*` semantic token 切换。
+- 设计规范页：`/design`，包含基础 token、组件、模块模板、空状态、深色模式与 Token 总表。
+- 液态玻璃（Liquid Glass）：自研零依赖实现，见 `src/components/LiquidGlass.tsx`。
+
+## 快速开始
+
+```bash
+pnpm install
+pnpm dev          # http://127.0.0.1:5173
+pnpm build        # tsc -b && vite build → dist/
+pnpm preview      # 本地预览产物
+pnpm typecheck
+pnpm check:content   # 词条 / demo 完整性校验
+```
+
+Node ≥ 20，pnpm ≥ 9。
+
+## 目录
+
+```
+src/
+  components/      LiquidGlass、导航、chip 栏、侧栏、卡片、玻璃调参台
+  data/
+    types.ts       Entry 数据结构（唯一契约）
+    categories.ts  八个一级分类
+    designTokens.ts  设计系统 token 对照数据
+    entries/*.ts   词条内容，按分类分文件，自动收集
+  demos/
+    kit.tsx        iOS mini UI 积木库（所有 demo 共用）
+    anim.css       demo 动画类（demo-in-* 入场 / demo-loop-* 循环）
+    DemoStage.tsx  缩放舞台（卡片缩小 + 暂停动画，详情页放大 + 可交互）
+    generated.ts   懒加载注册表（由 scripts/gen-demo-registry.mjs 生成）
+    *.tsx          各分类 demo，key = 词条 id，自动收集
+  pages/           目录页、分类页、详情页、收藏页、设计规范页
+  styles/
+    index.css      全局 semantic token 与站点骨架
+    design-system.css  设计规范页样式
+docs/
+  article.md       公众号原文（内容与口吻来源）
+  authoring.md     词条与 demo 编写规范（加词条前必读）
+scripts/check-content.mjs   内容校验
+.research/        调研产物（vibe-hub 结构、liquid glass 方案、截图）
+```
+
+## 加词条
+
+1. 读 `docs/authoring.md`。
+2. 在 `src/data/entries/<分类>.ts` 加一个 `Entry` 对象，`id` 用 kebab-case。
+3. 在 `src/demos/<分类>.tsx` 加 `'entry-id': () => (...)`，用 `kit.tsx` 的积木拼，设计宽度 360px。
+4. 跑 `pnpm typecheck && pnpm check:content`。
+
+数据与 demo 都通过 `import.meta.glob` 自动收集，不需要改索引文件。
+
+## 液态玻璃实现要点
+
+调研结论在 `.research/liquid-glass.md`（24 个开源库实测对比）。本项目采用 **SVG 位移贴图折射 + 色散 + 烘焙高光 + 弹簧形变**，零运行时依赖：
+
+| 层 | 手段 |
+| --- | --- |
+| 折射 | Snell 定律算「离边缘距离 → 横向偏移」曲线 → 烘焙位移贴图 → `feImage` + `feDisplacementMap` 接到 `backdrop-filter` |
+| 色散 | R/G/B 三通道不同 `scale` 位移，`feComposite arithmetic` 合并 |
+| 高光 | 按法线·光向烘焙 specular 贴图，`mix-blend-mode: plus-lighter` |
+| 形变 | 按压 `scale` + 过冲 `cubic-bezier(.2,1.6,.35,1)` |
+
+硬约束（踩过的坑）：
+
+- `backdrop-filter: url(#svg)` **只有 Chromium 生效**，用 UA 嗅探判断，`@supports` 会误报 true；Safari / Firefox 降级为加厚磨砂 + 高光。
+- 滤镜必须 `color-interpolation-filters="sRGB"`，否则 128 中性灰被映射成 0.216，整面出现幽灵位移。
+- 位移贴图用 **data URL**（`feImage` 引用文档元素会被判 tainted）。
+- `<svg>` 零尺寸绝对定位，不能 `display:none`。
+- 玻璃不能嵌套：自身/祖先出现 `filter`、`opacity<1`、`mask`、`clip-path`、`mix-blend-mode`、另一个 `backdrop-filter`、`isolation` 都会切断 backdrop root。
+- 贴图按 `(w,h,radius,bezel,…)` 做 LRU 缓存；页面滚动时关折射只留磨砂 + 高光。
+- 入场动画用 `transform` 不用 `opacity`；不要对玻璃本身做 `scale` 动画。
+
+无障碍：`prefers-reduced-transparency` / `prefers-contrast` / `forced-colors` / `prefers-reduced-motion` 都有降级。
+
+## 设计系统
+
+- 全局颜色、边框、排版、圆角与阴影统一在 `src/styles/index.css` 的 `:root` / `[data-theme="dark"]` 中定义。
+- 组件与页面只使用 `--ds-*` semantic token，不在业务代码里直接写浅色或深色值。
+- `/design` 是活文档：修改 token 时同步更新 `src/data/designTokens.ts`，页面会自动展示 Light / Dark 对照。
+- iOS 组件 demo 的舞台固定使用浅色预览底，目的是保留 iOS Light 外观的可读性；页面框架、导航、详情与控件全部跟随主题。
+
+## 部署
+
+纯静态站点，`pnpm build` 后把 `dist/` 丢到任何静态托管即可。SPA 路由需要把未知路径回退到 `index.html`：
+
+- Vercel：`vercel.json` 已配好 rewrite。
+- Netlify：`public/_redirects` 已配好。
+- Nginx：`try_files $uri $uri/ /index.html;`
+
+## 已知边界
+
+- Safari / Firefox（以及所有 iOS 浏览器）目前只显示磨砂玻璃，没有真折射——WebKit 的 backdrop SVG filter 仍在实现中。
+- 演示是前端手写还原，用于「认名字」，不是官方像素级复刻。
