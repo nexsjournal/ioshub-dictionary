@@ -496,14 +496,22 @@ function Group({
 }
 
 /** 原生滚轮选择器的一列：5 行可见，中间高亮 */
-function WheelColumn({ values, active }: { values: string[]; active: string }) {
+function WheelColumn({
+  values,
+  active,
+  width = 62,
+}: {
+  values: string[]
+  active: string
+  width?: number
+}) {
   const index = Math.max(0, values.indexOf(active))
   const shown = values.slice(Math.max(0, index - 2), Math.max(5, index + 3))
   while (shown.length < 5) shown.push('')
   return (
     <div
       style={{
-        width: 62,
+        width,
         display: 'grid',
         gridTemplateRows: 'repeat(5, 34px)',
         textAlign: 'center',
@@ -519,6 +527,7 @@ function WheelColumn({ values, active }: { values: string[]; active: string }) {
             justifyContent: 'center',
             fontSize: i === 2 ? 24 : 20,
             fontWeight: i === 2 ? 600 : 400,
+            whiteSpace: 'nowrap',
             color: i === 2 ? ios.label : 'rgba(60,60,67,0.36)',
             transform: i === 2 ? undefined : `scale(${i === 1 || i === 3 ? 0.86 : 0.72})`,
             transition: 'color .2s var(--ease)',
@@ -1026,9 +1035,9 @@ export const demos = {
     )
     return (
       <div style={{ width: 360 }}>
-        <Screen w={360} h={338} radius={30} bg="#F2F2F7">
+        <Screen w={360} h={place === 'top' ? 376 : 338} radius={30} bg="#F2F2F7">
           <StatusBar />
-          <div style={{ position: 'relative', height: 314, overflow: 'hidden' }}>
+          <div style={{ position: 'relative', height: place === 'top' ? 352 : 314, overflow: 'hidden' }}>
             <NavBar
               mode="inline"
               title="会议纪要"
@@ -1039,15 +1048,18 @@ export const demos = {
                 </BarButton>
               }
               trailing={
-                place === 'top' ? (
-                  toolbar
-                ) : (
+                place === 'top' ? undefined : (
                   <BarButton glass>
                     <Share size={15} />
                   </BarButton>
                 )
               }
             />
+            {place === 'top' ? (
+              <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '0 12px' }}>
+                {toolbar}
+              </div>
+            ) : null}
             <div style={{ padding: '10px 18px', display: 'grid', gap: 8 }}>
               <div style={{ fontSize: 11.5, color: ios.label2, textAlign: 'center' }}>
                 12 月 13 日 10:00
@@ -1935,6 +1947,8 @@ export const demos = {
   'picker': () => {
     const [kind, setKind] = useState<'wheels' | 'compact' | 'inline' | 'palette'>('wheels')
     const [color, setColor] = useState<string>(ios.blue)
+    const { locale } = useLocale()
+    const periodWidth = locale === 'en' ? 170 : 62
     const colors = [ios.red, ios.orange, ios.yellow, ios.green, ios.teal, ios.blue, ios.indigo, ios.purple, ios.pink]
     const rowStyle: CSSProperties = {
       display: 'flex',
@@ -1995,7 +2009,14 @@ export const demos = {
       </>
     )
     const wheel = (
-      <div style={{ position: 'relative', width: 290, height: 170, margin: '2px auto 0' }}>
+      <div
+        style={{
+          position: 'relative',
+          width: locale === 'en' ? 306 : 290,
+          height: 170,
+          margin: '2px auto 0',
+        }}
+      >
         <div
           aria-hidden
           style={{
@@ -2011,7 +2032,11 @@ export const demos = {
         <div style={{ position: 'relative', display: 'flex', justifyContent: 'center', gap: 4 }}>
           <WheelColumn values={['07', '08', '09', '10', '11']} active="09" />
           <WheelColumn values={['39', '40', '41', '42', '43']} active="41" />
-          <WheelColumn values={['清晨', '早间', '上午', '午后', '傍晚']} active="上午" />
+          <WheelColumn
+            values={['清晨', '早间', '上午', '午后', '傍晚']}
+            active="上午"
+            width={periodWidth}
+          />
         </div>
         <div
           aria-hidden
@@ -2742,6 +2767,7 @@ export const demos = {
     )
   },
   'text-field': () => {
+    const { locale } = useLocale()
     const rowStyle: CSSProperties = {
       display: 'flex',
       alignItems: 'center',
@@ -2752,7 +2778,7 @@ export const demos = {
     }
     return (
       <div style={{ width: 360 }}>
-        <Screen w={360} h={506} radius={30} bg="#F2F2F7">
+        <Screen w={360} h={locale === 'en' ? 540 : 506} radius={30} bg="#F2F2F7">
           <NavBar
             mode="inline"
             title="登录"
@@ -3496,7 +3522,7 @@ export const demos = {
         <Cell label="editable 多行可滚动输入（Text view，不是 Text field）">
           <div
             style={{
-              height: 84,
+              minHeight: 84,
               borderRadius: 10,
               background: ios.gray6,
               padding: 10,
@@ -4465,9 +4491,12 @@ export const demos = {
       <div style={{ width: 360 }}>
         <div style={{ display: 'grid', gap: 10 }}>
           <Cell label="bar 柱状（BarMark）+ selection 选中提示">
-            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 62, padding: '0 4px' }}>
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 84, padding: '0 4px' }}>
               {[38, 52, 30, 64, 44, 58, 26].map((v, i) => (
-                <div key={i} style={{ flex: 1, display: 'grid', justifyItems: 'center', gap: 3 }}>
+                <div
+                  key={i}
+                  style={{ flex: 1, minWidth: 0, display: 'grid', justifyItems: 'center', gap: 3 }}
+                >
                   <div
                     className="demo-in-fade-up"
                     style={{
@@ -4478,17 +4507,29 @@ export const demos = {
                       background: i === 3 ? ios.blue : 'rgba(0,122,255,0.25)',
                     }}
                   />
-                  <span style={{ fontSize: 9, color: ios.label2 }}>{weekdays[i]}</span>
+                  <span style={{ fontSize: 9, lineHeight: '12px', whiteSpace: 'nowrap', color: ios.label2 }}>
+                    {weekdays[i]}
+                  </span>
                 </div>
               ))}
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6, fontSize: 11, color: ios.label2 }}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+                marginTop: 6,
+                padding: '0 4px',
+                fontSize: 11,
+                color: ios.label2,
+              }}
+            >
               <Dot tint={ios.blue} />
               周四 · 64 分钟
             </div>
           </Cell>
-          <div style={{ display: 'flex', gap: 10 }}>
-            <Cell label="line 折线（LineMark）" w={174} h={80}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 10 }}>
+            <Cell label="line 折线（LineMark）" w="100%" h={80}>
               <svg width={150} height={44} viewBox="0 0 150 44">
                 <polyline
                   points="4,34 28,22 52,28 76,12 100,18 124,6 146,14"
@@ -4500,7 +4541,7 @@ export const demos = {
                 />
               </svg>
             </Cell>
-            <Cell label="sector 扇形（SectorMark）" w={166} h={80}>
+            <Cell label="sector 扇形（SectorMark）" w="100%" h={80}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <svg width={46} height={46} viewBox="0 0 46 46">
                   <circle cx={23} cy={23} r={17} fill="none" stroke={ios.gray5} strokeWidth={12} />
@@ -5299,6 +5340,7 @@ export const demos = {
   ),
   'control-widget': () => {
     const [lamp, setLamp] = useState(true)
+    const { locale } = useLocale()
     return (
       <div style={{ width: 360 }}>
         <div style={{ display: 'grid', gap: 10 }}>
@@ -5333,7 +5375,7 @@ export const demos = {
             </div>
           </Cell>
           <div style={{ display: 'flex', gap: 10 }}>
-            <Cell label="button control 按钮型" w={174} h={64} radius={16}>
+            <Cell label="button control 按钮型" w={174} h={locale === 'en' ? 84 : 64} radius={16}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span style={{ width: 34, height: 34, borderRadius: 999, background: 'rgba(60,60,67,0.12)', display: 'grid', placeItems: 'center' }}>
                   <Bell size={16} />
@@ -5341,7 +5383,7 @@ export const demos = {
                 <span style={{ fontSize: 13 }}>开始番茄钟</span>
               </div>
             </Cell>
-            <Cell label="value state 状态回显" w={166} h={64} radius={16}>
+            <Cell label="value state 状态回显" w={166} h={locale === 'en' ? 84 : 64} radius={16}>
               <div style={{ fontSize: 12, color: ios.label2 }}>
                 执行后系统重新渲染控件
                 <div style={{ marginTop: 4 }}>

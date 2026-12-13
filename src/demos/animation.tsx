@@ -1605,7 +1605,7 @@ export const demos = {
   ),
   'uikit-property-animator': () => (
     <Wrap>
-      <Stage h={150}>
+      <Stage h={160}>
         <Tag x={14} y={12} w={300}>
           动画对象可以暂停、倒退、写入进度
         </Tag>
@@ -1648,13 +1648,24 @@ export const demos = {
         <Tag x={24} y={58} w={120} align="left">
           fractionComplete 0.42
         </Tag>
-        <div style={{ position: 'absolute', left: 24, top: 86, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        <div
+          style={{
+            position: 'absolute',
+            left: 24,
+            top: 86,
+            width: 280,
+            display: 'flex',
+            gap: 6,
+            flexWrap: 'wrap',
+            whiteSpace: 'nowrap',
+          }}
+        >
           <Code>startAnimation()</Code>
           <Code>pauseAnimation()</Code>
           <Code>continueAnimation(…)</Code>
           <Code>isInterruptible</Code>
         </div>
-        <Tag x={14} y={118} w={300}>
+        <Tag x={14} y={136} w={300}>
           手势拖动时写入进度，松手后走完或退回
         </Tag>
       </Stage>
@@ -1663,7 +1674,7 @@ export const demos = {
   ),
   'core-animation': () => (
     <Wrap>
-      <Stage h={150}>
+      <Stage h={160}>
         <Tag x={14} y={12} w={300}>
           三层：CALayer → CABasicAnimation → CATransaction
         </Tag>
@@ -1712,8 +1723,11 @@ export const demos = {
         <Tag x={174} y={96} w={130}>
           提交一次事务
         </Tag>
-        <Tag x={14} y={118} w={300}>
-          <Code>fillMode</Code> + <Code>isRemovedOnCompletion</Code> 决定结束后停在哪
+        <Tag x={14} y={114} w={300}>
+          <span style={{ display: 'block', lineHeight: '18px' }}>
+            <Code>fillMode</Code> + <Code>isRemovedOnCompletion</Code>
+          </span>
+          <span style={{ display: 'block' }}>决定结束后停在哪</span>
         </Tag>
       </Stage>
       <Caption>Core Animation · CALayer 渲染、CABasicAnimation 描述、CATransaction 提交</Caption>
@@ -1721,9 +1735,11 @@ export const demos = {
   ),
   'reduce-motion-animation': () => (
     <Wrap>
-      <Stage h={160}>
+      <Stage h={190}>
         <div style={{ position: 'absolute', left: 14, top: 14, width: 144 }}>
-          <div style={{ fontSize: 11, fontWeight: 600, color: ios.gray }}>关闭 · 完整动画</div>
+          <div style={{ fontSize: 11, lineHeight: '13px', fontWeight: 600, color: ios.gray }}>
+            关闭 · 完整动画
+          </div>
           {['push 位移', 'sheet 缩放', '视差', '循环'].map((t, i) => (
             <div
               key={t}
@@ -1734,6 +1750,7 @@ export const demos = {
                 background: '#fff',
                 boxShadow: '0 0 0 1px rgba(0,0,0,0.05)',
                 fontSize: 11,
+                lineHeight: '13px',
                 color: i === 3 ? ios.label2 : ios.label,
               }}
             >
@@ -1743,7 +1760,9 @@ export const demos = {
         </div>
         <Arrow x={162} y={64} len={20} />
         <div style={{ position: 'absolute', left: 184, top: 14, width: 130 }}>
-          <div style={{ fontSize: 11, fontWeight: 600, color: ios.green }}>开启 · 保留状态</div>
+          <div style={{ fontSize: 11, lineHeight: '13px', fontWeight: 600, color: ios.green }}>
+            开启 · 保留状态
+          </div>
           {['淡入淡出', '淡入淡出', '去掉', '停止'].map((t, i) => (
             <div
               key={t}
@@ -1753,6 +1772,7 @@ export const demos = {
                 borderRadius: 8,
                 background: 'rgba(52,199,89,0.12)',
                 fontSize: 11,
+                lineHeight: '13px',
                 color: i < 2 ? ios.green : ios.label2,
                 fontWeight: 600,
               }}
@@ -1761,8 +1781,11 @@ export const demos = {
             </div>
           ))}
         </div>
-        <Tag x={14} y={126} w={300}>
-          <Code>accessibilityReduceMotion</Code> · 全关掉会让人以为界面坏了
+        <Tag x={14} y={149} w={300}>
+          <span style={{ display: 'block', lineHeight: '18px' }}>
+            <Code>accessibilityReduceMotion</Code>
+          </span>
+          <span style={{ display: 'block' }}>· 全关掉会让人以为界面坏了</span>
         </Tag>
       </Stage>
       <Caption>Reduce motion animation · 去掉运动，保留状态变化</Caption>

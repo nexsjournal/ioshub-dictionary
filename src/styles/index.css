@@ -182,6 +182,46 @@ a {
   animation: route-fade-in 0.28s var(--ease) both;
 }
 
+/* ── 列表 ↔ 详情共享元素转场 ─────────────────────── */
+
+::view-transition {
+  pointer-events: none;
+}
+html[data-vt-active] {
+  scroll-behavior: auto !important;
+}
+::view-transition-old(root) {
+  animation: none;
+}
+::view-transition-new(root) {
+  animation: vt-root-in 0.18s ease-out both;
+}
+::view-transition-group(morph) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-vt-dir="open"]::view-transition-old(root) {
+  animation: vt-root-out 0.18s ease-out both;
+}
+html[data-vt-dir="open"]::view-transition-new(root) {
+  animation: vt-root-in 0.3s 0.1s ease-out both;
+}
+html[data-vt-active] .route-stage,
+html[data-vt-active] .detail-hero,
+html[data-vt-active] .detail-topbar {
+  animation: none !important;
+}
+@keyframes vt-root-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-root-out {
+  to {
+    opacity: 0;
+  }
+}
+
 .site-chrome {
   position: sticky;
   top: 0;

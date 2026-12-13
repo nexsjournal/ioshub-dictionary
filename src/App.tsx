@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useMemo, type CSSProperties } from 'react'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, type CSSProperties } from 'react'
+import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { SiteNav } from './components/SiteNav'
 import { ChipBar } from './components/ChipBar'
 import { FloatingScrollbar } from './components/FloatingScrollbar'
@@ -10,6 +10,7 @@ import { SkillPage } from './pages/SkillPage'
 import { useLocalStorage } from './lib/useLocalStorage'
 import { useTheme } from './lib/useTheme'
 import { stripLocale, useLocale } from './lib/useLocale'
+import { getRememberedScroll, rememberScroll, scrollToInstant } from './lib/viewTransition'
 import { categoryMap, entries } from './data'
 import type { CategoryId } from './data/types'
 
@@ -29,6 +30,7 @@ export function App() {
   const { theme, toggleTheme } = useTheme()
   const { t, path } = useLocale()
   const location = useLocation()
+  const navigationType = useNavigationType()
   const routePath = stripLocale(location.pathname)
   const counts = useMemo(() => {
     const map: Record<string, number> = {}
@@ -43,9 +45,28 @@ export function App() {
     routePath === '/categories' ||
     routePath.startsWith('/c/')
 
+  useLayoutEffect(() => {
+    const key = `${location.pathname}${location.search}`
+    if (routePath.startsWith('/entry/')) {
+      scrollToInstant(0)
+      return
+    }
+    const restoreRequested = Boolean(
+      (location.state as { restoreScroll?: boolean } | null)?.restoreScroll,
+    )
+    const top =
+      navigationType === 'POP' || restoreRequested ? getRememberedScroll(key) : 0
+    scrollToInstant(top)
+  }, [location.pathname, location.search, location.state, navigationType, routePath])
+
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
-  }, [location.pathname, location.search])
+    if (routePath.startsWith('/entry/')) return
+    const key = `${location.pathname}${location.search}`
+    const save = () => rememberScroll(key)
+    save()
+    window.addEventListener('scroll', save, { passive: true })
+    return () => window.removeEventListener('scroll', save)
+  }, [location.pathname, location.search, routePath])
 
   const toggleSave = (id: string) =>
     setSaved((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))

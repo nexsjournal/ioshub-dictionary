@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useEffect, useMemo, useState, type MouseEvent } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Check, Copy, Star } from 'lucide-react'
 import { entryMap, categoryMap, localizedEntries } from '../data'
 import type { Entry } from '../data/types'
@@ -9,6 +9,7 @@ import { getDemo } from '../demos/registry'
 import { GlassPlayground } from '../components/GlassPlayground'
 import { LocalizedDemo } from '../components/LocalizedDemo'
 import { useLocale } from '../lib/useLocale'
+import { backToCatalogWithTransition } from '../lib/viewTransition'
 
 type Translate = (key: string, values?: Record<string, string | number>) => string
 
@@ -108,6 +109,8 @@ export function EntryPage({
 }) {
   const { entryId } = useParams<{ entryId: string }>()
   const { locale, t, path } = useLocale()
+  const navigate = useNavigate()
+  const location = useLocation()
   const list = useMemo(() => localizedEntries(locale), [locale])
   const sourceEntry = entryId ? entryMap.get(entryId) : undefined
   const entry = sourceEntry ? localizeEntry(sourceEntry, locale) : undefined
@@ -147,6 +150,22 @@ export function EntryPage({
   const category = localizeCategory(categoryMap[entry.category], locale)
   const isSaved = saved.includes(entry.id)
   const markdown = entryToMarkdown(entry, locale, t)
+  const backHref =
+    (location.state as { fromCatalog?: string } | null)?.fromCatalog ??
+    path(`/c/${entry.category}`)
+  const handleBack = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return
+    }
+    event.preventDefault()
+    backToCatalogWithTransition({ navigate, to: backHref, entryId: entry.id })
+  }
 
   return (
     <>
@@ -174,7 +193,8 @@ export function EntryPage({
       <main className="detail">
         <div className="detail-topbar">
           <Link
-            to={path(`/c/${entry.category}`)}
+            to={backHref}
+            onClick={handleBack}
             className="topbar-back"
             style={{
               display: 'inline-flex',
