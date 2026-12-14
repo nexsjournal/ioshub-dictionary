@@ -140,6 +140,11 @@ public/ioshub-skill-index.json  构建时生成的公开索引（不提交）
 - Netlify：`public/_redirects` 已配好。
 - Nginx：`try_files $uri $uri/ /index.html;`
 
+访问统计已同时接入 Vercel Web Analytics 和 Google Analytics 4，并覆盖 React Router 的 SPA 路由切换：
+
+- Vercel：在项目 Dashboard 的 Analytics 中启用 Web Analytics，部署后自动收集。
+- Google Analytics：在 Vercel 项目的 Production 环境变量中设置 `VITE_GA_MEASUREMENT_ID=G-XXXXXXXXXX`，然后重新部署。
+
 ## 已知边界
 
 - Safari / Firefox（以及所有 iOS 浏览器）目前只显示磨砂玻璃，没有真折射——WebKit 的 backdrop SVG filter 仍在实现中。

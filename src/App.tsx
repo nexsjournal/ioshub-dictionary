@@ -11,6 +11,7 @@ import { useTheme } from './lib/useTheme'
 import { stripLocale, useLocale } from './lib/useLocale'
 import { getRememberedScroll, rememberScroll, scrollToInstant } from './lib/viewTransition'
 import { PlatformBar, platformFromPathname } from './components/platform/PlatformBar'
+import { SiteAnalytics } from './components/SiteAnalytics'
 
 const PlatformCatalogPage = lazy(() =>
   import('./pages/PlatformCatalogPage').then((module) => ({
@@ -85,6 +86,7 @@ export function App() {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <SiteAnalytics />
       <header className="site-chrome" data-platform={platform} style={chromeGlass}>
         <SiteNav theme={theme} onToggleTheme={toggleTheme} />
         {showPlatformBar ? <PlatformBar savedCount={saved.length} /> : null}
