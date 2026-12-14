@@ -17,9 +17,9 @@ function initializeGoogleAnalytics(id: string) {
   window.dataLayer = window.dataLayer || []
   window.gtag =
     window.gtag ||
-    ((...args: unknown[]) => {
-      window.dataLayer?.push(args)
-    })
+    function gtagCommand() {
+      window.dataLayer?.push(arguments)
+    }
 
   if (!document.querySelector(`script[data-ioshub-ga="${id}"]`)) {
     const script = document.createElement('script')
