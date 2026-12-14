@@ -24,12 +24,15 @@ function initializeGoogleAnalytics(id: string) {
   if (!document.querySelector(`script[data-ioshub-ga="${id}"]`)) {
     const script = document.createElement('script')
     script.async = true
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`
+    script.src = `/_metrics/script.js?id=${encodeURIComponent(id)}`
     script.dataset.ioshubGa = id
     document.head.appendChild(script)
 
     window.gtag('js', new Date())
-    window.gtag('config', id, { send_page_view: false })
+    window.gtag('config', id, {
+      send_page_view: false,
+      transport_url: new URL('/_metrics/event', window.location.origin).toString(),
+    })
   }
 }
 
@@ -39,7 +42,7 @@ export function SiteAnalytics() {
   const route = stripLocale(location.pathname)
 
   useEffect(() => {
-    if (!measurementId) return
+    if (!import.meta.env.PROD || !measurementId) return
 
     const pageViewId = location.key
     if (trackedPageViews.has(pageViewId)) return
