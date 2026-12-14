@@ -259,7 +259,11 @@ export function EntryPage({
           ) : null}
 
           {Demo ? (
-            <DemoStage designWidth={380} maxScale={1.6}>
+            <DemoStage
+              designWidth={380}
+              maxScale={1.6}
+              cacheKey={`entry:${entry.id}`}
+            >
               <LocalizedDemo>
                 <Demo />
               </LocalizedDemo>

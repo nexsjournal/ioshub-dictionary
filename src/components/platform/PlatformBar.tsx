@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { ArrowUpRight } from 'lucide-react'
 import { entries as iosEntries, categories as iosCategories } from '../../data'
@@ -19,6 +19,7 @@ import { stripLocale, useLocale } from '../../lib/useLocale'
 import { CategoryIcon } from '../CategoryIcons'
 import {
   AndroidBrandIcon,
+  AndroidSkinIcon,
   AppleBrandIcon,
   HarmonyBrandIcon,
 } from './BrandIcons'
@@ -41,6 +42,7 @@ export function PlatformBar({
   const { locale, t, path } = useLocale()
   const [platformCounts, setPlatformCounts] = useState<Record<string, number>>({})
   const [countsLoaded, setCountsLoaded] = useState(false)
+  const countsPlatform = useRef<CurrentPlatform | null>(null)
   const routePath = stripLocale(location.pathname)
   const platform = currentPlatform(routePath)
   const activeSkin: AndroidSkin =
@@ -98,12 +100,16 @@ export function PlatformBar({
 
   useEffect(() => {
     if (platform === 'ios') {
+      countsPlatform.current = 'ios'
       setPlatformCounts({})
       setCountsLoaded(true)
       return
     }
-    setPlatformCounts({})
-    setCountsLoaded(false)
+    if (countsPlatform.current !== platform) {
+      countsPlatform.current = platform
+      setPlatformCounts({})
+      setCountsLoaded(false)
+    }
     let active = true
     import('../../platforms').then((module) => {
       if (!active) return
@@ -193,7 +199,11 @@ export function PlatformBar({
                     data-active={activeSkin === skin.id || undefined}
                     title={skin.note[locale]}
                   >
-                    <i aria-hidden />
+                    <AndroidSkinIcon
+                      skin={skin.id}
+                      size={12}
+                      className="skin-brand-icon"
+                    />
                     {skin.name}
                   </Link>
                 )

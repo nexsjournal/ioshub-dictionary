@@ -5,6 +5,8 @@
  */
 import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 
+const mountedDemoKeys = new Set<string>()
+
 export function DemoStage({
   children,
   compact = false,
@@ -14,6 +16,7 @@ export function DemoStage({
   minHeight,
   /** 详情页里允许放大到超过 1 倍 */
   maxScale = 1,
+  cacheKey,
 }: {
   children: ReactNode
   compact?: boolean
@@ -21,19 +24,23 @@ export function DemoStage({
   designWidth?: number
   minHeight?: number
   maxScale?: number
+  cacheKey?: string
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
-  const [mounted, setMounted] = useState(false)
+  const [mounted, setMounted] = useState(
+    () => Boolean(cacheKey && mountedDemoKeys.has(cacheKey)),
+  )
   const [scale, setScale] = useState(1)
   const [height, setHeight] = useState<number | undefined>(undefined)
 
   useEffect(() => {
     const el = ref.current
-    if (!el) return
+    if (!el || mounted) return
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
+          if (cacheKey) mountedDemoKeys.add(cacheKey)
           setMounted(true)
           io.disconnect()
         }
@@ -42,7 +49,7 @@ export function DemoStage({
     )
     io.observe(el)
     return () => io.disconnect()
-  }, [])
+  }, [cacheKey, mounted])
 
   useEffect(() => {
     const box = boxRef.current

@@ -7,6 +7,7 @@ import {
   platformRoot,
 } from '../../platforms/routes'
 import { stripLocale, useLocale } from '../../lib/useLocale'
+import { AndroidSkinIcon } from './BrandIcons'
 
 export function AndroidOsPicker({
   activeSkin,
@@ -39,7 +40,9 @@ export function AndroidOsPicker({
             data-skin={skin.id}
             data-active={activeSkin === skin.id || undefined}
           >
-            <span className="android-os-swatch" aria-hidden><i /></span>
+            <span className="android-os-swatch" aria-hidden>
+              <AndroidSkinIcon skin={skin.id} size={15} />
+            </span>
             <span className="android-os-copy">
               <strong>{skin.name}</strong>
               <small>

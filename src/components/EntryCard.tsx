@@ -75,7 +75,7 @@ export function EntryCard({
       >
         <p className="card-quote">{entry.quote}</p>
         {Demo ? (
-          <DemoStage compact paused>
+          <DemoStage compact paused cacheKey={`entry:${entry.id}`}>
             <LocalizedDemo>
               <Demo />
             </LocalizedDemo>

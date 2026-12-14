@@ -92,7 +92,7 @@ export function App() {
         {showPlatformBar ? <PlatformBar savedCount={saved.length} /> : null}
       </header>
       <div style={{ flex: 1 }}>
-        <div className="route-stage" key={`${location.pathname}${location.search}`}>
+        <div className="route-stage" key={location.pathname}>
           <Suspense fallback={<div className="route-loading" />}>
             <Routes location={location}>
             <Route path="/" element={<CatalogPage saved={saved} onToggleSave={toggleSave} />} />

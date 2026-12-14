@@ -127,12 +127,9 @@
   background: var(--platform-skin-soft, var(--ds-surface-subtle));
   font-weight: 650;
 }
-.skin-link i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--platform-skin, var(--ds-text-3));
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--platform-skin) 15%, transparent);
+.skin-link .skin-brand-icon {
+  flex: 0 0 auto;
+  color: var(--platform-skin, var(--ds-text-3));
 }
 .skin-link[data-skin="material"] {
   --platform-skin: #6750a4;
@@ -140,32 +137,32 @@
   --platform-skin-soft: color-mix(in srgb, #6750a4 10%, var(--ds-surface));
 }
 .skin-link[data-skin="hyperos"] {
-  --platform-skin: #0a84ff;
-  --platform-skin-ink: #0668c9;
-  --platform-skin-soft: color-mix(in srgb, #0a84ff 10%, var(--ds-surface));
+  --platform-skin: #ff6900;
+  --platform-skin-ink: #b54700;
+  --platform-skin-soft: color-mix(in srgb, #ff6900 12%, var(--ds-surface));
 }
 .skin-link[data-skin="coloros"] {
-  --platform-skin: #3482ff;
-  --platform-skin-ink: #1e60c9;
-  --platform-skin-soft: color-mix(in srgb, #3482ff 10%, var(--ds-surface));
+  --platform-skin: #006b33;
+  --platform-skin-ink: #00562a;
+  --platform-skin-soft: color-mix(in srgb, #006b33 10%, var(--ds-surface));
 }
 .skin-link[data-skin="originos"] {
-  --platform-skin: #008efb;
-  --platform-skin-ink: #0069c2;
-  --platform-skin-soft: color-mix(in srgb, #008efb 10%, var(--ds-surface));
+  --platform-skin: #415fff;
+  --platform-skin-ink: #3049d8;
+  --platform-skin-soft: color-mix(in srgb, #415fff 10%, var(--ds-surface));
 }
 
 [data-theme="dark"] .skin-link[data-skin="material"] {
   --platform-skin-ink: #d0bcff;
 }
 [data-theme="dark"] .skin-link[data-skin="hyperos"] {
-  --platform-skin-ink: #74b9ff;
+  --platform-skin-ink: #ffb06a;
 }
 [data-theme="dark"] .skin-link[data-skin="coloros"] {
-  --platform-skin-ink: #9fc2ff;
+  --platform-skin-ink: #75d6a4;
 }
 [data-theme="dark"] .skin-link[data-skin="originos"] {
-  --platform-skin-ink: #8fd4ff;
+  --platform-skin-ink: #aab5ff;
 }
 
 .platform-bar-meta {
@@ -349,42 +346,28 @@
   --android-os: #6750a4;
 }
 .android-os-option[data-skin="hyperos"] {
-  --android-os: #0a84ff;
+  --android-os: #ff6900;
 }
 .android-os-option[data-skin="coloros"] {
-  --android-os: #3482ff;
+  --android-os: #006b33;
 }
 .android-os-option[data-skin="originos"] {
-  --android-os: #008efb;
+  --android-os: #415fff;
 }
 .android-os-swatch {
-  width: 26px;
-  height: 26px;
+  width: 30px;
+  height: 30px;
   flex: 0 0 auto;
   display: grid;
   place-items: center;
   border-radius: 9px;
   background: color-mix(in srgb, var(--android-os) 12%, var(--ds-surface));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--android-os) 22%, var(--ds-line));
+  color: var(--android-os);
 }
-.android-os-swatch i {
-  width: 10px;
-  height: 10px;
-  border-radius: 4px;
-  background: var(--android-os);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--android-os) 40%, transparent);
-}
-.android-os-option[data-skin="material"] .android-os-swatch i {
-  border-radius: 50%;
-}
-.android-os-option[data-skin="hyperos"] .android-os-swatch i {
-  border-radius: 5px;
-}
-.android-os-option[data-skin="coloros"] .android-os-swatch i {
-  border-radius: 50% 50% 50% 20%;
-}
-.android-os-option[data-skin="originos"] .android-os-swatch i {
-  border-radius: 4px;
+.android-os-swatch svg {
+  width: 15px;
+  height: 15px;
 }
 .android-os-copy {
   flex: 1;
