@@ -5,35 +5,93 @@ import { stripLocale } from '../lib/useLocale'
 
 const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID?.trim()
 const trackedPageViews = new Set<string>()
+const clientIdKey = 'ioshub:ga:client-id'
+const sessionKey = 'ioshub:ga:session'
+const sessionTimeout = 30 * 60 * 1000
 
-declare global {
-  interface Window {
-    dataLayer?: unknown[]
-    gtag?: (...args: unknown[]) => void
+type GoogleAnalyticsSession = {
+  id: number
+  lastActivity: number
+  sequence: number
+}
+
+function readStorage(key: string) {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
   }
 }
 
-function initializeGoogleAnalytics(id: string) {
-  window.dataLayer = window.dataLayer || []
-  window.gtag =
-    window.gtag ||
-    function gtagCommand() {
-      window.dataLayer?.push(arguments)
-    }
-
-  if (!document.querySelector(`script[data-ioshub-ga="${id}"]`)) {
-    const script = document.createElement('script')
-    script.async = true
-    script.src = `/_metrics/script.js?id=${encodeURIComponent(id)}`
-    script.dataset.ioshubGa = id
-    document.head.appendChild(script)
-
-    window.gtag('js', new Date())
-    window.gtag('config', id, {
-      send_page_view: false,
-      transport_url: new URL('/_metrics/event', window.location.origin).toString(),
-    })
+function writeStorage(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    /* Storage may be unavailable in privacy mode. */
   }
+}
+
+function getClientId() {
+  const existing = readStorage(clientIdKey)
+  if (existing) return existing
+
+  const clientId = `${Math.floor(Math.random() * 1_000_000_000)}.${Math.floor(
+    Date.now() / 1000,
+  )}`
+  writeStorage(clientIdKey, clientId)
+  return clientId
+}
+
+function getSession() {
+  const now = Date.now()
+  let session: GoogleAnalyticsSession | null = null
+
+  try {
+    session = JSON.parse(readStorage(sessionKey) ?? 'null') as GoogleAnalyticsSession | null
+  } catch {
+    session = null
+  }
+
+  if (!session || now - session.lastActivity > sessionTimeout) {
+    session = {
+      id: Math.floor(now / 1000),
+      lastActivity: now,
+      sequence: 0,
+    }
+  }
+
+  session.lastActivity = now
+  session.sequence += 1
+  writeStorage(sessionKey, JSON.stringify(session))
+  return session
+}
+
+function trackGooglePageView(id: string, path: string) {
+  const session = getSession()
+  const params = new URLSearchParams({
+    v: '2',
+    tid: id,
+    cid: getClientId(),
+    sid: String(session.id),
+    sct: '1',
+    seg: '0',
+    en: 'page_view',
+    dl: window.location.href,
+    dp: path,
+    dt: document.title,
+    _p: String(Date.now()),
+    _s: String(session.sequence),
+    ul: navigator.language.toLowerCase(),
+  })
+
+  void fetch(`/_metrics/event?${params.toString()}`, {
+    method: 'POST',
+    body: '',
+    credentials: 'omit',
+    keepalive: true,
+  }).catch(() => {
+    /* Analytics failures must not affect the page. */
+  })
 }
 
 export function SiteAnalytics() {
@@ -47,14 +105,7 @@ export function SiteAnalytics() {
     const pageViewId = location.key
     if (trackedPageViews.has(pageViewId)) return
     trackedPageViews.add(pageViewId)
-
-    initializeGoogleAnalytics(measurementId)
-    window.gtag?.('event', 'page_view', {
-      page_location: window.location.href,
-      page_path: path,
-      page_title: document.title,
-      send_to: measurementId,
-    })
+    trackGooglePageView(measurementId, path)
   }, [location.key, path])
 
   return <VercelAnalytics route={route} path={path} />

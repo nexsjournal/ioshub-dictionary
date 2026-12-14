@@ -3,10 +3,6 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/_metrics/script.js",
-      "destination": "https://www.googletagmanager.com/gtag/js"
-    },
-    {
       "source": "/_metrics/event",
       "destination": "https://www.google-analytics.com/g/collect"
     },
