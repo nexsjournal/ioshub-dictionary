@@ -5,7 +5,7 @@
  *  - 只用内联样式 + ios.* 色板，保证缩放后像素一致
  *  - 动画统一写在 src/demos/anim.css，类名前缀 demo-
  */
-import { useId } from 'react'
+import { Fragment, useId } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import {
   ChevronRight,
@@ -16,6 +16,7 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react'
+import { LiquidGlass } from '../components/LiquidGlass'
 
 export const ios = {
   blue: '#007AFF',
@@ -43,6 +44,11 @@ export const ios = {
 
 export const FONT =
   '-apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif'
+
+const frostedFill =
+  'linear-gradient(180deg, rgba(252,252,254,0.8) 0%, rgba(244,244,249,0.72) 100%)'
+const frostedShadow =
+  '0 0 0 0.5px rgba(60,60,67,0.14), inset 0 1px 0 rgba(255,255,255,0.92), 0 24px 58px -20px rgba(15,23,42,0.42), 0 3px 10px -2px rgba(15,23,42,0.1)'
 
 /* ── iOS 系统外壳 ───────────────────────────────────── */
 
@@ -77,8 +83,26 @@ export function StatusBar({ dark = false, time = '9:41' }: { dark?: boolean; tim
           marginLeft: -37,
           borderRadius: 999,
           background: '#000',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'flex-end',
+          paddingRight: 7,
+          boxSizing: 'border-box',
+          boxShadow:
+            'inset 0 0 0 0.5px rgba(255,255,255,0.045), inset 0 1px 0 rgba(255,255,255,0.055), 0 1px 3px rgba(0,0,0,0.22)',
         }}
-      />
+      >
+        <i
+          style={{
+            width: 5.5,
+            height: 5.5,
+            borderRadius: '50%',
+            background:
+              'radial-gradient(circle at 36% 34%, #273a57 0%, #0b1220 44%, #02050a 72%)',
+            boxShadow: 'inset 0 0 0 0.6px rgba(105,138,190,0.16)',
+          }}
+        />
+      </span>
       <span style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
         <svg width="17" height="11" viewBox="0 0 17 11" aria-hidden>
           <rect x="0" y="7" width="3" height="4" rx="1" fill={c} />
@@ -278,31 +302,67 @@ export function Screen({
   )
 }
 
-/** 液态玻璃容器：真正的实现见 src/components/LiquidGlass.tsx，这里是 demo 内联版 */
+/** 液态玻璃容器：refract=true 时挂载真实 SVG Snell 折射滤镜（仅用于非嵌套顶层浮层） */
 export function Glass({
   children,
   radius = 999,
   style,
+  contentStyle,
   tint,
+  interactive = false,
+  refract = false,
 }: {
   children?: ReactNode
   radius?: number
   style?: CSSProperties
+  contentStyle?: CSSProperties
   tint?: string
+  interactive?: boolean
+  refract?: boolean
 }) {
+  const background = tint
+    ? `linear-gradient(135deg, color-mix(in srgb, ${tint} 26%, #fff) 0%, color-mix(in srgb, ${tint} 12%, #fff) 100%)`
+    : 'linear-gradient(135deg, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.36) 50%, rgba(255,255,255,0.56) 100%)'
+  const boxShadow =
+    'inset 0 1px 0 rgba(255,255,255,0.92), inset 0 -1px 0 rgba(255,255,255,0.34), 0 1px 2px rgba(15,23,42,0.09), 0 10px 26px -10px rgba(15,23,42,0.22)'
+  if (refract) {
+    return (
+      <LiquidGlass
+        radius={radius}
+        bezel={Math.max(6, Math.min(radius === 999 ? 14 : radius * 0.55, 20))}
+        thickness={13}
+        ior={1.48}
+        dispersion={0.055}
+        blur={12}
+        saturation={1.82}
+        specular={0.52}
+        lightAngle={-135}
+        interactive={interactive}
+        tint="transparent"
+        className="demo-glass"
+        style={{
+          borderRadius: radius,
+          background,
+          boxShadow,
+          ...style,
+        }}
+        contentStyle={contentStyle}
+      >
+        {children}
+      </LiquidGlass>
+    )
+  }
   return (
     <div
-      className="demo-glass"
+      className={interactive ? 'demo-glass demo-glass-interactive' : 'demo-glass'}
       style={{
         borderRadius: radius,
-        background: tint
-          ? `linear-gradient(135deg, color-mix(in srgb, ${tint} 26%, #fff) 0%, color-mix(in srgb, ${tint} 12%, #fff) 100%)`
-          : 'linear-gradient(135deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.42) 50%, rgba(255,255,255,0.6) 100%)',
-        boxShadow:
-          'inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(255,255,255,0.3), 0 1px 2px rgba(15,23,42,0.08), 0 8px 22px -8px rgba(15,23,42,0.2)',
-        backdropFilter: 'blur(18px) saturate(180%)',
-        WebkitBackdropFilter: 'blur(18px) saturate(180%)',
+        background,
+        boxShadow,
+        backdropFilter: 'blur(18px) saturate(185%)',
+        WebkitBackdropFilter: 'blur(18px) saturate(185%)',
         position: 'relative',
+        cursor: interactive ? 'pointer' : undefined,
         ...style,
       }}
     >
@@ -458,7 +518,11 @@ export function BarButton({
     flexShrink: 0,
   }
   if (!glass) return <span style={base}>{children}</span>
-  return <Glass style={base}>{children}</Glass>
+  return (
+    <Glass interactive style={base}>
+      {children}
+    </Glass>
+  )
 }
 
 export function NavBar({
@@ -501,10 +565,12 @@ export function NavBar({
   const material: CSSProperties =
     resolved === 'glass'
       ? {
-          background: 'rgba(249,249,249,0.58)',
-          backdropFilter: 'blur(24px) saturate(190%)',
-          WebkitBackdropFilter: 'blur(24px) saturate(190%)',
-          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.5)',
+          background:
+            'linear-gradient(180deg, rgba(251,251,253,0.7) 0%, rgba(246,246,250,0.54) 100%)',
+          backdropFilter: 'blur(28px) saturate(190%)',
+          WebkitBackdropFilter: 'blur(28px) saturate(190%)',
+          boxShadow:
+            'inset 0 1px 0 rgba(255,255,255,0.66), inset 0 -0.5px 0 rgba(60,60,67,0.07)',
         }
       : resolved === 'solid'
         ? { background: '#F9F9F9' }
@@ -519,8 +585,6 @@ export function NavBar({
         gap: 8,
         height: compact ? 36 : 44,
         padding: compact ? '0 8px' : '0 12px',
-        background: resolvedBg,
-        ...material,
         position: 'relative',
         zIndex: 1,
       }}
@@ -584,26 +648,28 @@ export function NavBar({
   )
   return (
     <div style={{ position: 'relative' }}>
+      <div
+        aria-hidden
+        style={{
+          position: 'absolute',
+          inset: 0,
+          zIndex: 0,
+          pointerEvents: 'none',
+          background: resolvedBg,
+          ...material,
+        }}
+      />
       {statusBar ? (
-        <div
-          style={{
-            background: resolvedBg,
-            ...material,
-            position: 'relative',
-            zIndex: 1,
-          }}
-        >
+        <div style={{ position: 'relative', zIndex: 1 }}>
           {statusBar}
         </div>
       ) : null}
       {bar}
-      {divider ? <div style={{ height: 1, background: ios.sep }} /> : null}
+      {divider ? <div style={{ position: 'relative', zIndex: 1, height: 1, background: ios.sep }} /> : null}
       {mode === 'large' && title ? (
         <div
           style={{
             padding: '1px 16px 9px',
-            background: resolvedBg,
-            ...material,
             position: 'relative',
             zIndex: 1,
           }}
@@ -629,12 +695,12 @@ export function NavBar({
             background: `linear-gradient(to bottom, ${scrim ?? '#F9F9F9'}A0 0%, ${scrim ?? '#F9F9F9'}38 50%, ${scrim ?? '#F9F9F9'}00 100%)`,
             ...(scrollEdge === 'soft'
               ? {
-                  backdropFilter: 'blur(11px) saturate(150%)',
-                  WebkitBackdropFilter: 'blur(11px) saturate(150%)',
+                  backdropFilter: 'blur(18px) saturate(165%)',
+                  WebkitBackdropFilter: 'blur(18px) saturate(165%)',
                   maskImage:
-                    'linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.82) 38%, rgba(0,0,0,0) 100%)',
+                    'linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.86) 34%, rgba(0,0,0,0.35) 72%, rgba(0,0,0,0) 100%)',
                   WebkitMaskImage:
-                    'linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.82) 38%, rgba(0,0,0,0) 100%)',
+                    'linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.86) 34%, rgba(0,0,0,0.35) 72%, rgba(0,0,0,0) 100%)',
                 }
               : {}),
           }}
@@ -670,6 +736,7 @@ export function TabBar({
   minimized = false,
   searchTab = false,
   dense = false,
+  onSelect,
 }: {
   items: TabItem[]
   active?: number
@@ -678,54 +745,96 @@ export function TabBar({
   searchTab?: boolean
   /** 微型示意图使用，缩小图标、字号与间距 */
   dense?: boolean
+  onSelect?: (index: number) => void
 }) {
+  const separateSearch = glass && searchTab && !minimized
+  const inlineSearch = searchTab && !separateSearch
+  const slotCount = items.length + (inlineSearch ? 1 : 0)
+  const searchNode = (
+    <div
+      className="demo-tab-search"
+      style={{
+        flex: 1,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        color: ios.label,
+      }}
+    >
+      <span
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          width: dense ? 26 : 36,
+          height: dense ? 26 : 36,
+          borderRadius: 999,
+          background: 'rgba(60,60,67,0.1)',
+        }}
+      >
+        <Search size={dense ? 13 : 17} strokeWidth={2.15} />
+      </span>
+    </div>
+  )
   const inner = (
     <div
       style={{
+        position: 'relative',
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'space-around',
-        height: minimized ? 36 : dense ? 34 : 52,
-        padding: minimized ? '0 6px' : dense ? '2px 4px' : '4px 8px 0',
+        height: minimized ? 36 : dense ? 34 : 54,
+        padding: minimized ? '0 8px' : dense ? '2px 4px' : '4px 6px',
       }}
     >
+      {glass && !minimized ? (
+        <span
+          aria-hidden
+          style={{
+            position: 'absolute',
+            left: dense ? 4 : 6,
+            top: dense ? 3 : 4,
+            bottom: dense ? 3 : 4,
+            width: `calc((100% - ${dense ? 8 : 12}px) / ${slotCount})`,
+            borderRadius: dense ? 11 : 18,
+            background:
+              'linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.58) 100%)',
+            boxShadow:
+              'inset 0 1px 0 rgba(255,255,255,0.96), inset 0 0 0 0.5px rgba(255,255,255,0.82), 0 3px 10px -2px rgba(15,23,42,0.12)',
+            transform: `translateX(${active * 100}%)`,
+            transition: 'transform 0.38s cubic-bezier(0.22, 1.28, 0.36, 1)',
+            pointerEvents: 'none',
+            zIndex: 0,
+          }}
+        />
+      ) : null}
       {items.map((it, i) => {
         const Icon = it.icon
         const on = i === active
         return (
           <div
             key={it.label}
+            onClick={() => onSelect?.(i)}
             style={{
+              flex: 1,
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
+              justifyContent: 'center',
               gap: dense ? 1 : 2,
-              minWidth: dense ? 0 : 44,
+              minWidth: dense ? 0 : 48,
               color: on ? ios.blue : ios.gray,
               position: 'relative',
               zIndex: 1,
+              cursor: onSelect ? 'pointer' : undefined,
+              transition: 'color 0.2s ease',
             }}
           >
-            {on && !minimized ? (
-              <span
-                aria-hidden
-                style={{
-                  position: 'absolute',
-                  left: dense ? -5 : -9,
-                  right: dense ? -5 : -9,
-                  top: dense ? -2 : -4,
-                  bottom: dense ? -1 : -2,
-                  borderRadius: dense ? 9 : 14,
-                  background: 'rgba(255,255,255,0.6)',
-                  boxShadow:
-                    'inset 0 0 0 0.5px rgba(255,255,255,0.9), 0 1px 3px rgba(15,23,42,0.07)',
-                }}
-              />
-            ) : null}
             <div style={{ position: 'relative', display: 'flex' }}>
               <Icon
-                size={dense ? (minimized ? 13 : 16) : minimized ? 18 : 22}
-                strokeWidth={on ? 2.4 : 2}
+                key={on ? `${it.label}-on` : it.label}
+                className={on ? 'demo-tab-icon-active' : undefined}
+                size={dense ? (minimized ? 13 : 16) : minimized ? 18 : 21}
+                strokeWidth={on ? 2.35 : 1.95}
               />
               {it.badge ? (
                 <span
@@ -764,29 +873,49 @@ export function TabBar({
           </div>
         )
       })}
-      {searchTab ? (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: dense ? 28 : 40,
-            height: dense ? 28 : 40,
-            borderRadius: 999,
-            background: 'rgba(60,60,67,0.12)',
-            color: ios.label,
-          }}
-        >
-          <Search size={dense ? 14 : 18} />
-        </div>
-      ) : null}
+      {inlineSearch ? searchNode : null}
     </div>
   )
-  return glass ? (
-    <Glass radius={minimized ? 999 : 22} style={{ overflow: 'hidden' }}>
-      {inner}
-    </Glass>
-  ) : (
+  if (glass) {
+    const bar = (
+      <Glass
+        refract
+        radius={minimized ? 999 : 24}
+        style={{
+          overflow: 'hidden',
+          boxShadow:
+            '0 14px 32px -16px rgba(15,23,42,0.3), 0 2px 6px -2px rgba(15,23,42,0.12), inset 0 0 0 0.5px rgba(255,255,255,0.46)',
+        }}
+        contentStyle={{ display: 'block' }}
+      >
+        {inner}
+      </Glass>
+    )
+    if (!separateSearch) return bar
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', gap: dense ? 5 : 8 }}>
+        {bar}
+        <Glass
+          refract
+          radius={999}
+          interactive
+          style={{
+            width: dense ? 29 : 44,
+            height: dense ? 29 : 44,
+            flex: '0 0 auto',
+            color: ios.label,
+          }}
+          contentStyle={{
+            display: 'grid',
+            placeItems: 'center',
+          }}
+        >
+          <Search size={dense ? 14 : 18} strokeWidth={2.15} />
+        </Glass>
+      </div>
+    )
+  }
+  return (
     <div
       style={{
         background: 'rgba(249,249,249,0.94)',
@@ -1096,11 +1225,12 @@ export function Sheet({
           position: 'relative',
           marginTop: detent === 'full' ? 0 : 40,
           height: h,
-          background: 'rgba(250,250,252,0.92)',
-          backdropFilter: 'blur(20px) saturate(180%)',
-          WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+          background: frostedFill,
+          backdropFilter: 'blur(34px) saturate(190%)',
+          WebkitBackdropFilter: 'blur(34px) saturate(190%)',
           borderRadius: `${radius}px ${radius}px 0 0`,
-          boxShadow: '0 -8px 30px -10px rgba(15,23,42,0.3), 0 0 0 1px rgba(0,0,0,0.05)',
+          boxShadow:
+            '0 -18px 48px -18px rgba(15,23,42,0.42), inset 0 1px 0 rgba(255,255,255,0.9), 0 0 0 0.5px rgba(60,60,67,0.12)',
           overflow: 'hidden',
         }}
       >
@@ -1152,10 +1282,10 @@ export function Alert({
       style={{
         width: w,
         borderRadius: 14,
-        background: 'rgba(250,250,252,0.96)',
-        backdropFilter: 'blur(28px) saturate(180%)',
-        WebkitBackdropFilter: 'blur(28px) saturate(180%)',
-        boxShadow: '0 20px 50px -16px rgba(15,23,42,0.35), 0 0 0 1px rgba(0,0,0,0.05)',
+        background: frostedFill,
+        backdropFilter: 'blur(36px) saturate(190%)',
+        WebkitBackdropFilter: 'blur(36px) saturate(190%)',
+        boxShadow: frostedShadow,
         fontFamily: FONT,
         overflow: 'hidden',
         textAlign: 'center',
@@ -1233,11 +1363,11 @@ export function ActionSheet({
       <div
         style={{
           borderRadius: 14,
-          background: 'rgba(250,250,252,0.9)',
-          backdropFilter: 'blur(24px) saturate(180%)',
-          WebkitBackdropFilter: 'blur(24px) saturate(180%)',
+          background: frostedFill,
+          backdropFilter: 'blur(34px) saturate(190%)',
+          WebkitBackdropFilter: 'blur(34px) saturate(190%)',
           overflow: 'hidden',
-          boxShadow: '0 0 0 1px rgba(0,0,0,0.05)',
+          boxShadow: frostedShadow,
         }}
       >
         {title || message ? (
@@ -1275,15 +1405,15 @@ export function ActionSheet({
         <div
           style={{
             borderRadius: 14,
-            background: 'rgba(250,250,252,0.94)',
-            backdropFilter: 'blur(24px) saturate(180%)',
-            WebkitBackdropFilter: 'blur(24px) saturate(180%)',
+            background: frostedFill,
+            backdropFilter: 'blur(34px) saturate(190%)',
+            WebkitBackdropFilter: 'blur(34px) saturate(190%)',
             padding: '13px 16px',
             textAlign: 'center',
             fontSize: 18,
             fontWeight: 600,
             color: ios.blue,
-            boxShadow: '0 0 0 1px rgba(0,0,0,0.05)',
+            boxShadow: frostedShadow,
           }}
         >
           {cancel}
@@ -1327,10 +1457,10 @@ export function Popover({
       <div
         style={{
           borderRadius: 14,
-          background: 'rgba(250,250,252,0.92)',
-          backdropFilter: 'blur(22px) saturate(180%)',
-          WebkitBackdropFilter: 'blur(22px) saturate(180%)',
-          boxShadow: '0 18px 44px -14px rgba(15,23,42,0.35), 0 0 0 1px rgba(0,0,0,0.05)',
+          background: frostedFill,
+          backdropFilter: 'blur(34px) saturate(190%)',
+          WebkitBackdropFilter: 'blur(34px) saturate(190%)',
+          boxShadow: frostedShadow,
           overflow: 'hidden',
         }}
       >
@@ -1341,8 +1471,8 @@ export function Popover({
           position: 'absolute',
           width: 14,
           height: 14,
-          background: 'rgba(250,250,252,0.96)',
-          boxShadow: '0 0 0 1px rgba(0,0,0,0.05)',
+          background: 'rgba(250,250,252,0.78)',
+          boxShadow: '0 0 0 0.5px rgba(60,60,67,0.14), inset 0 1px 0 rgba(255,255,255,0.85)',
           borderRadius: 3,
           ...arrowStyle,
         }}
@@ -1358,6 +1488,129 @@ export interface MenuItem {
   destructive?: boolean
   submenu?: boolean
   dividerBefore?: boolean
+}
+
+export function EditMenu({
+  items,
+  arrow = 'top',
+  arrowLeft,
+  trailingMore = false,
+}: {
+  items: Array<{
+    label: string
+    icon?: LucideIcon
+    destructive?: boolean
+    dividerBefore?: boolean
+    active?: boolean
+    onSelect?: () => void
+  }>
+  arrow?: 'top' | 'bottom'
+  arrowLeft?: number
+  trailingMore?: boolean
+}) {
+  return (
+    <div
+      className="demo-edit-menu"
+      style={{ position: 'relative', display: 'inline-flex', fontFamily: FONT }}
+    >
+      <Glass
+        refract
+        radius={16}
+        style={{
+          position: 'relative',
+          zIndex: 1,
+          boxShadow:
+            '0 18px 42px -18px rgba(15,23,42,0.42), 0 2px 7px rgba(15,23,42,0.12), inset 0 0 0 0.5px rgba(255,255,255,0.52)',
+        }}
+        contentStyle={{
+          display: 'flex',
+          alignItems: 'center',
+          height: 40,
+          padding: '0 4px',
+        }}
+      >
+        {items.map((item, index) => {
+          const Icon = item.icon
+          return (
+            <Fragment key={item.label}>
+              {item.dividerBefore && index > 0 ? (
+                <span
+                  aria-hidden
+                  style={{
+                    width: 1,
+                    height: 18,
+                    margin: '0 2px',
+                    background: 'rgba(60,60,67,0.16)',
+                  }}
+                />
+              ) : null}
+              <button
+                type="button"
+                onClick={item.onSelect}
+                style={{
+                  height: 32,
+                  padding: '0 11px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  border: 0,
+                  borderRadius: 12,
+                  background: item.active ? 'rgba(0,122,255,0.14)' : 'transparent',
+                  whiteSpace: 'nowrap',
+                  fontSize: 15,
+                  fontFamily: FONT,
+                  fontWeight: 500,
+                  letterSpacing: -0.1,
+                  color: item.destructive ? ios.red : ios.label,
+                  cursor: item.onSelect ? 'pointer' : 'default',
+                }}
+              >
+                {Icon ? <Icon size={15} strokeWidth={2} color={item.destructive ? ios.red : ios.label2} /> : null}
+                {item.label}
+              </button>
+            </Fragment>
+          )
+        })}
+        {trailingMore ? (
+          <span
+            aria-hidden
+            style={{
+              width: 24,
+              height: 32,
+              marginRight: 1,
+              marginLeft: -2,
+              display: 'grid',
+              placeItems: 'center',
+              color: ios.label2,
+            }}
+          >
+            <ChevronRight size={15} strokeWidth={2.2} />
+          </span>
+        ) : null}
+      </Glass>
+      <span
+        aria-hidden
+        className="demo-menu-arrow"
+        style={{
+          position: 'absolute',
+          zIndex: 2,
+          left: arrowLeft ?? '50%',
+          top: arrow === 'top' ? -6 : undefined,
+          bottom: arrow === 'bottom' ? -6 : undefined,
+          width: 14,
+          height: 8,
+          marginLeft: -7,
+          background: 'rgba(249,249,251,0.92)',
+          clipPath:
+            arrow === 'top'
+              ? 'polygon(50% 0, 100% 100%, 0 100%)'
+              : 'polygon(0 0, 100% 0, 50% 100%)',
+          filter:
+            'drop-shadow(0 -0.5px 0 rgba(255,255,255,0.92)) drop-shadow(0 1px 1.5px rgba(15,23,42,0.16))',
+        }}
+      />
+    </div>
+  )
 }
 
 export function Menu({
@@ -1378,10 +1631,10 @@ export function Menu({
           width: w,
           padding: 10,
           borderRadius: 14,
-          background: 'rgba(250,250,252,0.92)',
-          backdropFilter: 'blur(22px) saturate(180%)',
-          WebkitBackdropFilter: 'blur(22px) saturate(180%)',
-          boxShadow: '0 18px 44px -14px rgba(15,23,42,0.35), 0 0 0 1px rgba(0,0,0,0.05)',
+          background: frostedFill,
+          backdropFilter: 'blur(34px) saturate(190%)',
+          WebkitBackdropFilter: 'blur(34px) saturate(190%)',
+          boxShadow: frostedShadow,
           display: 'flex',
           gap: 8,
           justifyContent: 'center',
@@ -1416,10 +1669,10 @@ export function Menu({
       style={{
         width: w,
         borderRadius: 14,
-        background: 'rgba(250,250,252,0.92)',
-        backdropFilter: 'blur(22px) saturate(180%)',
-        WebkitBackdropFilter: 'blur(22px) saturate(180%)',
-        boxShadow: '0 18px 44px -14px rgba(15,23,42,0.35), 0 0 0 1px rgba(0,0,0,0.05)',
+        background: frostedFill,
+        backdropFilter: 'blur(34px) saturate(190%)',
+        WebkitBackdropFilter: 'blur(34px) saturate(190%)',
+        boxShadow: frostedShadow,
         fontFamily: FONT,
         overflow: 'hidden',
         padding: 5,

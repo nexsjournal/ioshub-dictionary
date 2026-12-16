@@ -460,6 +460,37 @@
   overflow: hidden;
 }
 
+.ad-bottom-appbar-content {
+  height: calc(100% - 52px);
+  padding-bottom: 62px;
+  overflow: hidden;
+}
+.ad-bottom-appbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 8;
+  min-height: 58px;
+  padding: 8px 12px 10px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: color-mix(in srgb, var(--ad-surface) 94%, transparent);
+  border-top: 0.5px solid var(--ad-hairline);
+}
+.ad-bottom-appbar .ad-flex {
+  flex: 1;
+}
+.ad-bottom-appbar .ad-iconbutton {
+  width: 38px;
+  height: 38px;
+  color: var(--ad-on-surface-var);
+}
+.ad-bottom-appbar .ad-fab {
+  margin-left: 6px;
+}
+
 /* ── System chrome ─────────────────────────────────── */
 
 .ad-statusbar {
@@ -1483,6 +1514,49 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 9px;
+}
+.ad-button-full {
+  width: 100%;
+}
+.ad-button-scale {
+  width: 100%;
+  padding-top: 9px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-top: 1px solid var(--ad-outline-var);
+}
+.ad-button-scale .ad-button {
+  min-height: 30px;
+  padding: 0 11px;
+  font-size: 9px;
+  opacity: 0.78;
+}
+.ad-message-card {
+  margin: 10px 18px 0;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 18px;
+  background: var(--ad-surface);
+  box-shadow:
+    var(--ad-shadow),
+    inset 0 0 0 0.5px var(--ad-outline-var);
+}
+.ad-message-card > span:last-child {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.ad-message-card strong {
+  font-size: 11px;
+  font-weight: 620;
+}
+.ad-message-card small {
+  color: var(--ad-on-surface-var);
+  font-size: 8.5px;
+  line-height: 1.35;
 }
 .ad-icon-grid {
   display: flex;
@@ -6220,8 +6294,6 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(180deg, rgba(5, 16, 28, 0.12), rgba(4, 12, 22, 0.34));
-  backdrop-filter: blur(30px);
-  -webkit-backdrop-filter: blur(30px);
 }
 .ad-hyperos-cc-content {
   position: relative;
@@ -6244,8 +6316,6 @@
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.18),
     inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
 }
 .ad-hyperos-cc-device-icon {
   width: 27px;
@@ -6325,8 +6395,6 @@
   border-radius: 22px;
   background: rgba(255, 255, 255, 0.12);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
 }
 .ad-hyperos-cc-media {
   min-height: 58px;
@@ -6339,8 +6407,6 @@
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.15),
     inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
 }
 .ad-hyperos-cc-art {
   width: 40px;
@@ -6449,8 +6515,7 @@
   width: 190px;
   height: 190px;
   border-radius: 48% 52% 64% 36%;
-  background: rgba(138, 92, 255, 0.22);
-  filter: blur(46px);
+  background: radial-gradient(circle, rgba(138, 92, 255, 0.24) 0%, transparent 68%);
 }
 .ad-fluid-ambient {
   position: absolute;
@@ -6459,8 +6524,7 @@
   width: 220px;
   height: 220px;
   border-radius: 50%;
-  background: rgba(255, 92, 168, 0.18);
-  filter: blur(56px);
+  background: radial-gradient(circle, rgba(255, 92, 168, 0.2) 0%, transparent 68%);
 }
 .ad-fluid-cloud {
   position: relative;
@@ -6662,8 +6726,6 @@
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.14),
     inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
 }
 
 /* ── OriginOS atomic workbench scene ───────────────── */
@@ -6698,8 +6760,7 @@
   width: 170px;
   height: 170px;
   border-radius: 50%;
-  background: rgba(255, 128, 64, 0.2);
-  filter: blur(52px);
+  background: radial-gradient(circle, rgba(255, 128, 64, 0.22) 0%, transparent 68%);
 }
 .ad-atomic-heading {
   position: relative;
@@ -6762,8 +6823,6 @@
     0 18px 38px -28px rgba(0, 0, 0, 0.8),
     inset 0 0 0 1px var(--atomic-border),
     inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(26px) saturate(1.6);
-  -webkit-backdrop-filter: blur(26px) saturate(1.6);
 }
 .ad-atomic-card[data-span="2"] {
   grid-column: span 2;
@@ -6879,8 +6938,6 @@
   box-shadow:
     inset 0 0 0 1px var(--atomic-border),
     inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
 }
 
 /* ── HarmonyOS HDS action bar scene ────────────────── */
@@ -11423,4 +11480,1130 @@
   box-shadow:
     0 8px 16px -10px rgba(0, 122, 240, 0.58),
     inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* ── Authentic OS Vendor Fidelity Pass (HyperOS / ColorOS / OriginOS) ── */
+
+.platform-preview-device {
+  --ad-bezel: 3.5px;
+  --ad-screen-radius: 32px;
+  --ad-spring: cubic-bezier(0.2, 1.24, 0.34, 1);
+  --ad-spring-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  background: linear-gradient(145deg, #38383d 0%, #09090b 34%, #1d1d21 68%, #0c0c0f 100%);
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.18),
+    0 24px 46px -24px rgba(0, 0, 0, 0.56);
+}
+.platform-preview[data-compact="true"] .platform-preview-device {
+  --ad-bezel: 3px;
+  --ad-screen-radius: 24px;
+}
+
+/* Keep app canvases clean and architectural across vendor skins */
+.platform-preview-device[data-skin]:not([data-skin="material"]) .ad-screen,
+.platform-preview-device[data-skin]:not([data-skin="material"]) .ad-home-bg[data-vendor-canvas] {
+  isolation: isolate;
+  background: var(--ad-bg);
+}
+.platform-preview-device[data-skin]:not([data-skin="material"]) .ad-home-bg::before,
+.platform-preview-device[data-skin]:not([data-skin="material"]) .ad-home-bg::after,
+.platform-preview-device[data-skin]:not([data-skin="material"]) .ad-home-bg > .ad-atmosphere,
+.platform-preview-device[data-skin]:not([data-skin="material"]) .ad-home-bg > .ad-hyperos-softlight,
+.platform-preview-device[data-skin]:not([data-skin="material"]) .ad-home-bg > .ad-hyperos-canvas-edge,
+.platform-preview-device[data-skin]:not([data-skin="material"]) .ad-home-bg > .ad-coloros-liquid-orb,
+.platform-preview-device[data-skin]:not([data-skin="material"]) .ad-home-bg > .ad-coloros-liquid-sheen,
+.platform-preview-device[data-skin]:not([data-skin="material"]) .ad-home-bg > .ad-origin-optical-ring,
+.platform-preview-device[data-skin]:not([data-skin="material"]) .ad-home-bg > .ad-origin-optical-dot {
+  display: none !important;
+}
+
+/* ── HyperOS (MIUIX): clean light surfaces, MiSans hierarchy, capsule sliders & bottom dialogs ── */
+.platform-preview-device[data-skin="hyperos"] {
+  --ad-bg: #f7f7f7;
+  --ad-surface: #ffffff;
+  --ad-surface-2: #f0f1f4;
+  --ad-surface-3: #e5e7ec;
+  --ad-on-surface: #111214;
+  --ad-on-surface-var: #666a73;
+  --ad-primary: #3482ff;
+  --ad-primary-container: #e8f1ff;
+  --ad-on-primary: #ffffff;
+  --ad-on-primary-container: #0c4499;
+  --ad-secondary: #16b76e;
+  --ad-secondary-container: #e5f8ee;
+  --ad-error: #e53935;
+  --ad-error-container: #fdeaea;
+  --ad-outline: #b4b9c4;
+  --ad-outline-var: rgba(17, 18, 20, 0.06);
+  --ad-hairline: rgba(17, 18, 20, 0.065);
+  --ad-glass: rgba(255, 255, 255, 0.86);
+  --ad-glass-strong: rgba(255, 255, 255, 0.96);
+  --ad-glass-border: rgba(17, 18, 20, 0.06);
+  --ad-dock-bg: rgba(255, 255, 255, 0.9);
+  --ad-dock-active: #eaf2ff;
+  --ad-radius: 18px;
+  --ad-radius-lg: 26px;
+  --ad-squircle: 16px;
+  --ad-shadow: 0 2px 10px -6px rgba(0, 0, 0, 0.08);
+  --ad-accent-gradient: linear-gradient(145deg, #2176ff 0%, #3482ff 60%, #4fa3ff 100%);
+}
+.platform-preview-device[data-skin="hyperos"][data-theme="dark"] {
+  --ad-bg: #000000;
+  --ad-surface: #1c1c1e;
+  --ad-surface-2: #262629;
+  --ad-surface-3: #303034;
+  --ad-on-surface: #f5f5f7;
+  --ad-on-surface-var: #9a9da6;
+  --ad-primary: #4c94ff;
+  --ad-primary-container: rgba(76, 148, 255, 0.18);
+  --ad-on-primary: #ffffff;
+  --ad-on-primary-container: #c7ddff;
+  --ad-secondary: #2bd183;
+  --ad-secondary-container: rgba(43, 209, 131, 0.16);
+  --ad-error: #ff5c57;
+  --ad-error-container: rgba(255, 92, 87, 0.16);
+  --ad-outline: #555862;
+  --ad-outline-var: rgba(255, 255, 255, 0.08);
+  --ad-hairline: rgba(255, 255, 255, 0.075);
+  --ad-glass: rgba(28, 28, 30, 0.86);
+  --ad-glass-strong: rgba(34, 34, 38, 0.96);
+  --ad-glass-border: rgba(255, 255, 255, 0.1);
+  --ad-dock-bg: rgba(28, 28, 30, 0.88);
+  --ad-dock-active: rgba(76, 148, 255, 0.2);
+  --ad-shadow: 0 4px 16px -10px rgba(0, 0, 0, 0.55);
+}
+
+.platform-preview-device[data-skin="hyperos"] .ad-appbar-hyperos {
+  background: transparent;
+}
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-appbar-copy strong {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--ad-on-surface);
+}
+.platform-preview-device[data-skin="hyperos"] .ad-appbar-hyperos[data-large] .ad-hyperos-appbar-copy strong {
+  font-size: 27px;
+  line-height: 1.12;
+}
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-appbar-chrome .ad-iconbutton {
+  background: var(--ad-surface-2);
+  color: var(--ad-on-surface);
+  border: 0;
+  box-shadow: none;
+}
+
+.platform-preview-device[data-skin="hyperos"] :is(
+  .ad-hyperos-feature,
+  .ad-hyperos-nav-hero,
+  .ad-hyperos-story-card,
+  .ad-hyperos-mini-card
+) {
+  border: 0.5px solid var(--ad-outline-var);
+  border-radius: 18px;
+  background: var(--ad-surface);
+  color: var(--ad-on-surface);
+  box-shadow: var(--ad-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-feature::before,
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-story-light {
+  display: none;
+}
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-feature-head,
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-feature-copy small,
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-feature-copy p,
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-feature-foot,
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-nav-hero-copy span,
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-story-head small,
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-story-card > p,
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-story-foot,
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-mini-card > span,
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-mini-card small {
+  color: var(--ad-on-surface-var);
+}
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-feature-foot,
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-story-foot {
+  border-top-color: var(--ad-hairline);
+}
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-feature-weather {
+  color: var(--ad-primary);
+}
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-folder-grid span,
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-inline-pills span {
+  border-radius: 14px;
+  background: var(--ad-surface-2);
+  color: var(--ad-on-surface);
+  box-shadow: none;
+}
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-inline-pills span {
+  border-radius: 999px;
+}
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-story-head button {
+  background: var(--ad-surface-2);
+  color: var(--ad-on-surface-var);
+}
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-media-card {
+  border: 0;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #2176ff 0%, #3482ff 56%, #4da3ff 100%);
+  box-shadow: 0 14px 28px -18px rgba(33, 118, 255, 0.55);
+}
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-media-copy small,
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-media-copy p {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-content-list {
+  margin: 4px 0 8px;
+  border: 0.5px solid var(--ad-outline-var);
+  border-radius: 18px;
+  background: var(--ad-surface);
+  box-shadow: var(--ad-shadow);
+  overflow: hidden;
+}
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-list-caption {
+  padding: 9px 14px 4px;
+  color: var(--ad-on-surface-var);
+}
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-list-row {
+  min-height: 50px;
+  padding: 9px 14px !important;
+  border-bottom: 0.5px solid var(--ad-hairline) !important;
+  background: transparent;
+}
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-list-row:last-child {
+  border-bottom: 0 !important;
+}
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-list-row .ad-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--ad-primary-container) !important;
+  color: var(--ad-primary);
+}
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-list-row .ad-avatar[data-tone="1"] {
+  background: var(--ad-secondary-container) !important;
+  color: var(--ad-secondary);
+}
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-list-row .ad-avatar[data-tone="2"] {
+  background: var(--ad-surface-2) !important;
+  color: var(--ad-on-surface);
+}
+
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-dock {
+  margin: 0 14px 8px;
+  background: transparent;
+}
+.platform-preview-device[data-skin="hyperos"] .ad-navbar-hyperos {
+  min-height: 56px;
+  padding: 5px 8px;
+  border: 0.5px solid var(--ad-outline-var);
+  border-radius: 28px;
+  background: var(--ad-dock-bg);
+  box-shadow: 0 10px 26px -16px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+}
+.platform-preview-device[data-skin="hyperos"] .ad-navbar-hyperos .ad-navbar-item {
+  color: var(--ad-on-surface-var);
+}
+.platform-preview-device[data-skin="hyperos"] .ad-navbar-hyperos .ad-navbar-item[data-active] {
+  color: var(--ad-primary);
+}
+.platform-preview-device[data-skin="hyperos"] .ad-navbar-hyperos .ad-navbar-item[data-active] .ad-navbar-indicator {
+  background: var(--ad-dock-active);
+  color: var(--ad-primary);
+}
+
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-tabbar {
+  margin: 2px 14px 8px;
+  min-height: 38px;
+  padding: 3px;
+  border: 0.5px solid var(--ad-outline-var);
+  border-radius: 999px;
+  background: var(--ad-surface-2);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-tab {
+  min-height: 32px;
+  border-radius: 999px;
+  color: var(--ad-on-surface-var);
+  font-weight: 550;
+}
+.platform-preview-device[data-skin="hyperos"] .ad-hyperos-tab[data-active] {
+  background: var(--ad-surface);
+  color: var(--ad-primary);
+  font-weight: 640;
+  box-shadow: 0 2px 8px -4px rgba(0, 0, 0, 0.16);
+}
+
+.platform-preview-device[data-skin="hyperos"] .ad-switch-hyperos {
+  width: 48px;
+  height: 26px;
+  padding: 3px;
+  border: 0;
+  background: #dfe2e8;
+  box-shadow: none;
+}
+.platform-preview-device[data-skin="hyperos"][data-theme="dark"] .ad-switch-hyperos {
+  background: #3a3a3f;
+}
+.platform-preview-device[data-skin="hyperos"] .ad-switch-hyperos i {
+  width: 20px;
+  height: 20px;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+}
+.platform-preview-device[data-skin="hyperos"] .ad-switch-hyperos i em {
+  display: none;
+}
+.platform-preview-device[data-skin="hyperos"] .ad-switch-hyperos[data-on] {
+  background: var(--ad-primary);
+  box-shadow: none;
+}
+.platform-preview-device[data-skin="hyperos"] .ad-switch-hyperos[data-on] i {
+  transform: translateX(22px);
+}
+
+/* HyperOS thick capsule slider (MIUIX signature control) */
+.platform-preview-device[data-skin="hyperos"] .ad-slider {
+  height: 32px;
+}
+.platform-preview-device[data-skin="hyperos"] .ad-slider-track,
+.platform-preview-device[data-skin="hyperos"] .ad-slider-active {
+  top: 4px;
+  height: 24px;
+  border-radius: 999px;
+}
+.platform-preview-device[data-skin="hyperos"] .ad-slider-track {
+  background: var(--ad-surface-2);
+}
+.platform-preview-device[data-skin="hyperos"] .ad-slider-active {
+  background: var(--ad-primary);
+}
+.platform-preview-device[data-skin="hyperos"] .ad-slider-thumb {
+  top: 8px;
+  width: 16px;
+  height: 16px;
+  margin-left: -20px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+.platform-preview-device[data-skin="hyperos"] .ad-slider[data-range] .ad-slider-thumb:first-of-type {
+  margin-left: 4px;
+}
+.platform-preview-device[data-skin="hyperos"] .ad-slider[data-range] .ad-slider-thumb:last-of-type {
+  margin-left: -20px;
+}
+
+/* HyperOS bottom-anchored MIUIX modal dialog */
+.platform-preview-device[data-skin="hyperos"] .ad-dialog-hyperos {
+  top: auto;
+  bottom: 14px;
+  left: 50%;
+  width: calc(100% - 24px);
+  padding: 18px 18px 16px;
+  border-radius: 26px;
+  border: 0.5px solid var(--ad-outline-var);
+  background: var(--ad-surface);
+  color: var(--ad-on-surface);
+  transform: translateX(-50%);
+  box-shadow: 0 18px 44px -18px rgba(0, 0, 0, 0.34);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  animation-name: ad-miuix-dialog;
+}
+.platform-preview-device[data-skin="hyperos"] .ad-dialog-actions-hyperos button {
+  min-height: 40px;
+  border-radius: 999px;
+  font-weight: 600;
+  background: var(--ad-surface-2);
+  color: var(--ad-on-surface);
+}
+.platform-preview-device[data-skin="hyperos"] .ad-dialog-actions-hyperos button[data-danger] {
+  background: var(--ad-error);
+  color: #ffffff;
+}
+.platform-preview-device[data-skin="hyperos"] .ad-sheet-hyperos {
+  border-radius: 28px 28px 0 0;
+  border-top: 0.5px solid var(--ad-outline-var);
+  background: var(--ad-surface);
+  padding-bottom: 22px;
+}
+
+/* ── ColorOS (COUI): clean white squircles, COUI blue + emerald switch, underline tabs ── */
+.platform-preview-device[data-skin="coloros"] {
+  --ad-bg: #f6f7f9;
+  --ad-surface: #ffffff;
+  --ad-surface-2: #eff1f5;
+  --ad-surface-3: #e3e6ee;
+  --ad-on-surface: #121418;
+  --ad-on-surface-var: #666c78;
+  --ad-primary: #3482ff;
+  --ad-primary-container: #eaf3ff;
+  --ad-on-primary: #ffffff;
+  --ad-on-primary-container: #0b4f9e;
+  --ad-secondary: #16b76e;
+  --ad-secondary-container: #e4f8ee;
+  --ad-error: #ea3a3a;
+  --ad-error-container: #fdeaea;
+  --ad-outline: #b4bac6;
+  --ad-outline-var: rgba(18, 20, 24, 0.06);
+  --ad-hairline: rgba(18, 20, 24, 0.06);
+  --ad-glass: rgba(255, 255, 255, 0.88);
+  --ad-glass-strong: rgba(255, 255, 255, 0.96);
+  --ad-glass-border: rgba(18, 20, 24, 0.06);
+  --ad-dock-bg: rgba(255, 255, 255, 0.9);
+  --ad-dock-active: #e8f0ff;
+  --ad-radius: 18px;
+  --ad-radius-lg: 26px;
+  --ad-squircle: 16px;
+  --ad-shadow: 0 3px 12px -8px rgba(15, 23, 42, 0.12);
+  --ad-accent-gradient: linear-gradient(145deg, #2478ff 0%, #3482ff 58%, #5a9fff 100%);
+}
+.platform-preview-device[data-skin="coloros"][data-theme="dark"] {
+  --ad-bg: #000000;
+  --ad-surface: #1a1b1e;
+  --ad-surface-2: #24262b;
+  --ad-surface-3: #2e3138;
+  --ad-on-surface: #f4f5f8;
+  --ad-on-surface-var: #989ea8;
+  --ad-primary: #4788ff;
+  --ad-primary-container: rgba(71, 136, 255, 0.18);
+  --ad-on-primary: #ffffff;
+  --ad-on-primary-container: #cfe0ff;
+  --ad-secondary: #25cc7e;
+  --ad-secondary-container: rgba(37, 204, 126, 0.16);
+  --ad-error: #ff5b57;
+  --ad-error-container: rgba(255, 91, 87, 0.16);
+  --ad-outline: #525763;
+  --ad-outline-var: rgba(255, 255, 255, 0.08);
+  --ad-hairline: rgba(255, 255, 255, 0.075);
+  --ad-glass: rgba(26, 27, 30, 0.88);
+  --ad-glass-strong: rgba(32, 34, 38, 0.96);
+  --ad-glass-border: rgba(255, 255, 255, 0.1);
+  --ad-dock-bg: rgba(26, 27, 30, 0.88);
+  --ad-dock-active: rgba(79, 142, 255, 0.2);
+  --ad-shadow: 0 4px 18px -12px rgba(0, 0, 0, 0.55);
+}
+
+.platform-preview-device[data-skin="coloros"] .ad-coloros-appbar-copy::before,
+.platform-preview-device[data-skin="coloros"] .ad-coloros-search-glow,
+.platform-preview-device[data-skin="coloros"] .ad-coloros-form-head i,
+.platform-preview-device[data-skin="coloros"] .ad-coloros-settings-head i,
+.platform-preview-device[data-skin="coloros"] .ad-vendor-settings-row::before {
+  display: none !important;
+}
+.platform-preview-device[data-skin="coloros"] .ad-coloros-appbar-copy strong {
+  color: var(--ad-on-surface);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.platform-preview-device[data-skin="coloros"] .ad-appbar-coloros[data-large] .ad-coloros-appbar-copy strong {
+  font-size: 28px;
+  line-height: 1.12;
+}
+.platform-preview-device[data-skin="coloros"] :is(
+  .ad-coloros-appbar-float .ad-iconbutton,
+  .ad-coloros-appbar-actions .ad-iconbutton
+) {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--ad-surface-2);
+  color: var(--ad-on-surface);
+  box-shadow: none;
+  border: 0;
+}
+
+.platform-preview-device[data-skin="coloros"] :is(
+  .ad-coloros-feature,
+  .ad-coloros-nav-hero,
+  .ad-coloros-story-card,
+  .ad-coloros-inline-card,
+  .ad-coloros-form-head,
+  .ad-coloros-settings-head
+) {
+  border: 0.5px solid var(--ad-outline-var) !important;
+  border-radius: 18px !important;
+  background: var(--ad-surface) !important;
+  color: var(--ad-on-surface) !important;
+  box-shadow: var(--ad-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.platform-preview-device[data-skin="coloros"] .ad-coloros-story-card[data-selected] {
+  border-color: var(--ad-primary) !important;
+  box-shadow: inset 0 0 0 1px var(--ad-primary), var(--ad-shadow) !important;
+}
+.platform-preview-device[data-skin="coloros"] .ad-coloros-feature-actions > span {
+  background: var(--ad-primary);
+  color: #ffffff;
+}
+.platform-preview-device[data-skin="coloros"] .ad-coloros-feature-actions button,
+.platform-preview-device[data-skin="coloros"] .ad-coloros-story-head button {
+  border-radius: 50% !important;
+  background: var(--ad-surface-2);
+  color: var(--ad-primary);
+  box-shadow: none;
+}
+.platform-preview-device[data-skin="coloros"] .ad-coloros-inline-icon {
+  border-radius: 12px !important;
+  background: var(--ad-primary-container);
+  color: var(--ad-primary);
+}
+.platform-preview-device[data-skin="coloros"] .ad-coloros-nav-pills span {
+  background: var(--ad-surface-2);
+  color: var(--ad-on-surface-var);
+}
+.platform-preview-device[data-skin="coloros"] .ad-coloros-nav-pills span[data-active] {
+  background: var(--ad-primary-container);
+  color: var(--ad-primary);
+  font-weight: 600;
+}
+.platform-preview-device[data-skin="coloros"] .ad-coloros-media-card {
+  border: 0 !important;
+  border-radius: 20px !important;
+  background: linear-gradient(145deg, #2478ff 0%, #3482ff 56%, #5a9fff 100%) !important;
+  box-shadow: 0 14px 28px -18px rgba(52, 130, 255, 0.5) !important;
+}
+.platform-preview-device[data-skin="coloros"] .ad-coloros-media-mark {
+  border-radius: 50% !important;
+}
+
+.platform-preview-device[data-skin="coloros"] .ad-coloros-list-group {
+  margin: 4px 0 8px;
+  border: 0.5px solid var(--ad-outline-var);
+  border-radius: 18px;
+  background: var(--ad-surface);
+  box-shadow: var(--ad-shadow);
+  overflow: hidden;
+}
+.platform-preview-device[data-skin="coloros"] .ad-coloros-content-list {
+  gap: 0;
+  padding: 0;
+}
+.platform-preview-device[data-skin="coloros"] .ad-coloros-list-group .ad-coloros-list-card {
+  min-height: 50px;
+  padding: 10px 14px !important;
+  border: 0 !important;
+  border-bottom: 0.5px solid var(--ad-hairline) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.platform-preview-device[data-skin="coloros"] .ad-coloros-list-group .ad-coloros-list-card:last-child {
+  border-bottom: 0 !important;
+}
+.platform-preview-device[data-skin="coloros"] .ad-avatar {
+  background: var(--ad-primary-container);
+  color: var(--ad-primary);
+  box-shadow: none;
+}
+.platform-preview-device[data-skin="coloros"] .ad-avatar[data-tone="1"] {
+  background: var(--ad-secondary-container);
+  color: var(--ad-secondary);
+}
+.platform-preview-device[data-skin="coloros"] .ad-avatar[data-tone="2"] {
+  background: var(--ad-surface-2);
+  color: var(--ad-on-surface);
+}
+.platform-preview-device[data-skin="coloros"] .ad-settings-list .ad-vendor-settings-row {
+  padding-left: 12px !important;
+}
+
+.platform-preview-device[data-skin="coloros"] .ad-coloros-dock {
+  background: transparent;
+  padding: 2px 14px 8px;
+}
+.platform-preview-device[data-skin="coloros"] .ad-navbar-coloros {
+  min-height: 56px;
+  padding: 5px 8px;
+  border: 0.5px solid var(--ad-outline-var);
+  border-radius: 28px;
+  background: var(--ad-dock-bg);
+  box-shadow: 0 10px 26px -16px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+}
+.platform-preview-device[data-skin="coloros"] .ad-navbar-coloros .ad-navbar-item {
+  color: var(--ad-on-surface-var);
+}
+.platform-preview-device[data-skin="coloros"] .ad-navbar-coloros .ad-navbar-item[data-active] {
+  color: var(--ad-primary);
+}
+.platform-preview-device[data-skin="coloros"] .ad-navbar-coloros .ad-navbar-item[data-active] .ad-navbar-indicator {
+  background: var(--ad-dock-active);
+  color: var(--ad-primary);
+  box-shadow: none;
+}
+
+/* ColorOS COUI minimal underline tabs */
+.platform-preview-device[data-skin="coloros"] .ad-coloros-tabbar {
+  margin: 0 14px 8px;
+  min-height: 36px;
+  padding: 0 4px;
+  gap: 8px;
+  border: 0;
+  border-bottom: 0.5px solid var(--ad-hairline);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.platform-preview-device[data-skin="coloros"] .ad-coloros-tab {
+  min-height: 36px;
+  border-radius: 0;
+  color: var(--ad-on-surface-var);
+  font-size: 9.5px;
+  font-weight: 500;
+}
+.platform-preview-device[data-skin="coloros"] .ad-coloros-tab[data-active] {
+  color: var(--ad-primary);
+  font-weight: 650;
+  text-shadow: none;
+}
+.platform-preview-device[data-skin="coloros"] .ad-coloros-tab i {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 22px;
+  height: 2.5px;
+  transform: translateX(-50%);
+  border-radius: 99px;
+  background: var(--ad-primary);
+  box-shadow: none;
+}
+
+/* ColorOS COUI emerald switch & sleek slider */
+.platform-preview-device[data-skin="coloros"] .ad-switch-coloros {
+  width: 46px;
+  height: 26px;
+  padding: 3px;
+  border: 0;
+  background: #d9dde4;
+  box-shadow: none;
+}
+.platform-preview-device[data-skin="coloros"][data-theme="dark"] .ad-switch-coloros {
+  background: #393c44;
+}
+.platform-preview-device[data-skin="coloros"] .ad-switch-coloros i {
+  width: 20px;
+  height: 20px;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+}
+.platform-preview-device[data-skin="coloros"] .ad-switch-coloros[data-on] {
+  background: var(--ad-secondary);
+}
+.platform-preview-device[data-skin="coloros"] .ad-switch-coloros[data-on] i {
+  transform: translateX(20px);
+}
+.platform-preview-device[data-skin="coloros"] .ad-switch-fluid {
+  display: none;
+}
+
+.platform-preview-device[data-skin="coloros"] .ad-slider-track,
+.platform-preview-device[data-skin="coloros"] .ad-slider-active {
+  top: 12px;
+  height: 8px;
+}
+.platform-preview-device[data-skin="coloros"] .ad-slider-track {
+  background: var(--ad-surface-2);
+}
+.platform-preview-device[data-skin="coloros"] .ad-slider-active {
+  background: var(--ad-primary);
+}
+.platform-preview-device[data-skin="coloros"] .ad-slider-thumb {
+  top: 6px;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  background: #ffffff;
+  border: 0.5px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.platform-preview-device[data-skin="coloros"] .ad-coloros-searchbar {
+  border-radius: 999px;
+  border: 0.5px solid var(--ad-outline-var);
+  background: var(--ad-surface);
+  box-shadow: var(--ad-shadow);
+}
+.platform-preview-device[data-skin="coloros"] .ad-coloros-search-lead {
+  border-radius: 50%;
+  background: var(--ad-primary-container);
+  color: var(--ad-primary);
+}
+.platform-preview-device[data-skin="coloros"] .ad-coloros-search-tail {
+  background: var(--ad-surface-2);
+}
+
+.platform-preview-device[data-skin="coloros"] .ad-dialog-coloros {
+  border-radius: 26px !important;
+  border: 0.5px solid var(--ad-outline-var);
+  background: var(--ad-surface);
+  color: var(--ad-on-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.platform-preview-device[data-skin="coloros"] .ad-dialog-actions-coloros button {
+  min-height: 40px;
+  border-radius: 999px;
+  font-weight: 600;
+  background: var(--ad-surface-2);
+  color: var(--ad-on-surface);
+}
+.platform-preview-device[data-skin="coloros"] .ad-dialog-actions-coloros button[data-danger] {
+  background: var(--ad-error);
+  color: #ffffff;
+}
+.platform-preview-device[data-skin="coloros"] .ad-sheet-coloros {
+  border-radius: 28px 28px 0 0 !important;
+  border-top: 0.5px solid var(--ad-outline-var);
+  background: var(--ad-surface);
+  padding-bottom: 22px;
+}
+.platform-preview-device[data-skin="coloros"] .ad-fab[data-vendor-fab="coloros"] {
+  border-radius: 18px;
+  background: var(--ad-primary);
+  color: #ffffff;
+  box-shadow: 0 12px 24px -12px rgba(52, 130, 255, 0.58);
+}
+.platform-preview-device[data-skin="coloros"] .ad-fab[data-vendor-fab="coloros"][data-extended] {
+  border-radius: 999px;
+}
+
+/* ── OriginOS (vivo HIG): System Blue #008EFB, structured modular cards, zero orange noise ── */
+.platform-preview-device[data-skin="originos"] {
+  --ad-bg: #f4f5f8;
+  --ad-surface: #ffffff;
+  --ad-surface-2: #eceef3;
+  --ad-surface-3: #e2e5ee;
+  --ad-on-surface: #14161a;
+  --ad-on-surface-var: #666b78;
+  --ad-primary: #008efb;
+  --ad-primary-container: #e6f4ff;
+  --ad-on-primary: #ffffff;
+  --ad-on-primary-container: #005a9e;
+  --ad-secondary: #16b775;
+  --ad-secondary-container: #e6f8f0;
+  --ad-tertiary: #008efb;
+  --ad-error: #e53935;
+  --ad-error-container: #fdeaea;
+  --ad-outline: #b4b9c7;
+  --ad-outline-var: rgba(20, 22, 26, 0.065);
+  --ad-hairline: rgba(20, 22, 26, 0.065);
+  --ad-glass: rgba(255, 255, 255, 0.86);
+  --ad-glass-strong: rgba(255, 255, 255, 0.96);
+  --ad-glass-border: rgba(20, 22, 26, 0.07);
+  --ad-dock-bg: rgba(255, 255, 255, 0.88);
+  --ad-dock-active: #ffffff;
+  --ad-radius: 20px;
+  --ad-radius-lg: 26px;
+  --ad-squircle: 16px;
+  --ad-shadow: 0 3px 14px -8px rgba(15, 23, 42, 0.1);
+  --ad-accent-gradient: linear-gradient(145deg, #00a2ff 0%, #008efb 60%, #38abff 100%);
+}
+.platform-preview-device[data-skin="originos"][data-theme="dark"] {
+  --ad-bg: #0a0b0e;
+  --ad-surface: #1b1c21;
+  --ad-surface-2: #25272f;
+  --ad-surface-3: #30333d;
+  --ad-on-surface: #f4f5f8;
+  --ad-on-surface-var: #989ead;
+  --ad-primary: #58b7ff;
+  --ad-primary-container: rgba(88, 183, 255, 0.18);
+  --ad-on-primary: #ffffff;
+  --ad-on-primary-container: #d1dcff;
+  --ad-secondary: #2bd18b;
+  --ad-secondary-container: rgba(43, 209, 139, 0.16);
+  --ad-tertiary: #58b7ff;
+  --ad-error: #ff5c57;
+  --ad-error-container: rgba(255, 92, 87, 0.16);
+  --ad-outline: #555966;
+  --ad-outline-var: rgba(255, 255, 255, 0.09);
+  --ad-hairline: rgba(255, 255, 255, 0.08);
+  --ad-glass: rgba(27, 28, 33, 0.86);
+  --ad-glass-strong: rgba(33, 35, 42, 0.96);
+  --ad-glass-border: rgba(255, 255, 255, 0.1);
+  --ad-dock-bg: rgba(27, 28, 33, 0.88);
+  --ad-dock-active: rgba(88, 183, 255, 0.22);
+  --ad-shadow: 0 4px 18px -12px rgba(0, 0, 0, 0.58);
+}
+
+.platform-preview-device[data-skin="originos"] .ad-origin-appbar-copy strong {
+  color: var(--ad-on-surface);
+  font-weight: 600;
+}
+.platform-preview-device[data-skin="originos"] .ad-appbar-originos[data-large] .ad-origin-appbar-copy strong {
+  font-size: 27px;
+  line-height: 1.12;
+}
+.platform-preview-device[data-skin="originos"] .ad-origin-appbar-chrome > .ad-iconbutton,
+.platform-preview-device[data-skin="originos"] .ad-origin-appbar-actions .ad-iconbutton {
+  border: 0;
+  background: var(--ad-surface-2);
+  color: var(--ad-on-surface);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.platform-preview-device[data-skin="originos"] :is(
+  .ad-origin-feature,
+  .ad-origin-story-card,
+  .ad-origin-mini-card,
+  .ad-origin-nav-hero,
+  .ad-origin-list-module,
+  .ad-settings-list-originos,
+  .ad-team-list-originos
+) {
+  border: 0.5px solid var(--ad-outline-var) !important;
+  border-radius: 20px !important;
+  background: var(--ad-surface) !important;
+  color: var(--ad-on-surface) !important;
+  box-shadow: var(--ad-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.platform-preview-device[data-skin="originos"] .ad-origin-feature::after,
+.platform-preview-device[data-skin="originos"] .ad-origin-story-ring {
+  display: none !important;
+}
+.platform-preview-device[data-skin="originos"] :is(
+  .ad-origin-feature-head,
+  .ad-origin-feature-foot,
+  .ad-origin-feature-grid p,
+  .ad-origin-story-head,
+  .ad-origin-story-card > p,
+  .ad-origin-story-foot,
+  .ad-origin-mini-card small
+) {
+  color: var(--ad-on-surface-var) !important;
+}
+.platform-preview-device[data-skin="originos"] .ad-origin-feature-foot,
+.platform-preview-device[data-skin="originos"] .ad-origin-story-foot {
+  border-top-color: var(--ad-hairline) !important;
+}
+.platform-preview-device[data-skin="originos"] .ad-origin-feature-head i {
+  background: var(--ad-primary);
+  box-shadow: 0 0 0 3px var(--ad-primary-container);
+}
+.platform-preview-device[data-skin="originos"] .ad-origin-feature-metric,
+.platform-preview-device[data-skin="originos"] .ad-origin-story-metric {
+  border: 0;
+  border-radius: 14px;
+  background: var(--ad-primary-container);
+  color: var(--ad-primary);
+}
+.platform-preview-device[data-skin="originos"] .ad-origin-feature-metric small,
+.platform-preview-device[data-skin="originos"] .ad-origin-story-metric small {
+  color: var(--ad-primary);
+  opacity: 0.78;
+}
+.platform-preview-device[data-skin="originos"] .ad-origin-story-head button {
+  background: var(--ad-surface-2);
+  color: var(--ad-on-surface-var);
+  border-radius: 50%;
+}
+.platform-preview-device[data-skin="originos"] .ad-origin-mini-card > span,
+.platform-preview-device[data-skin="originos"] .ad-origin-nav-copy > span {
+  color: var(--ad-primary);
+}
+.platform-preview-device[data-skin="originos"] .ad-origin-nav-pills span {
+  background: var(--ad-surface-2);
+  color: var(--ad-on-surface-var);
+}
+.platform-preview-device[data-skin="originos"] .ad-origin-nav-pills span[data-active] {
+  background: var(--ad-primary-container);
+  color: var(--ad-primary);
+}
+.platform-preview-device[data-skin="originos"] .ad-origin-media-card {
+  border: 0 !important;
+  border-radius: 20px !important;
+  background: linear-gradient(145deg, #00a2ff 0%, #008efb 56%, #38abff 100%) !important;
+  box-shadow: 0 14px 28px -18px rgba(0, 142, 251, 0.5) !important;
+}
+.platform-preview-device[data-skin="originos"] .ad-origin-media-card > p {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.platform-preview-device[data-skin="originos"] .ad-origin-list-row .ad-avatar {
+  border-radius: 10px;
+  background: var(--ad-primary-container);
+  color: var(--ad-primary);
+}
+.platform-preview-device[data-skin="originos"] .ad-origin-list-row .ad-avatar[data-tone="1"] {
+  background: var(--ad-secondary-container);
+  color: var(--ad-secondary);
+}
+.platform-preview-device[data-skin="originos"] .ad-origin-list-row .ad-avatar[data-tone="2"] {
+  background: var(--ad-surface-2);
+  color: var(--ad-on-surface);
+}
+
+.platform-preview-device[data-skin="originos"] .ad-navbar-originos {
+  min-height: 56px;
+  margin: 0 14px 8px;
+  padding: 5px 8px;
+  border: 0.5px solid var(--ad-outline-var);
+  border-radius: 26px;
+  background: var(--ad-dock-bg);
+  box-shadow: 0 10px 26px -16px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(22px) saturate(1.35);
+  -webkit-backdrop-filter: blur(22px) saturate(1.35);
+}
+.platform-preview-device[data-skin="originos"] .ad-navbar-originos .ad-navbar-item[data-active] .ad-navbar-indicator {
+  background: var(--ad-dock-active);
+  color: var(--ad-primary);
+  box-shadow: 0 2px 8px -4px rgba(0, 0, 0, 0.14);
+}
+.platform-preview-device[data-skin="originos"][data-theme="dark"] .ad-navbar-originos .ad-navbar-item[data-active] .ad-navbar-indicator {
+  background: var(--ad-dock-active);
+  color: #8cc6ff;
+  box-shadow: none;
+}
+.platform-preview-device[data-skin="originos"] .ad-navbar-originos .ad-navbar-item[data-active] small {
+  color: var(--ad-primary);
+}
+
+.platform-preview-device[data-skin="originos"] .ad-origin-tabbar {
+  margin: 2px 14px 8px;
+  min-height: 38px;
+  padding: 3px;
+  border: 0.5px solid var(--ad-outline-var);
+  border-radius: 999px;
+  background: var(--ad-surface-2);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.platform-preview-device[data-skin="originos"][data-theme="dark"] .ad-origin-tab[data-active] {
+  background: var(--ad-surface);
+  color: var(--ad-primary);
+}
+
+.platform-preview-device[data-skin="originos"] .ad-origin-search-zone {
+  border: 0;
+  padding: 4px 0 8px;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.platform-preview-device[data-skin="originos"] .ad-origin-searchbar {
+  height: 42px;
+  border-radius: 999px;
+  border: 0.5px solid var(--ad-outline-var);
+  background: var(--ad-surface);
+  box-shadow: var(--ad-shadow);
+}
+.platform-preview-device[data-skin="originos"] .ad-origin-searchbar[data-focused] {
+  border-color: var(--ad-primary);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ad-primary) 40%, transparent);
+}
+.platform-preview-device[data-skin="originos"] .ad-origin-search-orb {
+  border-radius: 50%;
+  background: var(--ad-primary-container);
+  color: var(--ad-primary);
+}
+
+.platform-preview-device[data-skin="originos"] .ad-switch-originos {
+  width: 46px;
+  height: 24px;
+  padding: 3px;
+  border: 0;
+  background: #d5d8e2;
+  box-shadow: none;
+}
+.platform-preview-device[data-skin="originos"][data-theme="dark"] .ad-switch-originos {
+  background: #393c46;
+}
+.platform-preview-device[data-skin="originos"] .ad-switch-originos i {
+  width: 18px;
+  height: 18px;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+}
+.platform-preview-device[data-skin="originos"] .ad-switch-originos i b {
+  display: none;
+}
+.platform-preview-device[data-skin="originos"] .ad-switch-originos[data-on] {
+  background: var(--ad-primary);
+}
+.platform-preview-device[data-skin="originos"] .ad-switch-originos[data-on] i {
+  transform: translateX(22px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+.platform-preview-device[data-skin="originos"] .ad-slider-track,
+.platform-preview-device[data-skin="originos"] .ad-slider-active {
+  top: 13px;
+  height: 6px;
+}
+.platform-preview-device[data-skin="originos"] .ad-slider-track {
+  background: var(--ad-surface-2);
+}
+.platform-preview-device[data-skin="originos"] .ad-slider-active {
+  background: var(--ad-primary);
+}
+.platform-preview-device[data-skin="originos"] .ad-slider-thumb {
+  top: 6px;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  background: #ffffff;
+  border: 2px solid var(--ad-primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+
+.platform-preview-device[data-skin="originos"] .ad-dialog-originos {
+  border-radius: 26px;
+  border: 0.5px solid var(--ad-outline-var);
+  background: var(--ad-surface);
+  color: var(--ad-on-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.platform-preview-device[data-skin="originos"] .ad-dialog-actions-originos {
+  grid-template-columns: repeat(2, 1fr);
+}
+.platform-preview-device[data-skin="originos"] .ad-dialog-actions-originos button {
+  min-height: 40px;
+  border-radius: 999px;
+  font-weight: 600;
+  background: var(--ad-surface-2);
+  color: var(--ad-on-surface);
+}
+.platform-preview-device[data-skin="originos"] .ad-dialog-actions-originos button[data-danger] {
+  background: var(--ad-error);
+  color: #ffffff;
+}
+.platform-preview-device[data-skin="originos"] .ad-sheet-originos {
+  border-radius: 28px 28px 0 0;
+  border-top: 0.5px solid var(--ad-outline-var);
+  background: var(--ad-surface);
+  padding-bottom: 22px;
+}
+.platform-preview-device[data-skin="originos"] .ad-fab[data-vendor-fab="originos"] {
+  border-radius: 18px;
+  background: var(--ad-primary);
+  color: #ffffff;
+  box-shadow: 0 12px 24px -12px rgba(0, 142, 251, 0.56);
+}
+.platform-preview-device[data-skin="originos"] .ad-fab[data-vendor-fab="originos"][data-extended] {
+  border-radius: 999px;
+}
+
+/* ── Shared crisp gesture feedback & modal transitions ── */
+.platform-preview-device :is(
+  .ad-navbar-item,
+  .ad-tab,
+  .ad-hyperos-tab,
+  .ad-coloros-tab,
+  .ad-origin-tab,
+  .ad-segmented button,
+  .ad-chip,
+  .ad-iconbutton,
+  .ad-button,
+  .ad-fab
+) {
+  transition:
+    color 180ms ease,
+    background-color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 240ms ease,
+    transform 260ms var(--ad-spring);
+}
+.platform-preview-device .ad-navbar-indicator {
+  transition:
+    color 180ms ease,
+    background-color 220ms ease,
+    box-shadow 240ms ease,
+    transform 320ms var(--ad-spring);
+}
+.platform-preview-device .ad-switch i {
+  transition:
+    transform 300ms var(--ad-spring),
+    box-shadow 220ms ease;
+}
+.platform-preview-device .ad-dialog,
+.platform-preview-device .ad-sheet,
+.platform-preview-device .ad-menu,
+.platform-preview-device .ad-snackbar {
+  animation-timing-function: var(--ad-spring-soft);
+}
+.platform-preview-device .ad-dialog {
+  animation-name: ad-fidelity-dialog;
+}
+.platform-preview-device .ad-sheet {
+  animation-name: ad-fidelity-sheet;
+}
+.platform-preview:not([data-compact="true"]) .ad-navbar-item[data-active] .ad-navbar-indicator {
+  animation: ad-fidelity-tab 420ms var(--ad-spring) both;
+}
+
+@keyframes ad-miuix-dialog {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 16px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+@keyframes ad-fidelity-dialog {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -47%) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes ad-fidelity-sheet {
+  0% {
+    opacity: 0.4;
+    transform: translateY(44px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes ad-fidelity-tab {
+  0% {
+    transform: scale(0.88);
+  }
+  60% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .platform-preview-device *,
+  .platform-preview-device *::before,
+  .platform-preview-device *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* 目录卡片按 360px 设计稿缩放后，玻璃观感主要来自高光、半透明面与边缘光。
+   64 张卡片同时启用 backdrop-filter 会创建大量离屏合成层，紧凑态改由 CSS 材质近似，
+   详情页仍保留真实模糊与折射。 */
+.platform-preview[data-compact="true"] .ad-root *,
+.platform-preview[data-compact="true"] .hp-root * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }

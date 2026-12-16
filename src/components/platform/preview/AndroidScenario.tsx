@@ -160,28 +160,13 @@ function Screen({
 
 function VendorGlyph({
   children,
-  size = 'md',
-  tone = 'default',
-  className = '',
 }: {
   children: ReactNode
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'nav'
   tone?: 'default' | 'accent' | 'success' | 'warm'
   className?: string
 }) {
-  const skin = usePreviewSkin()
-  if (skin === 'material') return <>{children}</>
-  return (
-    <span
-      className={`ad-vendor-glyph ${className}`.trim()}
-      data-glyph={skin}
-      data-size={size}
-      data-tone={tone}
-    >
-      {children}
-      <i className="ad-glyph-orbit" aria-hidden />
-    </span>
-  )
+  return <>{children}</>
 }
 
 function AppBarAction({
@@ -329,18 +314,20 @@ function RippleButton({
   loading = false,
   disabled = false,
   icon,
+  full = false,
 }: {
   children: ReactNode
   variant?: string
   loading?: boolean
   disabled?: boolean
   icon?: ReactNode
+  full?: boolean
 }) {
   const skin = usePreviewSkin()
   return (
     <button
       type="button"
-      className="ad-button ad-state-target"
+      className={`ad-button ad-state-target${full ? ' ad-button-full' : ''}`}
       data-variant={variant}
       data-vendor-button={skin === 'material' ? undefined : skin}
       disabled={disabled}
@@ -348,8 +335,6 @@ function RippleButton({
     >
       {loading ? <span className="ad-spinner" aria-hidden /> : icon ? <VendorGlyph size="xs">{icon}</VendorGlyph> : null}
       <span>{children}</span>
-      {skin === 'coloros' ? <i className="ad-button-fluid-tail" aria-hidden /> : null}
-      {skin === 'originos' ? <i className="ad-button-optical-edge" aria-hidden /> : null}
     </button>
   )
 }
@@ -384,14 +369,12 @@ function NavigationBar({
             >
               <span className="ad-navbar-indicator">
                 <VendorGlyph size="nav">{icon}</VendorGlyph>
+                {label === 'Alerts' ? <i className="ad-nav-badge">3</i> : null}
               </span>
               <small>{label}</small>
             </span>
           ))}
         </nav>
-        <button className="ad-hyperos-dock-action" type="button" aria-label="Add">
-          <Plus size={20} />
-        </button>
       </div>
     )
   }
@@ -485,7 +468,6 @@ function ContentRows({ count = 3, compact = false }: { count?: number; compact?:
               <strong>{row.title}</strong>
               {!compact ? <small>{row.meta}</small> : null}
             </span>
-            <span className="ad-hyperos-row-light" aria-hidden />
             <ChevronRight size={15} className="ad-muted" />
           </div>
         ))}
@@ -495,20 +477,21 @@ function ContentRows({ count = 3, compact = false }: { count?: number; compact?:
 
   if (skin === 'coloros') {
     return (
-      <div className="ad-content-rows ad-coloros-content-list">
-        {rows.map((row, index) => (
-          <article className="ad-list-row ad-state-target ad-coloros-list-card" key={row.title}>
-            <i className="ad-coloros-row-rail" data-tone={row.tone} aria-hidden />
-            <span className="ad-avatar" data-tone={row.tone}>
-              <VendorGlyph size="sm">{row.icon}</VendorGlyph>
-            </span>
-            <span className="ad-row-copy">
-              <strong>{row.title}</strong>
-              {!compact ? <small>{row.meta}</small> : null}
-            </span>
-            <span className="ad-coloros-row-pill">{index === 1 ? '24°' : 'Open'}</span>
-          </article>
-        ))}
+      <div className="ad-coloros-list-group">
+        <div className="ad-content-rows ad-coloros-content-list">
+          {rows.map((row) => (
+            <div className="ad-list-row ad-state-target ad-coloros-list-card" key={row.title}>
+              <span className="ad-avatar" data-tone={row.tone}>
+                <VendorGlyph size="sm">{row.icon}</VendorGlyph>
+              </span>
+              <span className="ad-row-copy">
+                <strong>{row.title}</strong>
+                {!compact ? <small>{row.meta}</small> : null}
+              </span>
+              <ChevronRight size={15} className="ad-muted" />
+            </div>
+          ))}
+        </div>
       </div>
     )
   }
@@ -564,7 +547,7 @@ function FAB({
   size?: string
 }) {
   const skin = usePreviewSkin()
-  const showLabel = extended || skin === 'coloros'
+  const showLabel = extended
   return (
     <button
       className="ad-fab ad-state-target"
@@ -573,8 +556,6 @@ function FAB({
       data-vendor-fab={skin === 'material' ? undefined : skin}
       type="button"
     >
-      {skin === 'hyperos' ? <i className="ad-hyperos-fab-halo" aria-hidden /> : null}
-      {skin === 'originos' ? <i className="ad-origin-fab-orbit" aria-hidden /> : null}
       <VendorGlyph size="md">{icon}</VendorGlyph>
       {showLabel ? <span>{label}</span> : null}
     </button>
@@ -664,8 +645,6 @@ function VendorFeatureCard() {
   if (skin === 'coloros') {
     return (
       <article className="ad-coloros-feature">
-        <span className="ad-coloros-feature-orb" aria-hidden />
-        <span className="ad-coloros-feature-sheen" aria-hidden />
         <div className="ad-coloros-feature-head">
           <span>NOTE</span>
           <small>09:41</small>
@@ -735,15 +714,13 @@ function VendorNavigationHero() {
   if (skin === 'coloros') {
     return (
       <section className="ad-coloros-nav-hero">
-        <span className="ad-coloros-nav-blob" aria-hidden />
         <small>DISCOVER</small>
         <strong>Find the right destination.</strong>
         <div className="ad-coloros-nav-pills">
-          <span>Design</span>
+          <span data-active>Design</span>
           <span>Engineering</span>
           <span>Research</span>
         </div>
-        <span className="ad-coloros-nav-orbit" aria-hidden />
       </section>
     )
   }
@@ -791,7 +768,6 @@ function VendorMediaCard({ variant }: { variant: string }) {
   if (skin === 'coloros') {
     return (
       <section className="ad-coloros-media-card" data-tall={variant === 'primary' || undefined}>
-        <span className="ad-coloros-media-liquid" aria-hidden />
         <div className="ad-coloros-media-top">
           <span>FEATURED</span>
           <span className="ad-coloros-media-mark"><Sparkles size={16} /></span>
@@ -836,10 +812,8 @@ function VendorTabs({
   if (skin === 'hyperos') {
     return (
       <div className="ad-hyperos-tabbar" data-variant={variant}>
-        <span className="ad-hyperos-tabglow" aria-hidden />
         {tabs.map((tab, index) => (
           <span key={tab} className="ad-hyperos-tab" data-active={index === active || undefined}>
-            <i aria-hidden />
             {tab}
           </span>
         ))}
@@ -849,7 +823,6 @@ function VendorTabs({
   if (skin === 'coloros') {
     return (
       <div className="ad-coloros-tabbar" data-variant={variant}>
-        <span className="ad-coloros-tab-liquid" aria-hidden />
         {tabs.map((tab, index) => (
           <span key={tab} className="ad-coloros-tab" data-active={index === active || undefined}>
             {tab}
@@ -887,7 +860,9 @@ function scenarioAppBar({ entry, variant, state, compact }: ScenarioProps) {
     return (
       <Screen>
         <AppBar title="Notes" leading="back" />
-        <ContentRows count={compact ? 2 : 4} compact={compact} />
+        <div className="ad-bottom-appbar-content">
+          <ContentRows count={compact ? 2 : 4} compact={compact} />
+        </div>
         <div className="ad-bottom-appbar">
           <button className="ad-iconbutton" type="button"><Heart size={18} /></button>
           <button className="ad-iconbutton" type="button"><Share2 size={18} /></button>
@@ -1145,32 +1120,55 @@ function scenarioSearch({ skin, variant, state, compact }: ScenarioProps) {
   )
 }
 
-function scenarioButton({ variant, state, compact }: ScenarioProps) {
+function scenarioButton({ entry, variant, state, compact }: ScenarioProps) {
   const flags = flagsFromState(state)
   const variants = ['filled', 'tonal', 'outlined', 'text', 'elevated']
+  const activeVariant =
+    variants.find((item) => entry.id === `android-${item}-button`) ?? 'filled'
+  const withIcon = variant === 'icon'
+  const full = variant === 'full'
+  const others = variants.filter((item) => item !== activeVariant)
+  const label = flags.loading ? 'Saving' : flags.error ? 'Retry' : 'Continue'
   return (
     <Screen>
       <HomeBackground compact={compact}>
         <AppBar title="Actions" leading="back" />
         <div className="ad-showcase">
-          <span className="ad-eyebrow">BUTTON / {variant.toUpperCase()}</span>
+          <span className="ad-eyebrow">BUTTON / {activeVariant.toUpperCase()}{withIcon ? ' + ICON' : full ? ' / FULL' : ''}</span>
           <div className="ad-button-stack">
-            {variants.map((item) => (
+            <RippleButton
+              variant={activeVariant}
+              loading={flags.loading}
+              disabled={flags.disabled}
+              icon={withIcon ? <Check size={17} /> : undefined}
+              full={full}
+            >
+              {label}
+            </RippleButton>
+            {!full && !withIcon ? (
               <RippleButton
-                key={item}
-                variant={item}
-                loading={flags.loading && item === variant}
+                variant={activeVariant}
+                loading={flags.loading}
                 disabled={flags.disabled}
-                icon={item === 'text' ? undefined : <Check size={17} />}
+                icon={<Check size={17} />}
               >
-                {flags.loading && item === variant ? 'Saving' : flags.error && item === variant ? 'Retry' : 'Continue'}
+                {label}
               </RippleButton>
-            ))}
+            ) : null}
           </div>
           {compact ? null : (
-            <p className="ad-caption">
-              One filled action owns the screen. The others step down in emphasis.
-            </p>
+            <>
+              <div className="ad-button-scale" aria-label="Emphasis scale">
+                {others.map((item) => (
+                  <RippleButton key={item} variant={item}>
+                    {item}
+                  </RippleButton>
+                ))}
+              </div>
+              <p className="ad-caption">
+                One action owns the screen. The other recipes step down in emphasis.
+              </p>
+            </>
           )}
         </div>
       </HomeBackground>
@@ -1702,8 +1700,6 @@ function scenarioCard({ variant, state, compact, skin }: ScenarioProps) {
           <AppBar title="For you" leading="menu" />
           <div className="ad-coloros-card-feed">
             <article className="ad-coloros-story-card" data-selected={flags.selected || undefined}>
-              <span className="ad-coloros-story-blob" aria-hidden />
-              <span className="ad-coloros-story-sheen" aria-hidden />
               <div className="ad-coloros-story-head">
                 <span>FIELD NOTE</span>
                 <button type="button" aria-label="Save"><Bookmark size={15} /></button>
@@ -2147,8 +2143,6 @@ function scenarioDialog({ variant, state, compact, skin }: ScenarioProps) {
                 aria-modal="true"
                 aria-label="Delete project"
               >
-                {skin === 'hyperos' ? <span className="ad-dialog-softlight" aria-hidden /> : null}
-                {skin === 'coloros' ? <span className="ad-dialog-halo" aria-hidden /> : null}
                 <span className="ad-dialog-icon">
                   <VendorGlyph size="md" tone="warm"><Trash2 size={22} /></VendorGlyph>
                 </span>
@@ -2187,8 +2181,6 @@ function scenarioBottomSheet({ state, compact, skin }: ScenarioProps) {
               className={`ad-sheet ad-vendor-sheet ad-sheet-${skin}`}
               data-expanded={state === 'expanded' || undefined}
             >
-              {skin === 'hyperos' ? <span className="ad-sheet-softlight" aria-hidden /> : null}
-              {skin === 'coloros' ? <span className="ad-sheet-fluid-edge" aria-hidden /> : null}
               <span className="ad-sheet-handle" />
               <div className="ad-sheet-head">
                 <span>

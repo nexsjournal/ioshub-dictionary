@@ -8,7 +8,6 @@ import { useLocale } from '../lib/useLocale'
 import { translateDemoString } from '../lib/demoText'
 import {
   ArrowUp,
-  Battery,
   Bell,
   BookOpen,
   Calendar,
@@ -18,7 +17,6 @@ import {
   ChevronRight,
   ChevronUp,
   Circle,
-  Clipboard,
   Copy,
   Flame,
   Grid2x2,
@@ -34,15 +32,11 @@ import {
   Minus,
   Moon,
   MoveVertical,
-  Palette,
   Person,
   Plus,
   QrCode,
-  Repeat,
-  Scissors,
   Search,
   Share,
-  Signal,
   SlidersHorizontal,
   SquarePen,
   Star,
@@ -50,7 +44,6 @@ import {
   Trash,
   Volume2,
   Wallet,
-  Wifi,
   X,
 } from 'lucide-react'
 import {
@@ -61,6 +54,7 @@ import {
   Caption,
   Code,
   Dot,
+  EditMenu,
   FONT,
   Glass,
   HomeIndicator,
@@ -122,6 +116,75 @@ function Cell({
   )
 }
 
+function SelectionHandle({ side }: { side: 'start' | 'end' }) {
+  const isStart = side === 'start'
+  return (
+    <i
+      aria-hidden
+      style={{
+        position: 'absolute',
+        top: '-4%',
+        bottom: '-4%',
+        [isStart ? 'left' : 'right']: -2,
+        width: 2.2,
+        borderRadius: 2,
+        background: ios.blue,
+        boxShadow: '0 1px 3px rgba(0,72,170,0.24)',
+        pointerEvents: 'none',
+      }}
+    >
+      <b
+        style={{
+          position: 'absolute',
+          left: -2.6,
+          [isStart ? 'top' : 'bottom']: -5,
+          width: 7.5,
+          height: 7.5,
+          borderRadius: '50%',
+          background: ios.blue,
+          boxShadow: '0 1px 2px rgba(0,72,170,0.28)',
+          display: 'block',
+        }}
+      />
+    </i>
+  )
+}
+
+/** 原生 12 瓣 UIActivityIndicatorView 菊花转圈 SVG */
+function IOSSpinner({ size = 22, color = ios.gray }: { size?: number; color?: string }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      aria-hidden
+      style={{ display: 'block', flex: '0 0 auto' }}
+    >
+      {Array.from({ length: 12 }).map((_, i) => (
+        <rect
+          key={i}
+          x="10.9"
+          y="2.2"
+          width="2.2"
+          height="5.6"
+          rx="1.1"
+          fill={color}
+          className="demo-loop-petal"
+          style={{ animationDelay: `${-((11 - i) * 0.08).toFixed(2)}s` }}
+          transform={`rotate(${i * 30} 12 12)`}
+        />
+      ))}
+    </svg>
+  )
+}
+
+function ringStyle(offset: number, from: number): CSSProperties {
+  return {
+    strokeDashoffset: offset,
+    '--demo-ring-from': from,
+  } as CSSProperties
+}
+
 /** demo 里的系统小图标（状态栏 / 键盘按键用） */
 function SysIcon({ children }: { children: ReactNode }) {
   return <span style={{ display: 'inline-flex', color: ios.label }}>{children}</span>
@@ -177,7 +240,7 @@ function Switch({
   )
 }
 
-/** 分段控件 */
+/** 分段控件（带滑块弹簧过渡与段间细分割线） */
 function Segments({
   items,
   active,
@@ -192,6 +255,7 @@ function Segments({
   return (
     <div
       style={{
+        position: 'relative',
         width: w,
         display: 'flex',
         padding: 2,
@@ -201,28 +265,56 @@ function Segments({
         height: 32,
       }}
     >
+      <span
+        aria-hidden
+        style={{
+          position: 'absolute',
+          left: 2,
+          top: 2,
+          bottom: 2,
+          width: `calc((100% - 4px) / ${items.length})`,
+          borderRadius: 8,
+          background: '#fff',
+          boxShadow:
+            '0 3px 8px rgba(0,0,0,0.12), 0 3px 1px rgba(0,0,0,0.04), 0 0 0 0.5px rgba(0,0,0,0.04)',
+          transform: `translateX(${active * 100}%)`,
+          transition: 'transform .34s cubic-bezier(.24,1.18,.34,1)',
+          pointerEvents: 'none',
+          zIndex: 0,
+        }}
+      />
       {items.map((t, i) => (
         <div
           key={t}
           onClick={() => onPick?.(i)}
           style={{
+            position: 'relative',
+            zIndex: 1,
             flex: 1,
             textAlign: 'center',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            borderRadius: 8,
             fontSize: 13,
             fontWeight: i === active ? 600 : 400,
             color: ios.label,
-            background: i === active ? '#fff' : 'transparent',
-            boxShadow: i === active
-              ? '0 3px 8px rgba(0,0,0,0.12), 0 3px 1px rgba(0,0,0,0.04), 0 0 0 0.5px rgba(0,0,0,0.04)'
-              : undefined,
             cursor: onPick ? 'pointer' : undefined,
-            transition: 'background .2s var(--ease), box-shadow .2s var(--ease)',
+            transition: 'font-weight .18s ease',
           }}
         >
+          {i > 0 && i !== active && i - 1 !== active ? (
+            <span
+              aria-hidden
+              style={{
+                position: 'absolute',
+                left: 0,
+                top: 6,
+                bottom: 6,
+                width: 0.5,
+                background: 'rgba(60,60,67,0.22)',
+              }}
+            />
+          ) : null}
           {t}
         </div>
       ))}
@@ -395,18 +487,31 @@ function NativeSlider({
   trailing?: ReactNode
   onChange?: (v: number) => void
 }) {
+  const [dragging, setDragging] = useState(false)
   const pct = Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100))
+  const pickAt = (clientX: number, el: HTMLDivElement) => {
+    if (disabled || !onChange) return
+    const r = el.getBoundingClientRect()
+    const p = Math.max(0, Math.min(1, (clientX - r.left) / r.width))
+    onChange(Math.round(min + p * (max - min)))
+  }
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', fontFamily: FONT }}>
       {leading ? <span style={{ display: 'flex', color: disabled ? ios.gray3 : ios.gray, flex: '0 0 auto' }}>{leading}</span> : null}
       <div
-        onClick={(e) => {
+        onPointerDown={(e) => {
           if (disabled || !onChange) return
-          const r = e.currentTarget.getBoundingClientRect()
-          const p = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))
-          onChange(Math.round(min + p * (max - min)))
+          setDragging(true)
+          e.currentTarget.setPointerCapture(e.pointerId)
+          pickAt(e.clientX, e.currentTarget)
         }}
-        style={{ position: 'relative', height: 30, flex: 1, cursor: disabled ? 'default' : 'pointer' }}
+        onPointerMove={(e) => {
+          if (!dragging) return
+          pickAt(e.clientX, e.currentTarget)
+        }}
+        onPointerUp={() => setDragging(false)}
+        onPointerCancel={() => setDragging(false)}
+        style={{ position: 'relative', height: 30, flex: 1, cursor: disabled ? 'default' : 'pointer', touchAction: 'none' }}
       >
         <div
           style={{
@@ -426,7 +531,7 @@ function NativeSlider({
               height: '100%',
               borderRadius: 999,
               background: disabled ? 'rgba(118,118,128,0.22)' : tint,
-              transition: 'width .18s var(--ease)',
+              transition: dragging ? 'none' : 'width .18s var(--ease)',
             }}
           />
         </div>
@@ -442,7 +547,8 @@ function NativeSlider({
             boxShadow: disabled
               ? '0 0 0 0.5px rgba(0,0,0,0.06)'
               : '0 3px 9px rgba(0,0,0,0.18), 0 3px 1px rgba(0,0,0,0.05), 0 0 0 0.5px rgba(0,0,0,0.04)',
-            transition: 'left .18s var(--ease)',
+            transform: dragging ? 'scale(1.08)' : 'scale(1)',
+            transition: dragging ? 'transform .14s ease' : 'left .18s var(--ease), transform .18s ease',
           }}
         />
       </div>
@@ -950,7 +1056,7 @@ export const demos = {
             >
               {mode === 'opaque' ? (
                 <div style={{ width: '100%', paddingBottom: 16 }}>
-                  <TabBar active={active} items={tabs} glass={false} />
+                  <TabBar active={active} items={tabs} glass={false} onSelect={setActive} />
                 </div>
               ) : (
                 <div style={{ width: 'fit-content' }}>
@@ -959,6 +1065,7 @@ export const demos = {
                     items={tabs}
                     minimized={mode === 'minimized'}
                     searchTab={mode === 'floating'}
+                    onSelect={setActive}
                   />
                 </div>
               )}
@@ -1014,22 +1121,33 @@ export const demos = {
   'toolbar': () => {
     const [place, setPlace] = useState<'bottom' | 'top'>('bottom')
     const [style, setStyle] = useState<'icons' | 'text'>('icons')
+    const [starred, setStarred] = useState(true)
     const actions = [
       { label: '编辑', icon: SquarePen },
       { label: '分享', icon: Share },
-      { label: '收藏', icon: Star, tint: ios.orange },
+      { label: '收藏', icon: Star, tint: starred ? ios.orange : ios.blue, toggleStar: true },
       { label: '更多', icon: Ellipsis },
     ]
     const toolbar = (
-      <Glass radius={999} style={{ display: 'flex', alignItems: 'center', gap: 1, padding: 4 }}>
-        {actions.map(({ label, icon: Icon, tint }) => (
-          <BarButton key={label} tint={tint ?? ios.blue} circle={style === 'icons'}>
-            {style === 'icons' ? (
-              <Icon size={15} fill={tint ? tint : 'none'} />
-            ) : (
-              <span style={{ fontSize: 12.5, fontWeight: 500 }}>{label}</span>
-            )}
-          </BarButton>
+      <Glass
+        refract
+        radius={999}
+        contentStyle={{ display: 'flex', alignItems: 'center', gap: 1, padding: 4 }}
+      >
+        {actions.map(({ label, icon: Icon, tint, toggleStar }) => (
+          <span
+            key={label}
+            onClick={toggleStar ? () => setStarred(!starred) : undefined}
+            style={{ cursor: toggleStar ? 'pointer' : undefined, display: 'inline-flex' }}
+          >
+            <BarButton tint={tint ?? ios.blue} circle={style === 'icons'}>
+              {style === 'icons' ? (
+                <Icon size={15} fill={toggleStar && starred ? ios.orange : 'none'} />
+              ) : (
+                <span style={{ fontSize: 12.5, fontWeight: 500 }}>{label}</span>
+              )}
+            </BarButton>
+          </span>
         ))}
       </Glass>
     )
@@ -1146,7 +1264,14 @@ export const demos = {
         <Screen w={360} h={400} radius={30} bg="#F2F2F7">
           <StatusBar />
           <div style={{ position: 'relative', height: 364, overflow: 'hidden' }}>
-            <div style={{ padding: '6px 18px 0' }}>
+            <div
+              style={{
+                padding: '6px 18px 0',
+                transform: detent === 'large' ? 'scale(0.93) translateY(6px)' : 'scale(1)',
+                transformOrigin: 'top center',
+                transition: 'transform .42s cubic-bezier(.2,1.06,.32,1)',
+              }}
+            >
               <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: -0.6, lineHeight: '37px' }}>
                 日历
               </div>
@@ -1189,19 +1314,22 @@ export const demos = {
             ) : null}
 
             <div
+              className="demo-sheet-panel demo-in-sheet"
               style={{
                 position: 'absolute',
                 left: 0,
                 right: 0,
                 bottom: 0,
                 height: sheetH,
-                background: 'rgba(249,249,249,0.96)',
-                backdropFilter: 'blur(28px) saturate(180%)',
-                WebkitBackdropFilter: 'blur(28px) saturate(180%)',
+                background:
+                  'linear-gradient(180deg, rgba(251,251,253,0.93) 0%, rgba(242,242,247,0.88) 100%)',
+                backdropFilter: 'blur(34px) saturate(190%)',
+                WebkitBackdropFilter: 'blur(34px) saturate(190%)',
                 borderRadius: '20px 20px 30px 30px',
-                boxShadow: '0 -12px 44px -18px rgba(15,23,42,0.45), 0 0 0 0.5px rgba(0,0,0,0.06)',
+                boxShadow:
+                  '0 -18px 48px -18px rgba(15,23,42,0.44), inset 0 1px 0 rgba(255,255,255,0.92), 0 0 0 0.5px rgba(60,60,67,0.12)',
                 padding: '6px 16px 16px',
-                transition: 'height .35s cubic-bezier(.2,.8,.2,1)',
+                transition: 'height .44s cubic-bezier(.2,1.06,.32,1)',
               }}
             >
               {grabber ? (
@@ -1364,6 +1492,7 @@ export const demos = {
               style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.26)' }}
             />
             <div
+              key={kind}
               className="demo-in-pop"
               style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center' }}
             >
@@ -1424,6 +1553,7 @@ export const demos = {
               style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.28)' }}
             />
             <div
+              key={detail}
               className="demo-in-slide-up"
               style={{
                 position: 'absolute',
@@ -1609,6 +1739,7 @@ export const demos = {
             })}
           </div>
           <div
+            key={mode}
             className="demo-in-pop"
             style={{ position: 'absolute', top: 60, right: 10, zIndex: 3, width: mode === 'single' ? 196 : mode === 'palette' ? 220 : 238 }}
           >
@@ -2144,7 +2275,7 @@ export const demos = {
                 }}
               />
               <div
-                className="demo-in-slide-up"
+                className="demo-sheet-panel demo-in-sheet"
                 style={{
                   position: 'absolute',
                   left: 0,
@@ -2153,10 +2284,12 @@ export const demos = {
                   zIndex: 2,
                   height: kind === 'wheels' ? 276 : 318,
                   borderRadius: '20px 20px 30px 30px',
-                  background: 'rgba(251,251,253,0.96)',
-                  backdropFilter: 'blur(28px) saturate(180%)',
-                  WebkitBackdropFilter: 'blur(28px) saturate(180%)',
-                  boxShadow: '0 -18px 44px -20px rgba(15,23,42,0.45)',
+                  background:
+                    'linear-gradient(180deg, rgba(251,251,253,0.94) 0%, rgba(242,242,247,0.9) 100%)',
+                  backdropFilter: 'blur(34px) saturate(190%)',
+                  WebkitBackdropFilter: 'blur(34px) saturate(190%)',
+                  boxShadow:
+                    '0 -20px 50px -18px rgba(15,23,42,0.44), inset 0 1px 0 rgba(255,255,255,0.92), 0 0 0 0.5px rgba(60,60,67,0.12)',
                   overflow: 'hidden',
                 }}
               >
@@ -3624,85 +3757,116 @@ export const demos = {
   'progress-indicator': () => (
     <div style={{ width: 360 }}>
       <div style={{ display: 'grid', gap: 10 }}>
-        <Cell label="determinate 确定进度（Progress view）">
-          <div style={{ height: 4, borderRadius: 999, background: ios.gray5, overflow: 'hidden' }}>
-            <div style={{ width: '62%', height: 4, borderRadius: 999, background: ios.blue }} />
+        <Cell label="determinate 确定进度（ProgressView）" radius={14}>
+          <div style={{ height: 5, borderRadius: 999, background: ios.gray5, overflow: 'hidden' }}>
+            <div
+              className="demo-in-progress"
+              style={{
+                width: '62%',
+                height: 5,
+                borderRadius: 999,
+                background: 'linear-gradient(90deg, #007AFF 0%, #3498FF 100%)',
+              }}
+            />
           </div>
           <div
             style={{
               display: 'flex',
               justifyContent: 'space-between',
-              fontSize: 11,
+              fontSize: 11.5,
               color: ios.label2,
-              marginTop: 5,
+              marginTop: 6,
+              fontVariantNumeric: 'tabular-nums',
             }}
           >
-            <span>上传中</span>
+            <span>上传中 · 24.8 MB</span>
             <span>62%</span>
           </div>
         </Cell>
         <div style={{ display: 'flex', gap: 10 }}>
-          <Cell label="indeterminate 转圈" w={110} h={74}>
-            <span
-              className="demo-loop-spin"
-              style={{
-                width: 24,
-                height: 24,
-                margin: '0 auto',
-                borderRadius: 999,
-                border: `2.5px solid ${ios.gray5}`,
-                borderTopColor: ios.gray,
-                display: 'block',
-              }}
-            />
+          <Cell label="indeterminate 菊花" w={110} h={80} radius={14}>
+            <div style={{ display: 'grid', placeItems: 'center' }}>
+              <IOSSpinner size={26} color="#636366" />
+            </div>
           </Cell>
-          <Cell label="circular 环形进度" w={110} h={74}>
-            <svg width={34} height={34} viewBox="0 0 34 34" style={{ display: 'block', margin: '0 auto' }}>
-              <circle cx={17} cy={17} r={14} fill="none" stroke={ios.gray5} strokeWidth={4} />
+          <Cell label="circular 环形进度" w={110} h={80} radius={14}>
+            <svg width={38} height={38} viewBox="0 0 38 38" style={{ display: 'block', margin: '0 auto' }}>
+              <circle cx={19} cy={19} r={14.5} fill="none" stroke={ios.gray5} strokeWidth={4} />
               <circle
-                cx={17}
-                cy={17}
-                r={14}
+                className="demo-in-ring"
+                cx={19}
+                cy={19}
+                r={14.5}
                 fill="none"
                 stroke={ios.blue}
                 strokeWidth={4}
                 strokeLinecap="round"
-                strokeDasharray={88}
-                strokeDashoffset={33}
-                transform="rotate(-90 17 17)"
+                strokeDasharray={91.1}
+                style={ringStyle(34.6, 91.1)}
+                transform="rotate(-90 19 19)"
               />
+              <text
+                x="19"
+                y="22.5"
+                textAnchor="middle"
+                fontSize="9.5"
+                fontWeight="600"
+                fill={ios.label}
+              >
+                62
+              </text>
             </svg>
           </Cell>
-          <Cell label="refresh control" w={110} h={74}>
-            <div style={{ display: 'grid', justifyItems: 'center', gap: 4 }}>
-              <span
-                className="demo-loop-spin"
-                style={{
-                  width: 18,
-                  height: 18,
-                  borderRadius: 999,
-                  border: `2px solid ${ios.gray5}`,
-                  borderTopColor: ios.gray,
-                  display: 'block',
-                }}
-              />
-              <span style={{ fontSize: 10, color: ios.label2 }}>下拉刷新</span>
+          <Cell label="refreshControl" w={110} h={80} radius={14}>
+            <div style={{ display: 'grid', justifyItems: 'center', gap: 5 }}>
+              <IOSSpinner size={20} color="#636366" />
+              <span style={{ fontSize: 10.5, color: ios.label2 }}>下拉刷新</span>
             </div>
           </Cell>
         </div>
       </div>
-      <Caption>Progress indicators · 进度条（确定进度）/ 转圈（不确定进度）/ 环形</Caption>
+      <Caption>Progress indicators · 确定进度条 / 12 瓣菊花指示器 / 环形进度</Caption>
     </div>
   ),
   'activity-ring': () => (
     <div style={{ width: 360 }}>
-      <div style={{ display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'center' }}>
-        <Cell label="three rings 三环" w={160} h={140}>
-          <svg width={112} height={112} viewBox="0 0 112 112" style={{ display: 'block', margin: '0 auto' }}>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'stretch', justifyContent: 'center' }}>
+        <div
+          style={{
+            width: 172,
+            height: 152,
+            borderRadius: 18,
+            background: '#141518',
+            padding: 12,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            boxShadow: '0 8px 22px -12px rgba(0,0,0,0.45)',
+            fontFamily: FONT,
+          }}
+        >
+          <span style={{ fontSize: 10.5, fontWeight: 600, color: 'rgba(255,255,255,0.62)' }}>
+            健身圆环 · 今日
+          </span>
+          <svg width={108} height={108} viewBox="0 0 112 112" style={{ display: 'block', margin: '0 auto' }}>
+            <defs>
+              <linearGradient id="ring-move" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#FA114F" />
+                <stop offset="100%" stopColor="#FF5277" />
+              </linearGradient>
+              <linearGradient id="ring-ex" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#92E82A" />
+                <stop offset="100%" stopColor="#C8FF4D" />
+              </linearGradient>
+              <linearGradient id="ring-stand" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#00D8FF" />
+                <stop offset="100%" stopColor="#64F3FF" />
+              </linearGradient>
+            </defs>
             {[
-              { r: 48, tint: ios.red, pct: 0.8 },
-              { r: 36, tint: ios.green, pct: 0.45 },
-              { r: 24, tint: ios.blue, pct: 1 },
+              { r: 47, grad: 'url(#ring-move)', bg: 'rgba(250,17,79,0.22)', pct: 0.82 },
+              { r: 35.5, grad: 'url(#ring-ex)', bg: 'rgba(146,232,42,0.22)', pct: 0.56 },
+              { r: 24, grad: 'url(#ring-stand)', bg: 'rgba(0,216,255,0.22)', pct: 0.94 },
             ].map((ring) => (
               <g key={ring.r}>
                 <circle
@@ -3710,109 +3874,174 @@ export const demos = {
                   cy={56}
                   r={ring.r}
                   fill="none"
-                  stroke={`color-mix(in srgb, ${ring.tint} 22%, #fff)`}
-                  strokeWidth={10}
+                  stroke={ring.bg}
+                  strokeWidth={9.5}
                 />
                 <circle
+                  className="demo-in-ring"
                   cx={56}
                   cy={56}
                   r={ring.r}
                   fill="none"
-                  stroke={ring.tint}
-                  strokeWidth={10}
+                  stroke={ring.grad}
+                  strokeWidth={9.5}
                   strokeLinecap="round"
                   strokeDasharray={2 * Math.PI * ring.r}
-                  strokeDashoffset={2 * Math.PI * ring.r * (1 - ring.pct)}
+                  style={ringStyle(
+                    2 * Math.PI * ring.r * (1 - ring.pct),
+                    2 * Math.PI * ring.r,
+                  )}
                   transform="rotate(-90 56 56)"
                 />
               </g>
             ))}
           </svg>
-        </Cell>
+        </div>
         <div style={{ display: 'grid', gap: 10 }}>
-          <Cell label="single ring 单环" w={160} h={64}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <svg width={38} height={38} viewBox="0 0 38 38">
-                <circle cx={19} cy={19} r={15} fill="none" stroke={ios.gray5} strokeWidth={5} />
-                <circle
-                  cx={19}
-                  cy={19}
-                  r={15}
-                  fill="none"
-                  stroke={ios.green}
-                  strokeWidth={5}
-                  strokeLinecap="round"
-                  strokeDasharray={94}
-                  strokeDashoffset={47}
-                  transform="rotate(-90 19 19)"
-                />
-              </svg>
-              <span style={{ fontSize: 13, color: ios.label2 }}>50%</span>
+          <div
+            style={{
+              width: 178,
+              height: 71,
+              borderRadius: 16,
+              background: '#141518',
+              padding: '10px 12px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              fontFamily: FONT,
+            }}
+          >
+            <svg width={42} height={42} viewBox="0 0 42 42">
+              <circle cx={21} cy={21} r={16} fill="none" stroke="rgba(146,232,42,0.22)" strokeWidth={5.5} />
+              <circle
+                className="demo-in-ring"
+                cx={21}
+                cy={21}
+                r={16}
+                fill="none"
+                stroke="#A4F434"
+                strokeWidth={5.5}
+                strokeLinecap="round"
+                strokeDasharray={100.5}
+                style={ringStyle(44, 100.5)}
+                transform="rotate(-90 21 21)"
+              />
+            </svg>
+            <div>
+              <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.58)' }}>锻炼时长</div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: '#A4F434', fontVariantNumeric: 'tabular-nums' }}>
+                17 / 30 分
+              </div>
             </div>
-          </Cell>
-          <Cell label="over 100% 超额" w={160} h={66}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <svg width={38} height={38} viewBox="0 0 38 38">
-                <circle
-                  cx={19}
-                  cy={19}
-                  r={15}
-                  fill="none"
-                  stroke={`color-mix(in srgb, ${ios.red} 22%, #fff)`}
-                  strokeWidth={5}
-                />
-                <circle cx={19} cy={19} r={15} fill="none" stroke={ios.red} strokeWidth={5} />
-                <circle cx={19} cy={19} r={15} fill="none" stroke="#fff" strokeWidth={5} strokeDasharray="4 6" />
-              </svg>
-              <span style={{ fontSize: 13, color: ios.label2 }}>130% 多绕一圈</span>
+          </div>
+          <div
+            style={{
+              width: 178,
+              height: 71,
+              borderRadius: 16,
+              background: '#141518',
+              padding: '10px 12px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              fontFamily: FONT,
+            }}
+          >
+            <svg width={42} height={42} viewBox="0 0 42 42">
+              <circle cx={21} cy={21} r={16} fill="none" stroke="rgba(250,17,79,0.24)" strokeWidth={5.5} />
+              <circle cx={21} cy={21} r={16} fill="none" stroke="#FA114F" strokeWidth={5.5} />
+              <circle
+                className="demo-in-ring"
+                cx={21}
+                cy={21}
+                r={16}
+                fill="none"
+                stroke="#FF5C87"
+                strokeWidth={5.5}
+                strokeLinecap="round"
+                strokeDasharray={100.5}
+                style={ringStyle(70, 100.5)}
+                transform="rotate(-90 21 21)"
+              />
+            </svg>
+            <div>
+              <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.58)' }}>超额完成</div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: '#FF5C87', fontVariantNumeric: 'tabular-nums' }}>
+                130%
+              </div>
             </div>
-          </Cell>
+          </div>
         </div>
       </div>
-      <Caption>Activity rings · 三环（活动 / 锻炼 / 站立）+ 单环 + 超额完成</Caption>
+      <Caption>Activity rings · 活动 / 锻炼 / 站立三环梯度渐变与超额叠环</Caption>
     </div>
   ),
   'gauge': () => (
     <div style={{ width: 360 }}>
       <div style={{ display: 'flex', gap: 10, alignItems: 'stretch' }}>
-        <Cell label="accessoryCircular 环形表盘" w={120} h={116}>
-          <div style={{ position: 'relative', width: 84, height: 84, margin: '0 auto' }}>
-            <svg width={84} height={84} viewBox="0 0 84 84">
+        <Cell label="accessoryCircular 表盘" w={128} h={124} radius={16}>
+          <div style={{ position: 'relative', width: 88, height: 88, margin: '0 auto' }}>
+            <svg width={88} height={88} viewBox="0 0 84 84">
+              <defs>
+                <linearGradient id="gauge-arc-grad" x1="0" y1="1" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#34C759" />
+                  <stop offset="52%" stopColor="#FFCC00" />
+                  <stop offset="100%" stopColor="#FF3B30" />
+                </linearGradient>
+              </defs>
               <path
                 d="M 14 66 A 36 36 0 1 1 70 66"
                 fill="none"
-                stroke={ios.gray5}
-                strokeWidth={8}
+                stroke="rgba(118,118,128,0.16)"
+                strokeWidth={7.5}
                 strokeLinecap="round"
               />
               <path
+                className="demo-in-ring"
                 d="M 14 66 A 36 36 0 1 1 70 66"
                 fill="none"
-                stroke={ios.blue}
-                strokeWidth={8}
+                stroke="url(#gauge-arc-grad)"
+                strokeWidth={7.5}
                 strokeLinecap="round"
-                strokeDasharray={196}
-                strokeDashoffset={55}
+                strokeDasharray={164}
+                style={ringStyle(0, 164)}
               />
+              <circle cx="72.4" cy="22.6" r="5" fill="#fff" stroke="#FF7A1A" strokeWidth="2.4" />
             </svg>
             <div
               style={{
                 position: 'absolute',
                 inset: 0,
-                display: 'grid',
-                placeItems: 'center',
-                fontSize: 20,
-                fontWeight: 700,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                paddingTop: 4,
               }}
             >
-              72
+              <span style={{ fontSize: 21, fontWeight: 700, lineHeight: '22px', fontVariantNumeric: 'tabular-nums' }}>
+                72
+              </span>
+              <span style={{ fontSize: 9.5, color: ios.label2 }}>AQI</span>
             </div>
           </div>
         </Cell>
-        <div style={{ display: 'grid', gap: 10 }}>
-          <Cell label="accessoryLinear 横向条" w={210} h={52}>
-            <div style={{ height: 6, borderRadius: 999, background: ios.gray5, overflow: 'hidden' }}>
-              <div style={{ width: '72%', height: 6, background: ios.blue }} />
+        <div style={{ display: 'grid', gap: 10, flex: 1 }}>
+          <Cell label="accessoryLinear 区间标尺" w="100%" h={57} radius={16}>
+            <div style={{ position: 'relative', height: 8, borderRadius: 999, background: 'linear-gradient(90deg, #34C759 0%, #FFCC00 55%, #FF3B30 100%)' }}>
+              <span
+                style={{
+                  position: 'absolute',
+                  top: -2,
+                  left: 'calc(72% - 6px)',
+                  width: 12,
+                  height: 12,
+                  borderRadius: 999,
+                  background: '#fff',
+                  border: '2px solid #FF8A00',
+                  boxShadow: '0 1px 4px rgba(0,0,0,0.28)',
+                }}
+              />
             </div>
             <div
               style={{
@@ -3820,15 +4049,16 @@ export const demos = {
                 justifyContent: 'space-between',
                 fontSize: 10,
                 color: ios.label2,
-                marginTop: 4,
+                marginTop: 5,
+                fontVariantNumeric: 'tabular-nums',
               }}
             >
-              <span>0</span>
-              <span>CPU 72%</span>
-              <span>100</span>
+              <span>15°</span>
+              <span style={{ fontWeight: 600, color: ios.label }}>22°</span>
+              <span>28°</span>
             </div>
           </Cell>
-          <Cell label="accessoryCapacity 容量条 + 警告区间" w={210} h={54}>
+          <Cell label="accessoryCapacity 分段容量" w="100%" h={57} radius={16}>
             <div style={{ display: 'flex', gap: 3 }}>
               {Array.from({ length: 10 }).map((_, i) => (
                 <span
@@ -3836,9 +4066,9 @@ export const demos = {
                   style={{
                     flex: 1,
                     height: 12,
-                    borderRadius: 3,
+                    borderRadius: 3.5,
                     background: i < 6 ? ios.green : i < 8 ? ios.orange : ios.red,
-                    opacity: i < 9 ? 1 : 0.3,
+                    opacity: i < 9 ? 1 : 0.25,
                   }}
                 />
               ))}
@@ -3846,18 +4076,20 @@ export const demos = {
           </Cell>
         </div>
       </div>
-      <Caption>Gauges · 环形表盘 / 横向条 / 容量条（显示数值在区间里的位置）</Caption>
+      <Caption>Gauges · 渐变弧形表盘 + 当前值指示点 / 线性区间 / 分段容量条</Caption>
     </div>
   ),
   'color-well': () => {
     const [color, setColor] = useState<string>(ios.blue)
+    const [alpha, setAlpha] = useState(85)
+    const swatches = [ios.red, ios.orange, ios.yellow, ios.green, ios.teal, ios.blue, ios.indigo, ios.purple]
     return (
       <div style={{ width: 360 }}>
         <div style={{ display: 'grid', gap: 10 }}>
-          <Cell label="collapsed 收起态（点色点切换当前色）">
+          <Cell label="UIColorWell 彩虹取色环（点色点切换）" radius={14}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 15 }}>画笔颜色</span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ fontSize: 15, fontWeight: 500 }}>画笔颜色</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
                 {[ios.blue, ios.orange, ios.green, ios.purple].map((c) => (
                   <span
                     key={c}
@@ -3869,7 +4101,8 @@ export const demos = {
                       borderRadius: 999,
                       background: c,
                       boxShadow:
-                        color === c ? `0 0 0 2px #fff, 0 0 0 4px ${c}` : '0 0 0 1px rgba(0,0,0,0.1)',
+                        color === c ? `0 0 0 2px #fff, 0 0 0 3.5px ${c}` : '0 0 0 0.5px rgba(0,0,0,0.12)',
+                      transition: 'box-shadow .18s ease',
                     }}
                   />
                 ))}
@@ -3878,45 +4111,116 @@ export const demos = {
                     width: 30,
                     height: 30,
                     borderRadius: 999,
-                    border: `2px solid ${color}`,
+                    background:
+                      'conic-gradient(#FF3B30, #FF9500, #FFCC00, #34C759, #30B0C7, #007AFF, #AF52DE, #FF2D55, #FF3B30)',
                     display: 'grid',
                     placeItems: 'center',
+                    boxShadow: 'inset 0 0 0 0.5px rgba(0,0,0,0.1)',
                   }}
                 >
-                  <span style={{ width: 22, height: 22, borderRadius: 999, background: color }} />
+                  <span
+                    style={{
+                      width: 22,
+                      height: 22,
+                      borderRadius: 999,
+                      background: '#fff',
+                      display: 'grid',
+                      placeItems: 'center',
+                    }}
+                  >
+                    <span style={{ width: 17, height: 17, borderRadius: 999, background: color }} />
+                  </span>
                 </span>
               </div>
             </div>
           </Cell>
           <div className="demo-in-pop">
             <Popover w={360}>
-              <div style={{ padding: 10, display: 'grid', gap: 8 }}>
-                <div style={{ fontSize: 12, color: ios.label2 }}>active 系统取色面板</div>
+              <div style={{ padding: 11, display: 'grid', gap: 9 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: ios.label2 }}>颜色</span>
+                  <span style={{ fontSize: 11, color: ios.label2, fontVariantNumeric: 'tabular-nums' }}>
+                    {alpha}%
+                  </span>
+                </div>
                 <div
                   style={{
-                    height: 26,
-                    borderRadius: 8,
-                    background: `linear-gradient(90deg, ${color}, #fff 60%, #000)`,
+                    position: 'relative',
+                    height: 38,
+                    borderRadius: 9,
+                    background:
+                      'linear-gradient(to bottom, rgba(255,255,255,0.65), rgba(0,0,0,0.22)), linear-gradient(90deg, #FF3B30, #FF9500, #FFCC00, #34C759, #30B0C7, #007AFF, #AF52DE, #FF2D55)',
+                    boxShadow: 'inset 0 0 0 0.5px rgba(0,0,0,0.1)',
                   }}
-                />
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(8,1fr)', gap: 5 }}>
-                  {[ios.red, ios.orange, ios.yellow, ios.green, ios.teal, ios.blue, ios.indigo, ios.purple].map(
-                    (c) => (
-                      <span key={c} style={{ height: 20, borderRadius: 5, background: c }} />
-                    ),
-                  )}
+                >
+                  <span
+                    style={{
+                      position: 'absolute',
+                      left: '70%',
+                      top: '50%',
+                      width: 14,
+                      height: 14,
+                      marginLeft: -7,
+                      marginTop: -7,
+                      borderRadius: 999,
+                      border: '2.5px solid #fff',
+                      background: color,
+                      boxShadow: '0 1px 4px rgba(0,0,0,0.35)',
+                    }}
+                  />
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(8,1fr)', gap: 6 }}>
+                  {swatches.map((c) => (
+                    <span
+                      key={c}
+                      onClick={() => setColor(c)}
+                      style={{
+                        cursor: 'pointer',
+                        height: 22,
+                        borderRadius: 6,
+                        background: c,
+                        boxShadow:
+                          color === c ? `0 0 0 2px #fff, 0 0 0 3.5px ${c}` : 'inset 0 0 0 0.5px rgba(0,0,0,0.08)',
+                      }}
+                    />
+                  ))}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span style={{ fontSize: 11, color: ios.label2 }}>supportsAlpha</span>
-                  <div style={{ flex: 1, height: 4, borderRadius: 999, background: ios.gray5 }}>
-                    <div style={{ width: '40%', height: 4, borderRadius: 999, background: color }} />
+                  <span style={{ fontSize: 11, color: ios.label2 }}>透明度</span>
+                  <div
+                    onClick={(e) => {
+                      const r = e.currentTarget.getBoundingClientRect()
+                      setAlpha(Math.round(Math.max(10, Math.min(100, ((e.clientX - r.left) / r.width) * 100))))
+                    }}
+                    style={{
+                      cursor: 'pointer',
+                      position: 'relative',
+                      flex: 1,
+                      height: 12,
+                      borderRadius: 999,
+                      background: `linear-gradient(90deg, transparent, ${color}), repeating-conic-gradient(#E5E5EA 0% 25%, #fff 0% 50%) 50% / 8px 8px`,
+                      boxShadow: 'inset 0 0 0 0.5px rgba(0,0,0,0.1)',
+                    }}
+                  >
+                    <span
+                      style={{
+                        position: 'absolute',
+                        top: -2,
+                        left: `calc(${alpha}% - 8px)`,
+                        width: 16,
+                        height: 16,
+                        borderRadius: 999,
+                        background: '#fff',
+                        boxShadow: '0 1px 4px rgba(0,0,0,0.3)',
+                      }}
+                    />
                   </div>
                 </div>
               </div>
             </Popover>
           </div>
         </div>
-        <Caption>Color well · 收起态圆点 + 展开后的系统取色面板（色板 / 透明度）</Caption>
+        <Caption>Color well · 彩虹取色环 + 交互色板与透明度滑条</Caption>
       </div>
     )
   },
@@ -4258,59 +4562,66 @@ export const demos = {
   'status-bar': () => (
     <div style={{ width: 360 }}>
       <div style={{ display: 'grid', gap: 10 }}>
-        <Cell label="light content 浅色内容（深色背景）" bg="#1C1C1E" radius={14}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              color: '#fff',
-              padding: '0 6px',
-            }}
-          >
-            <span style={{ fontSize: 13, fontWeight: 600 }}>9:41</span>
-            <span style={{ width: 74, height: 20, borderRadius: 999, background: '#000' }} />
-            <span style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
-              <Signal size={13} />
-              <Wifi size={13} />
-              <Battery size={15} />
-            </span>
-          </div>
+        <Cell label="light content 浅色内容（深色背景）" bg="#1C1C1E" radius={16} style={{ padding: '4px 6px' }}>
+          <StatusBar dark />
         </Cell>
-        <Cell label="dark content 深色内容（浅色背景）" bg="#fff" radius={14}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              color: ios.label,
-              padding: '0 6px',
-            }}
-          >
-            <span style={{ fontSize: 13, fontWeight: 600 }}>9:41</span>
-            <span style={{ width: 74, height: 20, borderRadius: 999, background: '#000' }} />
-            <span style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
-              <Signal size={13} />
-              <Wifi size={13} />
-              <Battery size={15} />
-            </span>
-          </div>
+        <Cell label="dark content 深色内容（浅色背景）" bg="#fff" radius={16} style={{ padding: '4px 6px' }}>
+          <StatusBar />
         </Cell>
         <div style={{ display: 'flex', gap: 10 }}>
-          <Cell label="hidden 隐藏" w={174} h={50} bg="#1C1C1E" radius={14}>
-            <span style={{ fontSize: 12, color: '#fff', textAlign: 'center' }}>全屏视频：状态栏隐藏</span>
+          <Cell label="hidden 隐藏" w={164} h={58} bg="#1C1C1E" radius={16}>
+            <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.88)', textAlign: 'center' }}>
+              全屏视频：状态栏隐藏
+            </span>
           </Cell>
-          <Cell label="系统状态指示" w={166} h={50} bg={ios.bgGrouped} radius={14}>
+          <Cell label="灵动岛系统状态" w={186} h={58} bg="#fff" radius={16}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-              <span style={{ width: 8, height: 8, borderRadius: 999, background: ios.green }} />
-              <span style={{ fontSize: 12, color: ios.label }}>通话中</span>
-              <span style={{ width: 8, height: 8, borderRadius: 999, background: ios.blue }} />
-              <span style={{ fontSize: 12, color: ios.label }}>定位</span>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  height: 22,
+                  padding: '0 8px',
+                  borderRadius: 999,
+                  background: ios.green,
+                  color: '#fff',
+                  fontSize: 11,
+                  fontWeight: 600,
+                }}
+              >
+                02:14
+              </span>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  height: 22,
+                  padding: '0 8px',
+                  borderRadius: 999,
+                  background: ios.blue,
+                  color: '#fff',
+                  fontSize: 11,
+                  fontWeight: 600,
+                }}
+              >
+                定位
+              </span>
+              <span
+                aria-hidden
+                style={{
+                  width: 7,
+                  height: 7,
+                  borderRadius: 999,
+                  background: ios.orange,
+                }}
+              />
             </div>
           </Cell>
         </div>
       </div>
-      <Caption>Status bars · 浅色 / 深色内容、隐藏、系统状态指示（内容由系统控制）</Caption>
+      <Caption>Status bars · 浅色 / 深色内容、隐藏与灵动岛系统状态胶囊</Caption>
     </div>
   ),
   'sidebar': () => {
@@ -4489,27 +4800,49 @@ export const demos = {
   ),
   'charts': () => {
     const weekdays = useWeekdayLabels()
+    const [picked, setPicked] = useState(3)
+    const values = [38, 52, 30, 64, 44, 58, 26]
     return (
       <div style={{ width: 360 }}>
         <div style={{ display: 'grid', gap: 10 }}>
-          <Cell label="bar 柱状（BarMark）+ selection 选中提示">
-            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 84, padding: '0 4px' }}>
-              {[38, 52, 30, 64, 44, 58, 26].map((v, i) => (
+          <Cell label="bar 柱状（BarMark · 点柱切换选中）" radius={14}>
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 86, padding: '0 4px' }}>
+              {values.map((v, i) => (
                 <div
                   key={i}
-                  style={{ flex: 1, minWidth: 0, display: 'grid', justifyItems: 'center', gap: 3 }}
+                  onClick={() => setPicked(i)}
+                  style={{
+                    cursor: 'pointer',
+                    flex: 1,
+                    minWidth: 0,
+                    display: 'grid',
+                    justifyItems: 'center',
+                    gap: 4,
+                  }}
                 >
                   <div
                     className="demo-in-fade-up"
                     style={{
-                      animationDelay: `${i * 60}ms`,
+                      animationDelay: `${i * 55}ms`,
                       width: '100%',
                       height: v,
-                      borderRadius: 4,
-                      background: i === 3 ? ios.blue : 'rgba(0,122,255,0.25)',
+                      borderRadius: '5px 5px 2px 2px',
+                      background:
+                        i === picked
+                          ? 'linear-gradient(180deg, #0A84FF 0%, #0066D6 100%)'
+                          : 'rgba(0,122,255,0.22)',
+                      transition: 'background .18s ease',
                     }}
                   />
-                  <span style={{ fontSize: 9, lineHeight: '12px', whiteSpace: 'nowrap', color: ios.label2 }}>
+                  <span
+                    style={{
+                      fontSize: 9.5,
+                      fontWeight: i === picked ? 600 : 400,
+                      lineHeight: '12px',
+                      whiteSpace: 'nowrap',
+                      color: i === picked ? ios.blue : ios.label2,
+                    }}
+                  >
                     {weekdays[i]}
                   </span>
                 </div>
@@ -4517,54 +4850,92 @@ export const demos = {
             </div>
             <div
               style={{
-                display: 'flex',
+                display: 'inline-flex',
                 alignItems: 'center',
                 gap: 6,
-                marginTop: 6,
-                padding: '0 4px',
+                marginTop: 7,
+                padding: '3px 9px',
+                borderRadius: 999,
+                background: 'rgba(0,122,255,0.1)',
                 fontSize: 11,
-                color: ios.label2,
+                fontWeight: 600,
+                color: ios.blue,
+                width: 'fit-content',
               }}
             >
               <Dot tint={ios.blue} />
-              周四 · 64 分钟
+              {weekdays[picked]} · {values[picked]}
             </div>
           </Cell>
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 10 }}>
-            <Cell label="line 折线（LineMark）" w="100%" h={80}>
-              <svg width={150} height={44} viewBox="0 0 150 44">
-                <polyline
-                  points="4,34 28,22 52,28 76,12 100,18 124,6 146,14"
+            <Cell label="line 折线（LineMark + Area）" w="100%" h={84} radius={14}>
+              <svg width="100%" height={48} viewBox="0 0 150 48">
+                <defs>
+                  <linearGradient id="chart-area-grad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={ios.orange} stopOpacity="0.28" />
+                    <stop offset="100%" stopColor={ios.orange} stopOpacity="0.02" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M4 36 C16 26, 20 22, 28 24 C38 26, 42 32, 52 28 C64 22, 66 12, 76 13 C88 14, 90 22, 100 19 C112 16, 114 7, 124 8 C134 9, 138 14, 144 13 L144 46 L4 46 Z"
+                  fill="url(#chart-area-grad)"
+                />
+                <path
+                  d="M4 36 C16 26, 20 22, 28 24 C38 26, 42 32, 52 28 C64 22, 66 12, 76 13 C88 14, 90 22, 100 19 C112 16, 114 7, 124 8 C134 9, 138 14, 144 13"
                   fill="none"
                   stroke={ios.orange}
                   strokeWidth={2.5}
                   strokeLinecap="round"
-                  strokeLinejoin="round"
                 />
+                <circle cx="144" cy="13" r="3.5" fill="#fff" stroke={ios.orange} strokeWidth="2.2" />
               </svg>
             </Cell>
-            <Cell label="sector 扇形（SectorMark）" w="100%" h={80}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <svg width={46} height={46} viewBox="0 0 46 46">
-                  <circle cx={23} cy={23} r={17} fill="none" stroke={ios.gray5} strokeWidth={12} />
+            <Cell label="sector 扇形（SectorMark）" w="100%" h={84} radius={14}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+                <svg width={50} height={50} viewBox="0 0 50 50">
                   <circle
-                    cx={23}
-                    cy={23}
-                    r={17}
+                    cx={25}
+                    cy={25}
+                    r={18}
                     fill="none"
                     stroke={ios.green}
-                    strokeWidth={12}
-                    strokeDasharray={107}
-                    strokeDashoffset={40}
-                    transform="rotate(-90 23 23)"
+                    strokeWidth={11}
+                    strokeDasharray="67 113"
+                    transform="rotate(-90 25 25)"
+                  />
+                  <circle
+                    cx={25}
+                    cy={25}
+                    r={18}
+                    fill="none"
+                    stroke={ios.blue}
+                    strokeWidth={11}
+                    strokeDasharray="26 113"
+                    strokeDashoffset={-70}
+                    transform="rotate(-90 25 25)"
+                  />
+                  <circle
+                    cx={25}
+                    cy={25}
+                    r={18}
+                    fill="none"
+                    stroke={ios.orange}
+                    strokeWidth={11}
+                    strokeDasharray="14 113"
+                    strokeDashoffset={-99}
+                    transform="rotate(-90 25 25)"
                   />
                 </svg>
-                <span style={{ fontSize: 12, color: ios.label2 }}>62%</span>
+                <div style={{ display: 'grid', gap: 2, fontSize: 10.5, color: ios.label2 }}>
+                  <span><b style={{ color: ios.green }}>●</b> 62%</span>
+                  <span><b style={{ color: ios.blue }}>●</b> 24%</span>
+                  <span><b style={{ color: ios.orange }}>●</b> 14%</span>
+                </div>
               </div>
             </Cell>
           </div>
         </div>
-        <Caption>Charts · 柱状 / 折线 / 扇形 + 选中提示（Swift Charts）</Caption>
+        <Caption>Charts · 交互柱状图 / 平滑折线面积图 / 多段扇形环（Swift Charts）</Caption>
       </div>
     )
   },
@@ -4668,64 +5039,103 @@ export const demos = {
   'scroll-edge-effect': () => (
     <div style={{ width: 360 }}>
       <div style={{ display: 'grid', gap: 10 }}>
-        <Cell label="soft 柔和渐隐：模糊向外渐隐，没有硬边界">
-          <div style={{ position: 'relative', height: 86, borderRadius: 10, overflow: 'hidden', background: '#fff' }}>
-            <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 30, background: 'rgba(249,249,251,0.9)', zIndex: 2 }}>
-              <div style={{ textAlign: 'center', fontSize: 13, fontWeight: 600, lineHeight: '30px' }}>导航栏</div>
+        <Cell label="soft 柔和渐隐：模糊渐隐，无分割线" radius={14}>
+          <div style={{ position: 'relative', height: 92, borderRadius: 10, overflow: 'hidden', background: '#F2F2F7' }}>
+            <div style={{ padding: '6px 10px 0', display: 'grid', gap: 6, transform: 'translateY(-10px)' }}>
+              {['设计评审 · 10:00', '需求对齐 · 14:30', '周会总结 · 17:00'].map((t) => (
+                <div
+                  key={t}
+                  style={{
+                    height: 28,
+                    borderRadius: 8,
+                    background: '#fff',
+                    boxShadow: '0 0 0 0.5px rgba(60,60,67,0.08)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    padding: '0 10px',
+                    fontSize: 12,
+                    color: ios.label,
+                  }}
+                >
+                  {t}
+                </div>
+              ))}
             </div>
-            <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 56, background: 'linear-gradient(rgba(255,255,255,0) 30px, rgba(255,255,255,0.95) 54px)' }} />
-            {['周一', '周二', '周三', '周四'].map((t, i) => (
-              <div
-                key={t}
-                style={{
-                  position: 'absolute',
-                  left: 12,
-                  right: 12,
-                  top: 10 + i * 20,
-                  height: 16,
-                  borderRadius: 5,
-                  background: ios.gray6,
-                  fontSize: 10,
-                  lineHeight: '16px',
-                  padding: '0 6px',
-                  color: ios.label2,
-                  opacity: i === 0 ? 0.25 : i === 1 ? 0.6 : 1,
-                }}
-              >
-                {t}
-              </div>
-            ))}
+            <div
+              aria-hidden
+              style={{
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                top: 0,
+                height: 54,
+                background:
+                  'linear-gradient(to bottom, rgba(242,242,247,0.92) 0%, rgba(242,242,247,0.5) 55%, rgba(242,242,247,0) 100%)',
+                backdropFilter: 'blur(14px) saturate(160%)',
+                WebkitBackdropFilter: 'blur(14px) saturate(160%)',
+                maskImage: 'linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.85) 45%, transparent 100%)',
+                WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.85) 45%, transparent 100%)',
+              }}
+            />
+            <div
+              style={{
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                top: 0,
+                height: 32,
+                display: 'grid',
+                placeItems: 'center',
+                fontSize: 13.5,
+                fontWeight: 600,
+              }}
+            >
+              日程
+            </div>
           </div>
         </Cell>
-        <Cell label="hard 硬截断：模糊在栏底干净截断，并带一条 1px dividing line">
-          <div style={{ position: 'relative', height: 86, borderRadius: 10, overflow: 'hidden', background: '#fff' }}>
-            <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 30, background: 'rgba(249,249,251,0.94)', zIndex: 2 }}>
-              <div style={{ textAlign: 'center', fontSize: 13, fontWeight: 600, lineHeight: '30px' }}>导航栏</div>
+        <Cell label="hard 硬截断：栏底截断并带 1px dividing line" radius={14}>
+          <div style={{ position: 'relative', height: 92, borderRadius: 10, overflow: 'hidden', background: '#F2F2F7' }}>
+            <div style={{ padding: '38px 10px 0', display: 'grid', gap: 6 }}>
+              {['需求对齐 · 14:30', '周会总结 · 17:00'].map((t) => (
+                <div
+                  key={t}
+                  style={{
+                    height: 28,
+                    borderRadius: 8,
+                    background: '#fff',
+                    boxShadow: '0 0 0 0.5px rgba(60,60,67,0.08)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    padding: '0 10px',
+                    fontSize: 12,
+                    color: ios.label,
+                  }}
+                >
+                  {t}
+                </div>
+              ))}
             </div>
-            <div style={{ position: 'absolute', left: 0, right: 0, top: 30, height: 1, background: ios.sep, zIndex: 3 }} />
-            {['周一', '周二', '周三', '周四'].map((t, i) => (
-              <div
-                key={t}
-                style={{
-                  position: 'absolute',
-                  left: 12,
-                  right: 12,
-                  top: 36 + i * 18,
-                  height: 14,
-                  borderRadius: 5,
-                  background: ios.gray6,
-                  fontSize: 10,
-                  lineHeight: '14px',
-                  padding: '0 6px',
-                  color: ios.label2,
-                }}
-              >
-                {t}
-              </div>
-            ))}
+            <div
+              style={{
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                top: 0,
+                height: 32,
+                background: 'rgba(249,249,251,0.92)',
+                borderBottom: `0.5px solid ${ios.sep}`,
+                display: 'grid',
+                placeItems: 'center',
+                fontSize: 13.5,
+                fontWeight: 600,
+              }}
+            >
+              日程
+            </div>
           </div>
         </Cell>
-        <Cell label="它挂在 Scroll view 上，不在 Navigation bar 上">
+        <Cell label="它挂在 Scroll view 上，不在 Navigation bar 上" radius={12}>
           <Code>.scrollEdgeEffectStyle(.soft, for: .top)</Code>
         </Cell>
       </div>
@@ -4737,13 +5147,15 @@ export const demos = {
       <div
         style={{
           position: 'relative',
-          borderRadius: 16,
+          borderRadius: 22,
           overflow: 'hidden',
-          padding: 14,
-          background: '#8FA6B8',
+          padding: 16,
+          background: '#6E8CA4',
+          boxShadow: '0 14px 30px -16px rgba(15,23,42,0.38)',
         }}
       >
         <PhotoThumb
+          scene="coast"
           w="100%"
           h="100%"
           radius={0}
@@ -4753,38 +5165,58 @@ export const demos = {
           style={{
             position: 'relative',
             fontSize: 12,
+            fontWeight: 600,
             color: 'rgba(255,255,255,0.95)',
             marginBottom: 10,
-            textShadow: '0 1px 4px rgba(0,0,0,0.35)',
+            textShadow: '0 1px 6px rgba(0,0,0,0.35)',
           }}
         >
-          背后是内容
+          折射背景光影与文字
         </div>
-        <div style={{ position: 'relative', display: 'grid', gap: 10 }}>
-          <Glass radius={22} style={{ padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ position: 'relative', display: 'grid', gap: 11 }}>
+          <Glass
+            refract
+            radius={22}
+            contentStyle={{ display: 'flex', alignItems: 'center', gap: 8, padding: '11px 14px' }}
+          >
             <span style={{ fontSize: 14, fontWeight: 600, color: ios.label }}>regular 常规玻璃</span>
-            <span style={{ marginLeft: 'auto' }}>
+            <span style={{ marginLeft: 'auto', display: 'flex' }}>
               <Search size={15} color={ios.label} />
             </span>
           </Glass>
           <div style={{ display: 'flex', gap: 8 }}>
-            <Glass tint={ios.blue} radius={999} style={{ flex: 1, padding: '8px 0', textAlign: 'center', fontSize: 13, fontWeight: 600, color: '#fff', background: ios.blue }}>
+            <Glass
+              refract
+              tint={ios.blue}
+              radius={999}
+              style={{ flex: 1, background: 'rgba(0,122,255,0.72)' }}
+              contentStyle={{ padding: '9px 0', textAlign: 'center', fontSize: 13, fontWeight: 600, color: '#fff' }}
+            >
               prominent 强调
             </Glass>
-            <Glass radius={999} style={{ flex: 1, padding: '8px 0', textAlign: 'center', fontSize: 13, fontWeight: 600, color: ios.label, background: 'rgba(255,255,255,0.28)' }}>
+            <Glass
+              refract
+              radius={999}
+              style={{ flex: 1, background: 'rgba(255,255,255,0.28)' }}
+              contentStyle={{ padding: '9px 0', textAlign: 'center', fontSize: 13, fontWeight: 600, color: ios.label }}
+            >
               clear 通透
             </Glass>
           </div>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
-            <Glass radius={999} style={{ display: 'flex', gap: 6, padding: 6 }}>
-              <BarButton glass><Share size={14} /></BarButton>
-              <BarButton glass><Star size={14} /></BarButton>
-              <BarButton glass><Ellipsis size={14} /></BarButton>
+            <Glass
+              refract
+              radius={999}
+              contentStyle={{ display: 'flex', gap: 6, padding: 5 }}
+            >
+              <BarButton><Share size={15} /></BarButton>
+              <BarButton><Star size={15} /></BarButton>
+              <BarButton><Ellipsis size={15} /></BarButton>
             </Glass>
           </div>
         </div>
       </div>
-      <Caption>Liquid Glass · 材质套在栏、按钮、容器上（会折射背后的内容）</Caption>
+      <Caption>Liquid Glass · 真实 Snell 折射 + 色散 + 高光（避免玻璃嵌套）</Caption>
     </div>
   ),
   'live-activity': () => (
@@ -4859,6 +5291,17 @@ export const demos = {
             </span>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span
+                  className="demo-loop-pulse"
+                  aria-hidden
+                  style={{
+                    width: 5.5,
+                    height: 5.5,
+                    borderRadius: 999,
+                    background: '#34C759',
+                    boxShadow: '0 0 8px rgba(52,199,89,0.62)',
+                  }}
+                />
                 <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: 0.3, opacity: 0.68 }}>
                   饿了么
                 </span>
@@ -4883,8 +5326,21 @@ export const demos = {
           >
             <div
               className="demo-in-progress"
-              style={{ width: '58%', height: '100%', borderRadius: 999, background: '#FF9F0A' }}
-            />
+              style={{ width: '58%', height: '100%', borderRadius: 999, overflow: 'hidden' }}
+            >
+              <i
+                className="demo-loop-shimmer"
+                style={{
+                  display: 'block',
+                  width: '100%',
+                  height: '100%',
+                  borderRadius: 999,
+                  background:
+                    'linear-gradient(90deg, #FF9F0A 0%, #FFC15A 42%, #FF9F0A 76%)',
+                  boxShadow: '0 0 10px rgba(255,159,10,0.42)',
+                }}
+              />
+            </div>
           </div>
           <div
             style={{
@@ -5343,60 +5799,119 @@ export const demos = {
   ),
   'control-widget': () => {
     const [lamp, setLamp] = useState(true)
-    const { locale } = useLocale()
+    const [timerOn, setTimerOn] = useState(false)
     return (
       <div style={{ width: 360 }}>
-        <div style={{ display: 'grid', gap: 10 }}>
-          <Cell label="toggle control 开关型（点击切换，回显状态）" radius={16}>
-            <div
-              onClick={() => setLamp(!lamp)}
-              style={{
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 10,
-                padding: '6px 4px',
-              }}
-            >
-              <span
+        <Screen w={360} h={238} radius={24} bg="#10151F">
+          <Wallpaper tone="night" />
+          <div
+            aria-hidden
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: 'rgba(12,16,24,0.34)',
+              backdropFilter: 'blur(22px)',
+              WebkitBackdropFilter: 'blur(22px)',
+            }}
+          />
+          <StatusBar dark />
+          <div
+            style={{
+              position: 'relative',
+              padding: '12px 16px 0',
+              display: 'grid',
+              gap: 10,
+            }}
+          >
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 68px', gap: 10 }}>
+              <div
+                onClick={() => setLamp(!lamp)}
                 style={{
-                  width: 44,
-                  height: 44,
+                  cursor: 'pointer',
+                  height: 68,
                   borderRadius: 999,
-                  display: 'grid',
-                  placeItems: 'center',
-                  background: lamp ? ios.orange : 'rgba(60,60,67,0.12)',
-                  color: lamp ? '#fff' : ios.label,
+                  padding: '0 14px 0 10px',
+                  background: lamp ? 'rgba(255,255,255,0.88)' : 'rgba(255,255,255,0.16)',
+                  border: '0.5px solid rgba(255,255,255,0.22)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 12,
+                  transition: 'background .22s ease',
                 }}
               >
-                {lamp ? <Sun size={19} /> : <Moon size={19} />}
-              </span>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 14, fontWeight: 600 }}>书房灯</div>
-                <div style={{ fontSize: 12, color: ios.label2 }}>{lamp ? '已开启' : '已关闭'}</div>
-              </div>
-            </div>
-          </Cell>
-          <div style={{ display: 'flex', gap: 10 }}>
-            <Cell label="button control 按钮型" w={174} h={locale === 'en' ? 84 : 64} radius={16}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ width: 34, height: 34, borderRadius: 999, background: 'rgba(60,60,67,0.12)', display: 'grid', placeItems: 'center' }}>
-                  <Bell size={16} />
+                <span
+                  style={{
+                    width: 48,
+                    height: 48,
+                    borderRadius: 999,
+                    display: 'grid',
+                    placeItems: 'center',
+                    background: lamp ? ios.orange : 'rgba(255,255,255,0.16)',
+                    color: '#fff',
+                    boxShadow: lamp ? '0 4px 12px rgba(255,149,0,0.42)' : undefined,
+                  }}
+                >
+                  {lamp ? <Sun size={20} /> : <Moon size={20} />}
                 </span>
-                <span style={{ fontSize: 13 }}>开始番茄钟</span>
-              </div>
-            </Cell>
-            <Cell label="value state 状态回显" w={166} h={locale === 'en' ? 84 : 64} radius={16}>
-              <div style={{ fontSize: 12, color: ios.label2 }}>
-                执行后系统重新渲染控件
-                <div style={{ marginTop: 4 }}>
-                  <Code>ControlValueProvider</Code>
+                <div>
+                  <div style={{ fontSize: 14, fontWeight: 600, color: lamp ? ios.label : '#fff' }}>书房灯</div>
+                  <div style={{ fontSize: 12, color: lamp ? ios.label2 : 'rgba(255,255,255,0.68)' }}>
+                    {lamp ? '已开启' : '已关闭'}
+                  </div>
                 </div>
               </div>
-            </Cell>
+              <div
+                onClick={() => setTimerOn(!timerOn)}
+                style={{
+                  cursor: 'pointer',
+                  width: 68,
+                  height: 68,
+                  borderRadius: 999,
+                  background: timerOn ? ios.blue : 'rgba(255,255,255,0.16)',
+                  border: '0.5px solid rgba(255,255,255,0.22)',
+                  color: '#fff',
+                  display: 'grid',
+                  placeItems: 'center',
+                  transition: 'background .22s ease',
+                }}
+              >
+                <Bell size={22} />
+              </div>
+            </div>
+            <div
+              style={{
+                borderRadius: 20,
+                padding: '12px 14px',
+                background: 'rgba(255,255,255,0.15)',
+                border: '0.5px solid rgba(255,255,255,0.2)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                color: '#fff',
+              }}
+            >
+              <div>
+                <div style={{ fontSize: 13.5, fontWeight: 600 }}>开始番茄钟</div>
+                <div style={{ fontSize: 11.5, opacity: 0.72, marginTop: 2 }}>
+                  {timerOn ? '专注计时中 · 25:00' : '执行后系统重新渲染控件'}
+                </div>
+              </div>
+              <span
+                style={{
+                  padding: '3px 8px',
+                  borderRadius: 8,
+                  background: 'rgba(255,255,255,0.14)',
+                  fontFamily: '"SF Mono", ui-monospace, monospace',
+                  fontSize: 10.5,
+                }}
+              >
+                ControlValueProvider
+              </span>
+            </div>
           </div>
-        </div>
-        <Caption>Controls · 控制中心里的开关型 / 按钮型控件（点第一行可切换）</Caption>
+          <HomeIndicator dark />
+        </Screen>
+        <Caption>Controls · 控制中心毛玻璃开关与按钮控件（点书房灯或铃铛切换）</Caption>
       </div>
     )
   },
@@ -5430,63 +5945,127 @@ export const demos = {
       <Caption>Snippets · 系统搜索 / Siri / 快捷指令结果里的一段内容</Caption>
     </div>
   ),
-  'pull-down-button': () => (
-    <div style={{ width: 360 }}>
-      <div style={{ display: 'grid', gap: 10, justifyItems: 'start' }}>
-        <Btn variant="tinted" size="small" icon={ChevronDown}>
-          排序
-        </Btn>
-        <div className="demo-in-pop">
-          <Menu
-            w={200}
-            items={[
-              { label: '最新', icon: Calendar, checked: true },
-              { label: '最热', icon: Flame },
-              { label: '关注', icon: Star },
-            ]}
+  'pull-down-button': () => {
+    const [sort, setSort] = useState('最新')
+    const options = [
+      { label: '最新', icon: Calendar },
+      { label: '最热', icon: Flame },
+      { label: '关注', icon: Star },
+    ]
+    return (
+      <div style={{ width: 360 }}>
+        <Screen w={360} h={244} radius={24} bg="#F2F2F7">
+          <NavBar
+            title="动态"
+            statusBar={<StatusBar />}
+            surface="glass"
+            trailing={
+              <Btn variant="tinted" size="mini" icon={ChevronDown}>
+                {sort}
+              </Btn>
+            }
           />
-        </div>
-        <Cell label="iOS 上没有独立的 Pull-down button 类，用 Menu 实现">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Palette size={14} color={ios.label2} />
-            <Code>Menu { } / UIButton + UIMenu</Code>
+          <div style={{ position: 'relative', padding: '10px 16px' }}>
+            <div style={{ display: 'grid', gap: 8, opacity: 0.45 }}>
+              {['设计系统周报', '组件交互笔记'].map((t) => (
+                <div
+                  key={t}
+                  style={{
+                    height: 44,
+                    borderRadius: 12,
+                    background: '#fff',
+                    padding: '0 14px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    fontSize: 14,
+                  }}
+                >
+                  {t}
+                </div>
+              ))}
+            </div>
+            <div className="demo-in-pop" style={{ position: 'absolute', top: 6, right: 14 }}>
+              <Menu
+                w={190}
+                items={options.map((o) => ({
+                  label: o.label,
+                  icon: o.icon,
+                  checked: o.label === sort,
+                }))}
+              />
+            </div>
           </div>
-        </Cell>
+          <div style={{ position: 'absolute', left: 16, bottom: 20, display: 'flex', gap: 6 }}>
+            {options.map((o) => (
+              <span
+                key={o.label}
+                onClick={() => setSort(o.label)}
+                style={{
+                  cursor: 'pointer',
+                  padding: '3px 10px',
+                  borderRadius: 999,
+                  fontSize: 11,
+                  fontWeight: 500,
+                  background: sort === o.label ? ios.blue : 'rgba(60,60,67,0.1)',
+                  color: sort === o.label ? '#fff' : ios.label2,
+                }}
+              >
+                {o.label}
+              </span>
+            ))}
+          </div>
+          <HomeIndicator />
+        </Screen>
+        <Caption>Pull-down button · 按钮拉出一列命令（iOS 用 Menu 实现，点底部标签切换）</Caption>
       </div>
-      <Caption>Pull-down button · 按钮本身直接拉出一列命令（iOS 用 Menu 实现）</Caption>
-    </div>
-  ),
+    )
+  },
   'pop-up-button': () => {
     const [size, setSize] = useState(14)
     return (
       <div style={{ width: 360 }}>
-        <div style={{ display: 'grid', gap: 10, justifyItems: 'start' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 13, color: ios.label2 }}>字号</span>
-            <Btn variant="gray" size="small" icon={ChevronDown}>
-              {size}
-            </Btn>
+        <Screen w={360} h={244} radius={24} bg="#F2F2F7">
+          <StatusBar />
+          <div style={{ padding: '14px 16px 0', display: 'grid', gap: 10 }}>
+            <div
+              style={{
+                borderRadius: 12,
+                background: '#fff',
+                padding: '0 14px',
+                height: 44,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                boxShadow: '0 0 0 0.5px rgba(60,60,67,0.08)',
+              }}
+            >
+              <span style={{ fontSize: 15 }}>字号</span>
+              <Btn variant="gray" size="small" icon={ChevronDown}>
+                {size}
+              </Btn>
+            </div>
+            <div className="demo-in-pop" style={{ justifySelf: 'end', marginTop: -4 }}>
+              <Menu
+                w={150}
+                title="当前值打勾"
+                items={[12, 14, 16, 18].map((v) => ({
+                  label: String(v),
+                  checked: v === size,
+                }))}
+              />
+            </div>
           </div>
-          <div className="demo-in-pop">
-            <Menu
-              w={150}
-              title="当前值打勾"
-              items={[12, 14, 16, 18].map((v) => ({
-                label: String(v),
-                checked: v === size,
-              }))}
-            />
-          </div>
-          <div style={{ display: 'flex', gap: 6 }}>
+          <div style={{ position: 'absolute', left: 16, bottom: 20, display: 'flex', gap: 6 }}>
             {[12, 14, 16, 18].map((v) => (
               <span
                 key={v}
                 onClick={() => setSize(v)}
                 style={{
                   cursor: 'pointer',
-                  padding: '2px 9px',
+                  padding: '3px 10px',
                   borderRadius: 999,
                   fontSize: 11,
+                  fontWeight: 500,
                   background: size === v ? ios.blue : 'rgba(60,60,67,0.1)',
                   color: size === v ? '#fff' : ios.label2,
                 }}
@@ -5495,103 +6074,208 @@ export const demos = {
               </span>
             ))}
           </div>
-        </div>
+          <HomeIndicator />
+        </Screen>
         <Caption>Pop-up button · 按钮显示当前值，点开是一组互斥的值（点数字切换）</Caption>
       </div>
     )
   },
   'edit-menu': () => (
     <div style={{ width: 360 }}>
-      <div style={{ display: 'grid', gap: 10, justifyItems: 'center' }}>
-        <Cell w={360} label="选中文本后出现：系统项 + 自定义项">
-          <div style={{ fontSize: 15, lineHeight: '24px' }}>
-            长按选中<span style={{ background: 'rgba(0,122,255,0.22)', borderRadius: 3 }}>这段文字</span>后出现编辑菜单
+      <Screen w={360} h={250} radius={30} bg="#F2F2F7">
+        <StatusBar />
+        <div style={{ padding: '16px 16px 0' }}>
+          <div style={{ fontSize: 12, color: ios.label2, margin: '0 4px 8px' }}>周日徒步</div>
+          <div
+            style={{
+              minHeight: 92,
+              padding: '15px 15px 18px',
+              borderRadius: 14,
+              background: '#fff',
+              boxShadow: '0 0 0 0.5px rgba(60,60,67,0.1), 0 2px 8px rgba(15,23,42,0.035)',
+              fontSize: 15.5,
+              lineHeight: '26px',
+              letterSpacing: -0.1,
+            }}
+          >
+            长按选中
+            <span
+              style={{
+                position: 'relative',
+                padding: '1px 1px 2px',
+                borderRadius: 3,
+                background: 'rgba(0,122,255,0.24)',
+                boxShadow: '0 0 0 1px rgba(0,122,255,0.06)',
+              }}
+            >
+              这段文字
+              <SelectionHandle side="start" />
+              <SelectionHandle side="end" />
+            </span>
+            后出现编辑菜单
           </div>
-        </Cell>
-        <div className="demo-in-pop">
-          <Menu
-            w={196}
-            items={[
-              { label: '剪切', icon: Scissors },
-              { label: '拷贝', icon: Copy },
-              { label: '粘贴', icon: Clipboard },
-              { label: '查询', icon: Search },
-              { label: '加入生词本', icon: BookOpen, dividerBefore: true },
-            ]}
-          />
+          <div style={{ display: 'flex', justifyContent: 'center', marginTop: 22 }}>
+            <EditMenu
+              arrow="top"
+              arrowLeft={120}
+              trailingMore
+              items={[
+                { label: '剪切' },
+                { label: '拷贝' },
+                { label: '粘贴' },
+                { label: '查询', dividerBefore: true },
+                { label: '加入生词本', dividerBefore: true },
+              ]}
+            />
+          </div>
         </div>
-      </div>
-      <Caption>Edit menu · 剪切 / 拷贝 / 粘贴 / 查询 + 自定义项（系统项不可删）</Caption>
+        <HomeIndicator />
+      </Screen>
+      <Caption>Edit menu · 紧凑横向浮层：剪切 / 拷贝 / 粘贴 / 查询 + 自定义项（系统项不可删）</Caption>
     </div>
   ),
   'home-screen-quick-action': () => (
     <div style={{ width: 360 }}>
-      <div style={{ display: 'grid', gap: 10, justifyItems: 'center' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div
-            className="demo-loop-float"
-            style={{
-              width: 56,
-              height: 56,
-              borderRadius: 15,
-              background: 'linear-gradient(135deg,#F75C03,#FFB37A)',
-              display: 'grid',
-              placeItems: 'center',
-              color: '#fff',
-              boxShadow: '0 8px 18px -8px rgba(0,0,0,0.35)',
-            }}
-          >
-            <Wallet size={24} color="#fff" />
+      <Screen w={360} h={310} radius={28} bg="#7BA0B8">
+        <Wallpaper tone="day" />
+        <div
+          aria-hidden
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: 'rgba(15,23,42,0.18)',
+            backdropFilter: 'blur(20px)',
+            WebkitBackdropFilter: 'blur(20px)',
+          }}
+        />
+        <StatusBar dark />
+        <div style={{ position: 'relative', padding: '18px 22px 0' }}>
+          <div style={{ display: 'flex', gap: 22, alignItems: 'center' }}>
+            <div
+              className="demo-loop-float"
+              style={{
+                width: 60,
+                height: 60,
+                borderRadius: 16,
+                background: 'linear-gradient(135deg,#F75C03,#FFB37A)',
+                display: 'grid',
+                placeItems: 'center',
+                color: '#fff',
+                boxShadow: '0 14px 26px -10px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.35)',
+              }}
+            >
+              <Wallet size={26} color="#fff" />
+            </div>
+            <div style={{ display: 'flex', gap: 22, opacity: 0.35 }}>
+              {[ios.blue, ios.green, ios.indigo].map((c, idx) => (
+                <span
+                  key={idx}
+                  style={{
+                    width: 54,
+                    height: 54,
+                    borderRadius: 14,
+                    background: c,
+                    display: 'block',
+                  }}
+                />
+              ))}
+            </div>
           </div>
-          <span style={{ fontSize: 12, color: ios.label2 }}>长按图标 →</span>
+          <div className="demo-in-pop" style={{ marginTop: 12 }}>
+            <Menu
+              w={230}
+              items={[
+                { label: '扫一扫', icon: QrCode },
+                { label: '新建订单', icon: Plus },
+                { label: '我的钱包', icon: Wallet },
+              ]}
+            />
+          </div>
         </div>
-        <div className="demo-in-pop">
-          <Menu
-            w={220}
-            items={[
-              { label: '扫一扫', icon: QrCode },
-              { label: '新建订单', icon: Plus },
-              { label: '我的钱包', icon: Wallet },
-            ]}
-          />
-        </div>
-      </div>
-      <Caption>Home Screen quick actions · 长按图标的快捷入口（不超过 4 项）</Caption>
+        <HomeIndicator dark />
+      </Screen>
+      <Caption>Home Screen quick actions · 模糊桌面背景下长按图标的快捷入口（最多 4 项）</Caption>
     </div>
   ),
-  'text-input-menu': () => (
-    <div style={{ width: 360 }}>
-      <div style={{ display: 'grid', gap: 10, justifyItems: 'center' }}>
-        <Cell w={360} label="输入框里长按 / 选中文字时出现">
-          <div
-            style={{
-              height: 36,
-              borderRadius: 10,
-              background: '#fff',
-              boxShadow: `0 0 0 1.5px ${ios.blue}`,
-              display: 'flex',
-              alignItems: 'center',
-              padding: '0 12px',
-              fontSize: 15,
-            }}
-          >
-            <span style={{ background: 'rgba(0,122,255,0.22)', borderRadius: 3 }}>您好</span>
-            <span>，请问在吗</span>
+  'text-input-menu': () => {
+    const [inserted, setInserted] = useState(false)
+    return (
+      <div style={{ width: 360 }}>
+        <Screen w={360} h={228} radius={30} bg="#F2F2F7">
+          <StatusBar />
+          <div style={{ padding: '18px 16px 0' }}>
+            <div style={{ fontSize: 12, color: ios.label2, margin: '0 4px 8px' }}>
+              信息 · 选中文字后出现
+            </div>
+            <div
+              role={inserted ? 'button' : undefined}
+              tabIndex={inserted ? 0 : undefined}
+              aria-label={inserted ? '再次选择文字' : undefined}
+              onClick={() => setInserted(false)}
+              style={{
+                height: 42,
+                borderRadius: 13,
+                background: '#fff',
+                boxShadow: '0 0 0 0.5px rgba(60,60,67,0.12), 0 2px 8px rgba(15,23,42,0.04)',
+                display: 'flex',
+                alignItems: 'center',
+                padding: '0 12px',
+                fontSize: 15,
+                letterSpacing: -0.1,
+                cursor: inserted ? 'pointer' : 'default',
+              }}
+            >
+              {inserted ? (
+                <span className="demo-in-fade-up">您好，请问在吗？</span>
+              ) : (
+                <>
+                  <span
+                    style={{
+                      position: 'relative',
+                      padding: '1px 1px 2px',
+                      background: 'rgba(0,122,255,0.24)',
+                      borderRadius: 3,
+                    }}
+                  >
+                    您好
+                    <SelectionHandle side="start" />
+                    <SelectionHandle side="end" />
+                  </span>
+                  <span>，请问在吗</span>
+                </>
+              )}
+            </div>
+            {inserted ? (
+              <div
+                className="demo-in-fade-up"
+                style={{
+                  margin: '16px 4px 0',
+                  fontSize: 11.5,
+                  color: ios.label2,
+                  textAlign: 'center',
+                }}
+              >
+                已插入常用语 · 点输入框重新选择
+              </div>
+            ) : (
+              <div style={{ margin: '18px 0 0 10px' }}>
+                <EditMenu
+                  arrow="top"
+                  arrowLeft={17}
+                  items={[
+                    { label: '粘贴' },
+                    { label: '替换' },
+                    { label: '听写' },
+                    { label: '插入常用语', dividerBefore: true, onSelect: () => setInserted(true) },
+                  ]}
+                />
+              </div>
+            )}
           </div>
-        </Cell>
-        <div className="demo-in-pop">
-          <Menu
-            w={196}
-            items={[
-              { label: '粘贴', icon: Clipboard },
-              { label: '替换', icon: Repeat },
-              { label: '听写', icon: Mic },
-              { label: '插入常用语', icon: BookOpen, dividerBefore: true },
-            ]}
-          />
-        </div>
+          <HomeIndicator />
+        </Screen>
+        <Caption>Text input menu · 粘贴 / 替换 / 听写 + 自定义项，横向单行浮层</Caption>
       </div>
-      <Caption>Text input menu · 粘贴 / 替换 / 听写 + 自定义项（输入框里的菜单）</Caption>
-    </div>
-  ),
+    )
+  },
 } as const

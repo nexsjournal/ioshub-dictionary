@@ -30,10 +30,11 @@ import {
   Sun,
   Trash2,
   User,
+  Volume2,
   Wifi,
   X,
 } from 'lucide-react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import type {
   LocalizedPlatformEntry,
   PlatformDemoScenario,
@@ -186,14 +187,25 @@ const appTabs = [
 function HpTabs({
   variant = 'floating',
   selected = 1,
+  state = 'default',
 }: {
   variant?: string
   selected?: number
+  state?: string
 }) {
   return (
-    <nav className="hp-tabs" data-variant={variant} aria-label="HDS tabs">
+    <nav
+      className="hp-tabs"
+      data-variant={variant}
+      data-state={state}
+      aria-label="HDS tabs"
+    >
       <div className="hp-tabs-veil" aria-hidden />
-      <div className="hp-tabs-bar">
+      <div
+        className="hp-tabs-bar"
+        style={{ '--hp-tab-index': selected } as CSSProperties}
+      >
+        <span className="hp-tabs-indicator" aria-hidden />
         {appTabs.map((item, index) => (
           <span
             key={item.label}
@@ -215,12 +227,18 @@ function HpTabs({
 function HpActionBar({
   expanded,
   alternate,
+  state = 'normal',
 }: {
   expanded: boolean
   alternate: boolean
+  state?: string
 }) {
   return (
-    <div className="hp-actionbar" data-expanded={expanded || undefined}>
+    <div
+      className="hp-actionbar"
+      data-expanded={expanded || undefined}
+      data-state={state}
+    >
       <div className="hp-action-aux" data-visible={expanded || undefined}>
         <span>
           <Share2 size={19} strokeWidth={1.9} />
@@ -521,13 +539,20 @@ function HpAlertDialog({
 function HpSheet({
   variant,
   open,
+  state = open ? 'open' : 'closed',
 }: {
   variant: string
   open: boolean
+  state?: string
 }) {
   return (
     <div className="hp-sheet-scrim" data-open={open || undefined}>
-      <section className="hp-sheet" data-size={variant} aria-label="bindSheet">
+      <section
+        className="hp-sheet"
+        data-size={variant}
+        data-state={state}
+        aria-label="bindSheet"
+      >
         <div className="hp-sheet-grabber" aria-hidden>
           <span />
         </div>
@@ -863,7 +888,7 @@ function TabsScene({
           <HpListItem icon={<ImageIcon size={17} />} title="Weekend roll" description="24 photos" trailing="chevron" />
         </div>
       </div>
-      <HpTabs variant={variant} selected={selected} />
+      <HpTabs variant={variant} selected={selected} state={state} />
     </HpScreen>
   )
 }
@@ -1103,15 +1128,16 @@ function ActionBarScene({
             <small>4:08</small>
           </div>
         </div>
-        <div className="hp-player-controls">
-          <Heart size={20} />
-          <Play size={25} fill="currentColor" />
-          <MoreHorizontal size={20} />
+        <div className="hp-player-meta">
+          <span>Lossless · 24-bit / 96 kHz</span>
+          <small>Spatial audio</small>
         </div>
       </div>
+      <div className="hp-bottom-veil" aria-hidden />
       <HpActionBar
         expanded={state === 'expanded' || state === 'alternate' || variant === 'expanded'}
         alternate={state === 'alternate' || variant === 'alternate'}
+        state={state}
       />
     </HpScreen>
   )
@@ -2122,6 +2148,7 @@ function BindSheetScene({
         <HpSheet
           variant={variant}
           open={open}
+          state={state}
         />
       }
     >
@@ -2135,15 +2162,11 @@ function BindSheetScene({
         </div>
         <div className="hp-group-card">
           <HpListItem icon={<Sparkles size={18} />} title="Audio quality" description="High fidelity" trailing="text" />
-          <HpListItem icon={<Volume2Icon />} title="Spatial audio" description="Head tracked" trailing="switch" selected />
+          <HpListItem icon={<Volume2 size={18} />} title="Spatial audio" description="Head tracked" trailing="switch" selected />
         </div>
       </div>
     </HpScreen>
   )
-}
-
-function Volume2Icon() {
-  return <span className="hp-volume-icon">)))</span>
 }
 
 function BindMenuScene({

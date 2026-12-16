@@ -79,6 +79,37 @@ interface Maps {
 const cache = new Map<string, Maps>()
 const MAX_CACHE = 48
 
+const scrollSubscribers = new Set<(scrolling: boolean) => void>()
+let scrollResetTimer: number | undefined
+let scrollActive = false
+
+function handleGlobalScroll() {
+  if (!scrollActive) {
+    scrollActive = true
+    for (const notify of scrollSubscribers) notify(true)
+  }
+  window.clearTimeout(scrollResetTimer)
+  scrollResetTimer = window.setTimeout(() => {
+    scrollActive = false
+    for (const notify of scrollSubscribers) notify(false)
+  }, 160)
+}
+
+function subscribeScroll(notify: (scrolling: boolean) => void) {
+  scrollSubscribers.add(notify)
+  if (scrollSubscribers.size === 1) {
+    window.addEventListener('scroll', handleGlobalScroll, { passive: true })
+  }
+  return () => {
+    scrollSubscribers.delete(notify)
+    if (scrollSubscribers.size === 0) {
+      window.removeEventListener('scroll', handleGlobalScroll)
+      window.clearTimeout(scrollResetTimer)
+      scrollActive = false
+    }
+  }
+}
+
 function toUrl(img: ImageData) {
   const c = document.createElement('canvas')
   c.width = img.width
@@ -198,6 +229,7 @@ export interface LiquidGlassProps {
   tint?: string
   className?: string
   style?: React.CSSProperties
+  contentStyle?: React.CSSProperties
 }
 
 export function LiquidGlass({
@@ -216,6 +248,7 @@ export function LiquidGlass({
   tint = 'rgba(249,249,249,0.5)',
   className,
   style,
+  contentStyle,
 }: LiquidGlassProps) {
   const ref = useRef<HTMLDivElement>(null)
   const filterId = 'lg-' + useId().replace(/[^a-zA-Z0-9_-]/g, '')
@@ -256,17 +289,7 @@ export function LiquidGlass({
   // 页面滚动时关折射，只留磨砂 + 高光（省 GPU，视觉几乎无差）
   useEffect(() => {
     if (!svgOk) return
-    let timer: number | undefined
-    const onScroll = () => {
-      setScrolling(true)
-      window.clearTimeout(timer)
-      timer = window.setTimeout(() => setScrolling(false), 160)
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.clearTimeout(timer)
-    }
+    return subscribeScroll(setScrolling)
   }, [svgOk])
 
   const maps = useMemo(() => {
@@ -322,7 +345,15 @@ export function LiquidGlass({
           }}
         />
       ) : null}
-      <span style={{ position: 'relative', zIndex: 1, display: 'block', height: '100%' }}>
+      <span
+        style={{
+          position: 'relative',
+          zIndex: 1,
+          display: 'block',
+          height: '100%',
+          ...contentStyle,
+        }}
+      >
         {children}
       </span>
       {useSvg ? (
@@ -330,7 +361,7 @@ export function LiquidGlass({
           width="0"
           height="0"
           aria-hidden
-          style={{ position: 'absolute', pointerEvents: 'none' }}
+          style={{ position: 'absolute', left: 0, top: 0, width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none' }}
         >
           <filter
             id={filterId}
