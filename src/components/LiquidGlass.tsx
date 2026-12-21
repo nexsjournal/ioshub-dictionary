@@ -251,6 +251,8 @@ export function LiquidGlass({
   contentStyle,
 }: LiquidGlassProps) {
   const ref = useRef<HTMLDivElement>(null)
+  const gesture = useRef<{ id: number; startX: number; startY: number } | null>(null)
+  const resetFrame = useRef<number | undefined>(undefined)
   const filterId = 'lg-' + useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const [size, setSize] = useState<{ w: number; h: number; r: number } | null>(null)
   const [svgOk, setSvgOk] = useState(false)
@@ -305,10 +307,104 @@ export function LiquidGlass({
     ? `blur(${blur}px) url(#${filterId}) ${tone}`
     : `blur(${Math.max(blur, 10)}px) ${tone}`
 
+  const applyLight = (clientX: number, clientY: number, heat: number) => {
+    const el = ref.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
+    const x = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width))
+    const y = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height))
+    el.style.setProperty('--lg-hot-x', `${x * 100}%`)
+    el.style.setProperty('--lg-hot-y', `${y * 100}%`)
+    el.style.setProperty('--lg-sheen-angle', `${145 + 28 * (x - y)}deg`)
+    el.style.setProperty('--lg-heat', String(heat))
+  }
+
+  const applyDeform = (nx: number, ny: number, sx: number, sy: number) => {
+    const el = ref.current
+    if (!el) return
+    el.style.setProperty('--lg-shift-x', `${nx * 44}px`)
+    el.style.setProperty('--lg-shift-y', `${ny * 34}px`)
+    el.style.setProperty('--lg-sx', String(sx))
+    el.style.setProperty('--lg-sy', String(sy))
+  }
+
+  const resetGlass = () => {
+    const el = ref.current
+    if (!el) return
+    el.style.setProperty('--lg-hot-x', '28%')
+    el.style.setProperty('--lg-hot-y', '12%')
+    el.style.setProperty('--lg-sheen-angle', '145deg')
+    el.style.setProperty('--lg-heat', '0.12')
+    el.style.setProperty('--lg-shift-x', '0px')
+    el.style.setProperty('--lg-shift-y', '0px')
+    el.style.setProperty('--lg-sx', '1')
+    el.style.setProperty('--lg-sy', '1')
+  }
+
+  const scheduleReset = () => {
+    if (resetFrame.current !== undefined) cancelAnimationFrame(resetFrame.current)
+    resetFrame.current = requestAnimationFrame(() => {
+      resetGlass()
+      resetFrame.current = undefined
+    })
+  }
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!interactive) return
+    if (resetFrame.current !== undefined) {
+      cancelAnimationFrame(resetFrame.current)
+      resetFrame.current = undefined
+    }
+    gesture.current = {
+      id: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+    }
+    event.currentTarget.setPointerCapture?.(event.pointerId)
+    setPressed(true)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      applyLight(event.clientX, event.clientY, 0.34)
+      applyDeform(0, 0, 1.025, 1.025)
+      return
+    }
+    applyLight(event.clientX, event.clientY, 0.58)
+    applyDeform(0, 0, 1.055, 1.055)
+  }
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const g = gesture.current
+    if (!interactive || !g || g.id !== event.pointerId) return
+    const el = ref.current
+    if (!el) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const rect = el.getBoundingClientRect()
+    const nx = 0.19 * Math.tanh((2.4 * (event.clientX - g.startX)) / Math.max(1, rect.width))
+    const ny = 0.13 * Math.tanh((2.4 * (event.clientY - g.startY)) / Math.max(1, rect.height))
+    applyLight(event.clientX, event.clientY, 0.62)
+    applyDeform(
+      nx,
+      ny,
+      1.055 + Math.abs(nx) * 0.72 - Math.abs(ny) * 0.14,
+      1.055 + Math.abs(ny) * 0.68 - Math.abs(nx) * 0.12,
+    )
+  }
+
+  const handlePointerEnd = (event: React.PointerEvent<HTMLDivElement>) => {
+    const g = gesture.current
+    if (!g || g.id !== event.pointerId) return
+    gesture.current = null
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    }
+    setPressed(false)
+    scheduleReset()
+  }
+
   return (
     <div
       ref={ref}
-      className={className}
+      className={className ? `${className} lg-surface` : 'lg-surface'}
       data-pressed={pressed || undefined}
       style={{
         position: 'relative',
@@ -319,17 +415,27 @@ export function LiquidGlass({
         background: tint,
         boxShadow:
           '0 6px 24px rgba(15,23,42,0.10), 0 1px 3px rgba(15,23,42,0.06), inset 0 0 0 0.5px rgba(15,23,42,0.12)',
-        transition: 'transform .45s cubic-bezier(.2,1.6,.35,1), box-shadow .3s ease',
-        transform: pressed ? 'scale(1.05)' : 'scale(1)',
+        transition: pressed
+          ? 'transform .11s linear, box-shadow .2s ease'
+          : 'transform .56s cubic-bezier(.18,1.54,.34,1), box-shadow .28s ease',
+        transform:
+          'translate3d(var(--lg-shift-x, 0px), var(--lg-shift-y, 0px), 0) scale(var(--lg-sx, 1), var(--lg-sy, 1))',
         cursor: interactive ? 'pointer' : undefined,
         touchAction: interactive ? 'manipulation' : undefined,
         ...style,
       }}
-      onPointerDown={() => interactive && setPressed(true)}
-      onPointerUp={() => interactive && setPressed(false)}
-      onPointerLeave={() => interactive && setPressed(false)}
-      onPointerCancel={() => interactive && setPressed(false)}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
+      onLostPointerCapture={() => {
+        if (!gesture.current) return
+        gesture.current = null
+        setPressed(false)
+        resetGlass()
+      }}
     >
+      <span aria-hidden className="lg-live-sheen" />
       {maps ? (
         <span
           aria-hidden

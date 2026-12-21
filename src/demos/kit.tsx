@@ -5,7 +5,7 @@
  *  - 只用内联样式 + ios.* 色板，保证缩放后像素一致
  *  - 动画统一写在 src/demos/anim.css，类名前缀 demo-
  */
-import { Fragment, useId } from 'react'
+import { Fragment, useEffect, useId, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import {
   ChevronRight,
@@ -321,32 +321,42 @@ export function Glass({
   refract?: boolean
 }) {
   const background = tint
-    ? `linear-gradient(135deg, color-mix(in srgb, ${tint} 26%, #fff) 0%, color-mix(in srgb, ${tint} 12%, #fff) 100%)`
-    : 'linear-gradient(135deg, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.36) 50%, rgba(255,255,255,0.56) 100%)'
+    ? `color-mix(in srgb, ${tint} 9%, rgba(250,250,252,0.68))`
+    : 'rgba(250,250,252,0.36)'
   const boxShadow =
-    'inset 0 1px 0 rgba(255,255,255,0.92), inset 0 -1px 0 rgba(255,255,255,0.34), 0 1px 2px rgba(15,23,42,0.09), 0 10px 26px -10px rgba(15,23,42,0.22)'
+    'inset 0 0.75px 0 rgba(255,255,255,0.84), inset 0 -0.75px 0 rgba(60,60,67,0.14), 0 1px 2px rgba(0,0,0,0.08), 0 8px 20px -14px rgba(0,0,0,0.24)'
+  const resolvedContentStyle =
+    contentStyle ??
+    (style?.display === 'flex' || style?.display === 'inline-flex'
+      ? {
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: style.gap,
+        }
+      : undefined)
   if (refract) {
     return (
       <LiquidGlass
         radius={radius}
-        bezel={Math.max(6, Math.min(radius === 999 ? 14 : radius * 0.55, 20))}
-        thickness={13}
-        ior={1.48}
-        dispersion={0.055}
+        bezel={Math.max(6, Math.min(radius === 999 ? 11 : radius * 0.48, 16))}
+        thickness={11}
+        ior={1.46}
+        dispersion={0.035}
         blur={12}
-        saturation={1.82}
-        specular={0.52}
+        saturation={1.6}
+        specular={0.44}
         lightAngle={-135}
         interactive={interactive}
         tint="transparent"
-        className="demo-glass"
+        className="demo-glass demo-glass-refract"
         style={{
           borderRadius: radius,
           background,
           boxShadow,
           ...style,
         }}
-        contentStyle={contentStyle}
+        contentStyle={resolvedContentStyle}
       >
         {children}
       </LiquidGlass>
@@ -359,8 +369,8 @@ export function Glass({
         borderRadius: radius,
         background,
         boxShadow,
-        backdropFilter: 'blur(18px) saturate(185%)',
-        WebkitBackdropFilter: 'blur(18px) saturate(185%)',
+        backdropFilter: 'blur(16px) saturate(165%)',
+        WebkitBackdropFilter: 'blur(16px) saturate(165%)',
         position: 'relative',
         cursor: interactive ? 'pointer' : undefined,
         ...style,
@@ -507,8 +517,9 @@ export function BarButton({
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
-    minWidth: 30,
-    height: 30,
+    minWidth: 34,
+    width: circle ? 34 : undefined,
+    height: 34,
     padding: circle ? 0 : '0 10px',
     borderRadius: 999,
     color: tint,
@@ -516,10 +527,22 @@ export function BarButton({
     fontWeight: 500,
     whiteSpace: 'nowrap',
     flexShrink: 0,
+    boxSizing: 'border-box',
   }
   if (!glass) return <span style={base}>{children}</span>
   return (
-    <Glass interactive style={base}>
+    <Glass
+      refract
+      interactive
+      style={base}
+      contentStyle={{
+        display: 'grid',
+        placeItems: 'center',
+        width: '100%',
+        height: '100%',
+        lineHeight: 0,
+      }}
+    >
       {children}
     </Glass>
   )
@@ -566,11 +589,11 @@ export function NavBar({
     resolved === 'glass'
       ? {
           background:
-            'linear-gradient(180deg, rgba(251,251,253,0.7) 0%, rgba(246,246,250,0.54) 100%)',
-          backdropFilter: 'blur(28px) saturate(190%)',
-          WebkitBackdropFilter: 'blur(28px) saturate(190%)',
+            'linear-gradient(180deg, rgba(250,250,252,0.7) 0%, rgba(247,247,250,0.52) 100%)',
+          backdropFilter: 'blur(28px) saturate(170%)',
+          WebkitBackdropFilter: 'blur(28px) saturate(170%)',
           boxShadow:
-            'inset 0 1px 0 rgba(255,255,255,0.66), inset 0 -0.5px 0 rgba(60,60,67,0.07)',
+            'inset 0 0.75px 0 rgba(255,255,255,0.78), inset 0 -0.5px 0 rgba(60,60,67,0.12)',
         }
       : resolved === 'solid'
         ? { background: '#F9F9F9' }
@@ -591,7 +614,7 @@ export function NavBar({
     >
       <div
         style={{
-          flex: compact ? '0 0 auto' : '0 1 64px',
+          flex: compact ? '0 0 auto' : '0 1 74px',
           minWidth: 0,
           display: 'flex',
           gap: compact ? 4 : 6,
@@ -634,7 +657,7 @@ export function NavBar({
       </div>
       <div
         style={{
-          flex: compact ? '0 0 auto' : '0 1 64px',
+          flex: compact ? '0 0 auto' : '0 1 74px',
           minWidth: 0,
           display: 'flex',
           gap: compact ? 4 : 6,
@@ -747,9 +770,91 @@ export function TabBar({
   dense?: boolean
   onSelect?: (index: number) => void
 }) {
+  const trackRef = useRef<HTMLDivElement>(null)
+  const gestureRef = useRef<{
+    id: number
+    lastX: number
+    lastTime: number
+  } | null>(null)
+  const suppressClickRef = useRef(false)
+  const [localActive, setLocalActive] = useState(active)
+  const [drag, setDrag] = useState<{ position: number; velocity: number } | null>(null)
   const separateSearch = glass && searchTab && !minimized
   const inlineSearch = searchTab && !separateSearch
   const slotCount = items.length + (inlineSearch ? 1 : 0)
+  const visualActive = localActive
+  const indicatorPosition = drag?.position ?? visualActive
+  const stretch = drag ? Math.min(0.22, Math.abs(drag.velocity) * 0.024) : 0
+  const indicatorSx = 1 + stretch + (drag ? 0.045 : 0)
+  const indicatorSy = 1 - stretch * 0.24 + (drag ? 0.025 : 0)
+
+  useEffect(() => {
+    setLocalActive(active)
+  }, [active])
+
+  const pointerPosition = (clientX: number) => {
+    const el = trackRef.current
+    if (!el) return visualActive
+    const rect = el.getBoundingClientRect()
+    const pad = dense ? 4 : 6
+    const slot = (rect.width - pad * 2) / Math.max(1, slotCount)
+    return (clientX - rect.left - pad) / slot - 0.5
+  }
+
+  const pickIndex = (clientX: number) =>
+    Math.max(0, Math.min(items.length - 1, Math.round(pointerPosition(clientX))))
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!onSelect || gestureRef.current) return
+    gestureRef.current = {
+      id: event.pointerId,
+      lastX: event.clientX,
+      lastTime: event.timeStamp,
+    }
+    event.currentTarget.setPointerCapture?.(event.pointerId)
+    setDrag({ position: pointerPosition(event.clientX), velocity: 0 })
+  }
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const gesture = gestureRef.current
+    if (!gesture || gesture.id !== event.pointerId) return
+    const el = trackRef.current
+    if (!el) return
+    const pad = dense ? 4 : 6
+    const slot = Math.max(1, (el.getBoundingClientRect().width - pad * 2) / slotCount)
+    const dt = Math.max(8, event.timeStamp - gesture.lastTime)
+    const velocity = (event.clientX - gesture.lastX) / slot / (dt / 1000)
+    gesture.lastX = event.clientX
+    gesture.lastTime = event.timeStamp
+    const raw = pointerPosition(event.clientX)
+    const end = Math.max(0, items.length - 1)
+    const bounded =
+      raw < 0
+        ? -0.16 * Math.tanh(-raw * 3)
+        : raw > end
+          ? end + 0.16 * Math.tanh((raw - end) * 3)
+          : raw
+    setDrag({ position: bounded, velocity: Math.max(-16, Math.min(16, velocity)) })
+  }
+
+  const finishPointer = (event: React.PointerEvent<HTMLDivElement>, commit: boolean) => {
+    const gesture = gestureRef.current
+    if (!gesture || gesture.id !== event.pointerId) return
+    gestureRef.current = null
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    }
+    const picked = pickIndex(event.clientX)
+    setDrag(null)
+    if (!commit) return
+    setLocalActive(picked)
+    suppressClickRef.current = true
+    window.setTimeout(() => {
+      suppressClickRef.current = false
+    }, 0)
+    onSelect?.(picked)
+  }
+
   const searchNode = (
     <div
       className="demo-tab-search"
@@ -778,17 +883,25 @@ export function TabBar({
   )
   const inner = (
     <div
+      ref={trackRef}
+      className="demo-tab-track"
       style={{
         position: 'relative',
         display: 'flex',
         alignItems: 'center',
         height: minimized ? 36 : dense ? 34 : 54,
         padding: minimized ? '0 8px' : dense ? '2px 4px' : '4px 6px',
+        touchAction: 'pan-y',
       }}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={(event) => finishPointer(event, true)}
+      onPointerCancel={(event) => finishPointer(event, false)}
     >
       {glass && !minimized ? (
         <span
           aria-hidden
+          className="demo-liquid-indicator"
           style={{
             position: 'absolute',
             left: dense ? 4 : 6,
@@ -797,23 +910,33 @@ export function TabBar({
             width: `calc((100% - ${dense ? 8 : 12}px) / ${slotCount})`,
             borderRadius: dense ? 11 : 18,
             background:
-              'linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.58) 100%)',
+              'linear-gradient(180deg, rgba(255,255,255,0.74) 0%, rgba(246,246,249,0.48) 100%)',
             boxShadow:
-              'inset 0 1px 0 rgba(255,255,255,0.96), inset 0 0 0 0.5px rgba(255,255,255,0.82), 0 3px 10px -2px rgba(15,23,42,0.12)',
-            transform: `translateX(${active * 100}%)`,
-            transition: 'transform 0.38s cubic-bezier(0.22, 1.28, 0.36, 1)',
+              'inset 0 0.75px 0 rgba(255,255,255,0.94), inset 0 -0.75px 0 rgba(60,60,67,0.14), inset 0 0 0 0.5px rgba(255,255,255,0.62), 0 2px 7px -3px rgba(0,0,0,0.22)',
+            transform: `translate3d(${indicatorPosition * 100}%, 0, 0) scale(${indicatorSx}, ${indicatorSy})`,
+            transition: drag
+              ? 'none'
+              : 'transform 0.5s cubic-bezier(0.18, 1.42, 0.3, 1)',
+            willChange: 'transform',
             pointerEvents: 'none',
             zIndex: 0,
+            overflow: 'hidden',
           }}
-        />
+        >
+          <span className="demo-liquid-indicator-glint" />
+        </span>
       ) : null}
       {items.map((it, i) => {
         const Icon = it.icon
-        const on = i === active
+        const on = i === visualActive
         return (
           <div
             key={it.label}
-            onClick={() => onSelect?.(i)}
+            onClick={() => {
+              if (suppressClickRef.current) return
+              setLocalActive(i)
+              onSelect?.(i)
+            }}
             style={{
               flex: 1,
               display: 'flex',
@@ -835,6 +958,10 @@ export function TabBar({
                 className={on ? 'demo-tab-icon-active' : undefined}
                 size={dense ? (minimized ? 13 : 16) : minimized ? 18 : 21}
                 strokeWidth={on ? 2.35 : 1.95}
+                style={{
+                  transform: on ? 'translateY(-0.5px) scale(1.04)' : 'scale(0.96)',
+                  transition: 'transform 0.36s cubic-bezier(0.18, 1.45, 0.34, 1)',
+                }}
               />
               {it.badge ? (
                 <span
@@ -884,7 +1011,7 @@ export function TabBar({
         style={{
           overflow: 'hidden',
           boxShadow:
-            '0 14px 32px -16px rgba(15,23,42,0.3), 0 2px 6px -2px rgba(15,23,42,0.12), inset 0 0 0 0.5px rgba(255,255,255,0.46)',
+            '0 10px 24px -16px rgba(0,0,0,0.22), 0 1px 3px rgba(0,0,0,0.08), inset 0 0 0 0.5px rgba(255,255,255,0.46)',
         }}
         contentStyle={{ display: 'block' }}
       >
@@ -908,6 +1035,9 @@ export function TabBar({
           contentStyle={{
             display: 'grid',
             placeItems: 'center',
+            width: '100%',
+            height: '100%',
+            lineHeight: 0,
           }}
         >
           <Search size={dense ? 14 : 18} strokeWidth={2.15} />

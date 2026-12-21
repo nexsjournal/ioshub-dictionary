@@ -789,7 +789,7 @@ export const demos = {
     ]
     return (
       <div style={{ width: 360 }}>
-        <Screen w={360} h={380} radius={30} bg="#F2F2F7">
+        <Screen w={360} h={380} radius={30} bg={ios.bgGrouped}>
           <div style={{ position: 'relative', height: 356, overflow: 'hidden' }}>
             <div
               style={{
@@ -907,9 +907,18 @@ export const demos = {
                         display: 'flex',
                         alignItems: 'center',
                         gap: 2,
-                        height: 30,
-                        padding: '0 3px',
+                        height: 34,
+                        padding: '0 4px',
                         borderRadius: 999,
+                      }}
+                      contentStyle={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 2,
+                        width: '100%',
+                        height: '100%',
+                        lineHeight: 0,
                       }}
                     >
                       <BarButton>
@@ -992,7 +1001,7 @@ export const demos = {
     ]
     return (
       <div style={{ width: 360 }}>
-        <Screen w={360} h={352} radius={30} bg="#F2F2F7">
+        <Screen w={360} h={352} radius={30} bg={ios.bgGrouped}>
           <StatusBar />
           <div style={{ position: 'relative', height: 316 }}>
             <div style={{ padding: '6px 18px 0' }}>
@@ -1007,6 +1016,7 @@ export const demos = {
               {[
                 ['设计评审', '10:00 – 10:45', '会议室 3'],
                 ['周会', '14:30 – 15:00', '线上'],
+                ['迭代复盘', '16:00 – 16:30', '线上'],
               ].map(([title, time, place], i) => (
                 <div
                   key={title}
@@ -1142,7 +1152,15 @@ export const demos = {
           >
             <BarButton tint={tint ?? ios.blue} circle={style === 'icons'}>
               {style === 'icons' ? (
-                <Icon size={15} fill={toggleStar && starred ? ios.orange : 'none'} />
+                <Icon
+                  size={15}
+                  fill={toggleStar && starred ? ios.orange : 'none'}
+                  style={{
+                    color: tint ?? ios.blue,
+                    transform: toggleStar && starred ? 'scale(1.12) rotate(-5deg)' : 'scale(0.96)',
+                    transition: 'transform 0.38s cubic-bezier(0.18, 1.45, 0.34, 1)',
+                  }}
+                />
               ) : (
                 <span style={{ fontSize: 12.5, fontWeight: 500 }}>{label}</span>
               )}
@@ -1153,7 +1171,7 @@ export const demos = {
     )
     return (
       <div style={{ width: 360 }}>
-        <Screen w={360} h={place === 'top' ? 376 : 338} radius={30} bg="#F2F2F7">
+        <Screen w={360} h={place === 'top' ? 376 : 338} radius={30} bg={ios.bgGrouped}>
           <StatusBar />
           <div style={{ position: 'relative', height: place === 'top' ? 352 : 314, overflow: 'hidden' }}>
             <NavBar
@@ -1261,9 +1279,9 @@ export const demos = {
     const sheetH = detent === 'medium' ? 238 : 318
     return (
       <div style={{ width: 360 }}>
-        <Screen w={360} h={400} radius={30} bg="#F2F2F7">
+        <Screen w={360} h={400} radius={30} bg={ios.bgGrouped}>
           <StatusBar />
-          <div style={{ position: 'relative', height: 364, overflow: 'hidden' }}>
+          <div style={{ position: 'relative', height: 376, overflow: 'hidden' }}>
             <div
               style={{
                 padding: '6px 18px 0',
@@ -1309,7 +1327,11 @@ export const demos = {
             {dim ? (
               <div
                 aria-hidden
-                style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.28)' }}
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'rgba(0,0,0,0.2)',
+                }}
               />
             ) : null}
 
@@ -1321,15 +1343,14 @@ export const demos = {
                 right: 0,
                 bottom: 0,
                 height: sheetH,
-                background:
-                  'linear-gradient(180deg, rgba(251,251,253,0.93) 0%, rgba(242,242,247,0.88) 100%)',
-                backdropFilter: 'blur(34px) saturate(190%)',
-                WebkitBackdropFilter: 'blur(34px) saturate(190%)',
-                borderRadius: '20px 20px 30px 30px',
+                background: 'rgba(248,248,250,0.92)',
+                backdropFilter: 'blur(30px) saturate(170%) brightness(1.04)',
+                WebkitBackdropFilter: 'blur(30px) saturate(170%) brightness(1.04)',
+                borderRadius: '22px 22px 30px 30px',
                 boxShadow:
-                  '0 -18px 48px -18px rgba(15,23,42,0.44), inset 0 1px 0 rgba(255,255,255,0.92), 0 0 0 0.5px rgba(60,60,67,0.12)',
+                  '0 -18px 42px -20px rgba(0,0,0,0.34), 0 -1px 4px rgba(0,0,0,0.08), inset 0 0.75px 0 rgba(255,255,255,0.86)',
                 padding: '6px 16px 16px',
-                transition: 'height .44s cubic-bezier(.2,1.06,.32,1)',
+                transition: 'height .56s cubic-bezier(.16,1.14,.28,1)',
               }}
             >
               {grabber ? (
@@ -1338,7 +1359,7 @@ export const demos = {
                     width: 36,
                     height: 5,
                     borderRadius: 999,
-                    background: 'rgba(60,60,67,0.3)',
+                    background: 'rgba(60,60,67,0.32)',
                     margin: '0 auto',
                   }}
                 />

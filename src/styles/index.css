@@ -925,6 +925,42 @@ html[data-vt-dir="open"]::view-transition-new(root) {
   color: var(--ds-accent);
 }
 
+/* ── Liquid Glass 指针追光 ─────────────────────────── */
+
+.lg-surface {
+  --lg-hot-x: 28%;
+  --lg-hot-y: 12%;
+  --lg-sheen-angle: 145deg;
+  --lg-heat: 0.12;
+}
+.lg-live-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: calc(0.04 + var(--lg-heat) * 0.52);
+  background:
+    radial-gradient(
+      88px 68px at var(--lg-hot-x) var(--lg-hot-y),
+      rgba(255, 255, 255, 0.7) 0%,
+      rgba(255, 255, 255, 0.16) 34%,
+      transparent 74%
+    ),
+    linear-gradient(
+      var(--lg-sheen-angle),
+      transparent 16%,
+      rgba(255, 255, 255, 0.1) 35%,
+      rgba(255, 255, 255, 0.015) 48%,
+      transparent 62%
+    );
+  mix-blend-mode: plus-lighter;
+  transition: opacity 0.22s ease;
+}
+.lg-surface[data-pressed="true"] .lg-live-sheen {
+  opacity: 0.5;
+}
+
 /* ── Demo 舞台：始终保留浅色 iOS 预览底 ───────────── */
 
 .demo-stage {
