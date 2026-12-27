@@ -88,7 +88,7 @@ export const systemEntries: PlatformEntry[] = [
     evidence: 'official-spec',
     confidence: 'high',
     sources: [source.edgeToEdge, source.android17],
-    demo: { renderer: 'material', scenario: 'status-bar', initialVariant: 'edge' },
+    demo: { renderer: 'material', scenario: 'status-bar', initialVariant: 'scaffold' },
     related: ['android-status-bar', 'android-adaptive-layout'],
     pitfalls: [
       b('不要给整个根布局统一加一个固定 padding 假装适配；不同边缘的 inset 不同。', 'Do not apply one fixed root padding; each edge has a different inset.'),
@@ -430,7 +430,7 @@ export const systemEntries: PlatformEntry[] = [
     evidence: 'official-spec',
     confidence: 'medium',
     sources: [source.m3Expressive, source.composeReleases],
-    demo: { renderer: 'material', scenario: 'motion', initialVariant: 'shape' },
+    demo: { renderer: 'material', scenario: 'motion', initialVariant: 'button' },
     related: ['android-material-motion', 'android-filled-button', 'android-card'],
     pitfalls: [b('形状变化不能改变可点击区域或破坏内容裁切。', 'Shape changes must not alter hit areas or break content clipping.')],
     tags: ['M3 Expressive', 'Shape', 'Motion'],

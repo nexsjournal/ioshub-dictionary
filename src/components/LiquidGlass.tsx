@@ -55,8 +55,9 @@ function refractionProfile(bezel: number, thickness: number, ior: number, sample
   const h = 1e-3
   for (let i = 0; i < samples; i++) {
     const t = (i + 0.5) / samples
-    const z = squircle(t) * thickness
-    const slope = ((squircle(t + h) - squircle(t - h)) / (2 * h)) * (thickness / bezel)
+    // 边缘也有基底厚度，避免折射量在最外一圈突然归零。
+    const z = (0.44 + 0.56 * squircle(t)) * thickness
+    const slope = ((squircle(t + h) - squircle(t - h)) / (2 * h)) * (0.56 * thickness / bezel)
     const inv = 1 / Math.hypot(slope, 1)
     const nx = -slope * inv
     const nz = inv
@@ -97,6 +98,7 @@ function handleGlobalScroll() {
 
 function subscribeScroll(notify: (scrolling: boolean) => void) {
   scrollSubscribers.add(notify)
+  notify(scrollActive)
   if (scrollSubscribers.size === 1) {
     window.addEventListener('scroll', handleGlobalScroll, { passive: true })
   }
@@ -130,7 +132,11 @@ function getMaps(
   const dpr = Math.min(2, window.devicePixelRatio || 1)
   const key = [w, h, radius, bezel, thickness, ior, lightAngle, dpr].join('|')
   const hit = cache.get(key)
-  if (hit) return hit
+  if (hit) {
+    cache.delete(key)
+    cache.set(key, hit)
+    return hit
+  }
 
   const r = Math.min(radius, w / 2, h / 2)
   const bz = Math.max(1, Math.min(bezel, w / 2, h / 2))
@@ -165,18 +171,18 @@ function getMaps(
   const spec = new ImageData(W, H)
   const lx = Math.cos((lightAngle * Math.PI) / 180)
   const ly = Math.sin((lightAngle * Math.PI) / 180)
-  const rimW = 1.2
+  const rimW = 0.95
   const glowW = Math.min(20, Math.max(4, bz * 0.6))
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const f = roundedRectField((x + 0.5) / dpr, (y + 0.5) / dpr, w, h, r)
       if (f.dist < 0 || f.dist > glowW * 3.5) continue
       const facing = f.nx * lx + f.ny * ly
-      const lit = Math.pow(Math.abs(facing), 1.6)
-      const directional = facing < 0 ? lit : lit * 0.7
+      const lit = Math.pow(Math.abs(facing), 3)
+      const directional = facing > 0 ? lit : lit * 0.8
       const line = Math.exp(-Math.pow(f.dist / rimW, 2))
-      const inner = Math.exp(-Math.pow((f.dist - rimW * 2.2) / rimW, 2)) * 0.35
-      const glow = Math.exp(-f.dist / glowW) * (0.06 + 0.3 * directional)
+      const inner = Math.exp(-Math.pow((f.dist - rimW * 2.2) / rimW, 2)) * 0.22
+      const glow = Math.exp(-f.dist / glowW) * (0.025 + 0.23 * directional)
       const aa = Math.min(1, f.dist * dpr + 0.5)
       const o = (y * W + x) * 4
       spec.data[o] = spec.data[o + 1] = spec.data[o + 2] = 255
@@ -255,15 +261,24 @@ export function LiquidGlass({
   const resetFrame = useRef<number | undefined>(undefined)
   const filterId = 'lg-' + useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const [size, setSize] = useState<{ w: number; h: number; r: number } | null>(null)
-  const [svgOk, setSvgOk] = useState(false)
+  const [visible, setVisible] = useState(false)
+  const svgOk = !forceFallback && supportsSvgBackdrop()
   const [pressed, setPressed] = useState(false)
   const [scrolling, setScrolling] = useState(false)
-
-  useEffect(() => setSvgOk(supportsSvgBackdrop()), [])
 
   useEffect(() => {
     const el = ref.current
     if (!el) return
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
+      rootMargin: '160px',
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !visible) return
     let timer: number | undefined
     const measure = () => {
       const w = Math.round(el.offsetWidth)
@@ -272,7 +287,7 @@ export function LiquidGlass({
       const raw = getComputedStyle(el).borderTopLeftRadius || '0px'
       const n = parseFloat(raw) || 0
       const r = radius === 'auto' ? (raw.trim().endsWith('%') ? (n / 100) * Math.min(w, h) : n) : radius
-      setSize({ w, h, r })
+      setSize((prev) => prev?.w === w && prev.h === h && prev.r === r ? prev : { w, h, r })
     }
     // 拖拽改变窗口大小时 ResizeObserver 会连续触发，贴图重烘焙很贵 → 防抖
     const schedule = () => {
@@ -286,26 +301,26 @@ export function LiquidGlass({
       ro.disconnect()
       window.clearTimeout(timer)
     }
-  }, [radius])
+  }, [radius, visible])
 
   // 页面滚动时关折射，只留磨砂 + 高光（省 GPU，视觉几乎无差）
   useEffect(() => {
-    if (!svgOk) return
+    if (!svgOk || !visible) return
     return subscribeScroll(setScrolling)
-  }, [svgOk])
+  }, [svgOk, visible])
 
   const maps = useMemo(() => {
-    if (!size || !size.w || !size.h) return null
+    if (!visible || !size) return null
     const minSide = Math.min(size.w, size.h)
     const bz = bezel ?? Math.max(6, Math.min(minSide * 0.25, 44, size.r, minSide / 2))
     return getMaps(size.w, size.h, size.r, bz, thickness ?? bz * 1.5, ior, lightAngle)
-  }, [size?.w, size?.h, size?.r, bezel, thickness, ior, lightAngle])
+  }, [visible, size?.w, size?.h, size?.r, bezel, thickness, ior, lightAngle])
 
-  const useSvg = svgOk && !forceFallback && !scrolling && maps !== null
+  const useSvg = svgOk && !scrolling && maps !== null
   const tone = `saturate(${saturation}) brightness(1.04)`
   const backdrop = useSvg
     ? `blur(${blur}px) url(#${filterId}) ${tone}`
-    : `blur(${Math.max(blur, 10)}px) ${tone}`
+    : `blur(${Math.max(blur, 2)}px) ${tone}`
 
   const applyLight = (clientX: number, clientY: number, heat: number) => {
     const el = ref.current
@@ -351,7 +366,7 @@ export function LiquidGlass({
   }
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!interactive) return
+    if (!interactive || gesture.current) return
     if (resetFrame.current !== undefined) {
       cancelAnimationFrame(resetFrame.current)
       resetFrame.current = undefined
@@ -374,7 +389,12 @@ export function LiquidGlass({
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const g = gesture.current
-    if (!interactive || !g || g.id !== event.pointerId) return
+    if (!interactive) return
+    if (!g && event.pointerType === 'mouse') {
+      applyLight(event.clientX, event.clientY, 0.32)
+      return
+    }
+    if (g?.id !== event.pointerId) return
     const el = ref.current
     if (!el) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -426,6 +446,9 @@ export function LiquidGlass({
       }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
+      onPointerLeave={() => {
+        if (interactive && !gesture.current) resetGlass()
+      }}
       onPointerUp={handlePointerEnd}
       onPointerCancel={handlePointerEnd}
       onLostPointerCapture={() => {
@@ -451,7 +474,7 @@ export function LiquidGlass({
           }}
         />
       ) : null}
-      <span
+      <div
         style={{
           position: 'relative',
           zIndex: 1,
@@ -461,7 +484,7 @@ export function LiquidGlass({
         }}
       >
         {children}
-      </span>
+      </div>
       {useSvg ? (
         <svg
           width="0"

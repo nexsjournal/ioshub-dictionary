@@ -202,13 +202,15 @@ function Switch({
 }) {
   return (
     <span
+      className="demo-switch"
+      aria-disabled={disabled}
       role="switch"
       aria-checked={on}
       style={{
         position: 'relative',
         display: 'inline-block',
-        width: 51,
-        height: 31,
+        width: 60,
+        height: 28,
         borderRadius: 999,
         background: disabled
           ? on
@@ -226,14 +228,14 @@ function Switch({
         style={{
           position: 'absolute',
           top: 2,
-          left: on ? 22 : 2,
-          width: 27,
-          height: 27,
+          left: on ? 21 : 2,
+          width: 37,
+          height: 24,
           borderRadius: 999,
           background: '#fff',
           boxShadow:
             '0 3px 8px rgba(0,0,0,0.15), 0 3px 1px rgba(0,0,0,0.06), 0 0 0 0.5px rgba(0,0,0,0.04)',
-          transition: 'left .28s cubic-bezier(.22,1.25,.36,1)',
+          transition: 'left .28s cubic-bezier(.22,1.25,.36,1), transform .24s ease, background .18s',
         }}
       />
     </span>
@@ -259,7 +261,7 @@ function Segments({
         width: w,
         display: 'flex',
         padding: 2,
-        borderRadius: 10,
+        borderRadius: 999,
         background: 'rgba(118,118,128,0.12)',
         fontFamily: FONT,
         height: 32,
@@ -273,7 +275,7 @@ function Segments({
           top: 2,
           bottom: 2,
           width: `calc((100% - 4px) / ${items.length})`,
-          borderRadius: 8,
+          borderRadius: 999,
           background: '#fff',
           boxShadow:
             '0 3px 8px rgba(0,0,0,0.12), 0 3px 1px rgba(0,0,0,0.04), 0 0 0 0.5px rgba(0,0,0,0.04)',
@@ -511,6 +513,7 @@ function NativeSlider({
         }}
         onPointerUp={() => setDragging(false)}
         onPointerCancel={() => setDragging(false)}
+        onLostPointerCapture={() => setDragging(false)}
         style={{ position: 'relative', height: 30, flex: 1, cursor: disabled ? 'default' : 'pointer', touchAction: 'none' }}
       >
         <div
@@ -518,8 +521,8 @@ function NativeSlider({
             position: 'absolute',
             left: 0,
             right: 0,
-            top: 13,
-            height: 4,
+            top: 12,
+            height: 6,
             borderRadius: 999,
             background: disabled ? 'rgba(118,118,128,0.1)' : 'rgba(118,118,128,0.18)',
             overflow: 'hidden',
@@ -536,18 +539,20 @@ function NativeSlider({
           />
         </div>
         <span
+          className="demo-slider-thumb"
+          data-dragging={dragging || undefined}
           style={{
             position: 'absolute',
-            top: 1,
-            left: `calc(${pct}% - 14px)`,
-            width: 28,
-            height: 28,
+            top: 3,
+            left: `clamp(0px, calc(${pct}% - 18px), 100% - 36px)`,
+            width: 36,
+            height: 24,
             borderRadius: 999,
             background: disabled ? '#E9E9EE' : '#fff',
             boxShadow: disabled
               ? '0 0 0 0.5px rgba(0,0,0,0.06)'
               : '0 3px 9px rgba(0,0,0,0.18), 0 3px 1px rgba(0,0,0,0.05), 0 0 0 0.5px rgba(0,0,0,0.04)',
-            transform: dragging ? 'scale(1.08)' : 'scale(1)',
+            transform: dragging ? 'scale(1.18, 1.26)' : 'scale(1)',
             transition: dragging ? 'transform .14s ease' : 'left .18s var(--ease), transform .18s ease',
           }}
         />
@@ -557,7 +562,7 @@ function NativeSlider({
   )
 }
 
-/** 设置页的分组卡片，统一 16px 外边距与 12pt 圆角 */
+/** 设置页的分组卡片，统一 16px 外边距与 22pt 圆角 */
 function Group({
   header,
   footer,
@@ -584,7 +589,7 @@ function Group({
       ) : null}
       <div
         style={{
-          borderRadius: 12,
+          borderRadius: 22,
           overflow: 'hidden',
           background: '#fff',
           boxShadow: '0 0 0 0.5px rgba(60,60,67,0.08)',
@@ -725,7 +730,6 @@ function MiniCalendar({
   )
 }
 
-/** 锁屏 / 主屏用的抽象壁纸，避免把内容误认成控件渐变 */
 function Wallpaper({ tone = 'night' }: { tone?: 'night' | 'day' }) {
   return (
     <div
@@ -733,38 +737,11 @@ function Wallpaper({ tone = 'night' }: { tone?: 'night' | 'day' }) {
       style={{
         position: 'absolute',
         inset: 0,
-        overflow: 'hidden',
-        background:
-          tone === 'night'
-            ? 'radial-gradient(120% 78% at 12% 0%, #40566E 0%, rgba(64,86,110,0) 58%), radial-gradient(70% 55% at 88% 26%, #7C6A5A 0%, rgba(124,106,90,0) 54%), linear-gradient(160deg, #141D2A 0%, #090B10 100%)'
-            : 'radial-gradient(120% 82% at 14% 0%, #7FB2D9 0%, rgba(127,178,217,0) 58%), radial-gradient(76% 62% at 86% 30%, #F0CF9C 0%, rgba(240,207,156,0) 56%), linear-gradient(165deg, #B9D5EA 0%, #E7D8C4 54%, #8EAFC2 100%)',
+        background: tone === 'night'
+          ? 'linear-gradient(#080e2366, #14112922), url(/preview/city.webp) center / cover'
+          : 'linear-gradient(#00173d33, #0b273011), url(/preview/lake.webp) center / cover',
       }}
-    >
-      <div
-        style={{
-          position: 'absolute',
-          width: 220,
-          height: 220,
-          borderRadius: '50%',
-          left: -70,
-          top: 260,
-          background: tone === 'night' ? 'rgba(56,96,112,0.38)' : 'rgba(255,255,255,0.22)',
-          filter: 'blur(36px)',
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          width: 180,
-          height: 180,
-          borderRadius: '50%',
-          right: -50,
-          bottom: 80,
-          background: tone === 'night' ? 'rgba(176,120,64,0.2)' : 'rgba(255,223,180,0.32)',
-          filter: 'blur(34px)',
-        }}
-      />
-    </div>
+    />
   )
 }
 
@@ -796,14 +773,14 @@ export const demos = {
                 position: 'absolute',
                 left: 0,
                 right: 0,
-                top: navH + 14,
+                top: navH + 34,
                 bottom: 0,
               }}
             >
               <div
                 style={{
                   margin: '0 16px 18px',
-                  borderRadius: 12,
+                  borderRadius: 22,
                   background: '#fff',
                   padding: '12px 14px',
                   display: 'flex',
@@ -840,7 +817,7 @@ export const demos = {
                   key={gi}
                   style={{
                     margin: '0 16px 18px',
-                    borderRadius: 12,
+                    borderRadius: 22,
                     background: '#fff',
                     overflow: 'hidden',
                     boxShadow: '0 0 0 0.5px rgba(60,60,67,0.08)',
@@ -907,7 +884,7 @@ export const demos = {
                         display: 'flex',
                         alignItems: 'center',
                         gap: 2,
-                        height: 34,
+                        height: 38,
                         padding: '0 4px',
                         borderRadius: 999,
                       }}
@@ -1027,7 +1004,7 @@ export const demos = {
                     alignItems: 'center',
                     gap: 12,
                     padding: '12px 14px',
-                    borderRadius: 14,
+                    borderRadius: 20,
                     background: '#fff',
                     boxShadow: '0 0 0 0.5px rgba(60,60,67,0.08)',
                   }}
@@ -1037,8 +1014,8 @@ export const demos = {
                       width: 36,
                       height: 36,
                       borderRadius: 10,
-                      background: 'rgba(0,122,255,0.12)',
-                      color: ios.blue,
+                      background: [ios.blue, ios.orange, ios.indigo][i],
+                      color: '#fff',
                       display: 'grid',
                       placeItems: 'center',
                     }}
@@ -1069,7 +1046,7 @@ export const demos = {
                   <TabBar active={active} items={tabs} glass={false} onSelect={setActive} />
                 </div>
               ) : (
-                <div style={{ width: 'fit-content' }}>
+                <div style={{ width: mode === 'minimized' ? 224 : '100%' }}>
                   <TabBar
                     active={active}
                     items={tabs}
@@ -1135,14 +1112,13 @@ export const demos = {
     const actions = [
       { label: '编辑', icon: SquarePen },
       { label: '分享', icon: Share },
-      { label: '收藏', icon: Star, tint: starred ? ios.orange : ios.blue, toggleStar: true },
+      { label: '收藏', icon: Star, tint: starred ? ios.orange : ios.label, toggleStar: true },
       { label: '更多', icon: Ellipsis },
     ]
     const toolbar = (
       <Glass
-        refract
         radius={999}
-        contentStyle={{ display: 'flex', alignItems: 'center', gap: 1, padding: 4 }}
+        contentStyle={{ display: 'flex', alignItems: 'center', gap: 7, padding: 5 }}
       >
         {actions.map(({ label, icon: Icon, tint, toggleStar }) => (
           <span
@@ -1150,13 +1126,13 @@ export const demos = {
             onClick={toggleStar ? () => setStarred(!starred) : undefined}
             style={{ cursor: toggleStar ? 'pointer' : undefined, display: 'inline-flex' }}
           >
-            <BarButton tint={tint ?? ios.blue} circle={style === 'icons'}>
+            <BarButton tint={tint ?? ios.label} circle={style === 'icons'}>
               {style === 'icons' ? (
                 <Icon
-                  size={15}
+                  size={19}
                   fill={toggleStar && starred ? ios.orange : 'none'}
                   style={{
-                    color: tint ?? ios.blue,
+                    color: tint ?? ios.label,
                     transform: toggleStar && starred ? 'scale(1.12) rotate(-5deg)' : 'scale(0.96)',
                     transition: 'transform 0.38s cubic-bezier(0.18, 1.45, 0.34, 1)',
                   }}
@@ -1186,7 +1162,7 @@ export const demos = {
               trailing={
                 place === 'top' ? undefined : (
                   <BarButton glass>
-                    <Share size={15} />
+                    <Share size={19} />
                   </BarButton>
                 )
               }
@@ -1281,7 +1257,7 @@ export const demos = {
       <div style={{ width: 360 }}>
         <Screen w={360} h={400} radius={30} bg={ios.bgGrouped}>
           <StatusBar />
-          <div style={{ position: 'relative', height: 376, overflow: 'hidden' }}>
+          <div style={{ position: 'relative', height: 376 }}>
             <div
               style={{
                 padding: '6px 18px 0',
@@ -1329,13 +1305,15 @@ export const demos = {
                 aria-hidden
                 style={{
                   position: 'absolute',
-                  inset: 0,
+                  inset: '-24px 0 0',
                   background: 'rgba(0,0,0,0.2)',
                 }}
               />
             ) : null}
 
-            <div
+            <Glass
+              material="panel"
+              radius={30}
               className="demo-sheet-panel demo-in-sheet"
               style={{
                 position: 'absolute',
@@ -1343,12 +1321,6 @@ export const demos = {
                 right: 0,
                 bottom: 0,
                 height: sheetH,
-                background: 'rgba(248,248,250,0.92)',
-                backdropFilter: 'blur(30px) saturate(170%) brightness(1.04)',
-                WebkitBackdropFilter: 'blur(30px) saturate(170%) brightness(1.04)',
-                borderRadius: '22px 22px 30px 30px',
-                boxShadow:
-                  '0 -18px 42px -20px rgba(0,0,0,0.34), 0 -1px 4px rgba(0,0,0,0.08), inset 0 0.75px 0 rgba(255,255,255,0.86)',
                 padding: '6px 16px 16px',
                 transition: 'height .56s cubic-bezier(.16,1.14,.28,1)',
               }}
@@ -1394,7 +1366,7 @@ export const demos = {
                   </div>
                 ))}
               </div>
-            </div>
+            </Glass>
             <HomeIndicator />
           </div>
         </Screen>
@@ -1480,7 +1452,7 @@ export const demos = {
       <div style={{ width: 360 }}>
         <Screen w={360} h={330} radius={30} bg="#F2F2F7">
           <StatusBar />
-          <div style={{ position: 'relative', height: 294, overflow: 'hidden' }}>
+          <div style={{ position: 'relative', height: 306 }}>
             <div style={{ padding: '6px 18px 0', opacity: 0.85 }}>
               <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: -0.6, lineHeight: '37px' }}>
                 备忘录
@@ -1510,7 +1482,7 @@ export const demos = {
             </div>
             <div
               aria-hidden
-              style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.26)' }}
+              style={{ position: 'absolute', inset: '-24px 0 0', background: 'rgba(0,0,0,0.26)' }}
             />
             <div
               key={kind}
@@ -1546,7 +1518,7 @@ export const demos = {
       <div style={{ width: 360 }}>
         <Screen w={360} h={360} radius={30} bg="#F2F2F7">
           <StatusBar />
-          <div style={{ position: 'relative', height: 324, overflow: 'hidden' }}>
+          <div style={{ position: 'relative', height: 336 }}>
             <div style={{ padding: '6px 16px 0' }}>
               <div style={{ display: 'flex', alignItems: 'center' }}>
                 <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: -0.6 }}>照片</div>
@@ -1565,13 +1537,13 @@ export const demos = {
                 }}
               >
                 {[0, 1, 2, 3, 4, 5].map((i) => (
-                  <PhotoThumb key={i} w="100%" h={82} radius={8} />
+                  <PhotoThumb key={i} scene={(['mountain', 'coast', 'city', 'desert'] as const)[i % 4]} w="100%" h={82} radius={8} />
                 ))}
               </div>
             </div>
             <div
               aria-hidden
-              style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.28)' }}
+              style={{ position: 'absolute', inset: '-24px 0 0', background: 'rgba(0,0,0,0.28)' }}
             />
             <div
               key={detail}
@@ -1907,15 +1879,11 @@ export const demos = {
               zIndex: 2,
             }}
           >
-            <div
+            <Glass
+              material="panel"
+              radius={24}
               style={{
-                borderRadius: 16,
                 overflow: 'hidden',
-                background: 'rgba(249,249,249,0.95)',
-                backdropFilter: 'blur(26px) saturate(180%)',
-                WebkitBackdropFilter: 'blur(26px) saturate(180%)',
-                boxShadow:
-                  '0 24px 60px -18px rgba(15,23,42,0.45), 0 0 0 0.5px rgba(0,0,0,0.1)',
               }}
             >
               {rich ? <PhotoThumb w="100%" h={82} radius={0} /> : null}
@@ -1954,7 +1922,7 @@ export const demos = {
                   <span style={{ flex: 1 }}>删除</span>
                 </div>
               </div>
-            </div>
+            </Glass>
           </div>
         </div>
         <div style={{ display: 'flex', justifyContent: 'center', marginTop: 8 }}>
@@ -2295,7 +2263,9 @@ export const demos = {
                   background: 'rgba(0,0,0,0.18)',
                 }}
               />
-              <div
+              <Glass
+                radius={30}
+                material="panel"
                 className="demo-sheet-panel demo-in-sheet"
                 style={{
                   position: 'absolute',
@@ -2304,13 +2274,6 @@ export const demos = {
                   bottom: 0,
                   zIndex: 2,
                   height: kind === 'wheels' ? 276 : 318,
-                  borderRadius: '20px 20px 30px 30px',
-                  background:
-                    'linear-gradient(180deg, rgba(251,251,253,0.94) 0%, rgba(242,242,247,0.9) 100%)',
-                  backdropFilter: 'blur(34px) saturate(190%)',
-                  WebkitBackdropFilter: 'blur(34px) saturate(190%)',
-                  boxShadow:
-                    '0 -20px 50px -18px rgba(15,23,42,0.44), inset 0 1px 0 rgba(255,255,255,0.92), 0 0 0 0.5px rgba(60,60,67,0.12)',
                   overflow: 'hidden',
                 }}
               >
@@ -2321,7 +2284,7 @@ export const demos = {
                   <span style={{ fontSize: 15, color: ios.blue, fontWeight: 600 }}>完成</span>
                 </div>
                 {kind === 'wheels' ? wheel : <MiniCalendar selected={13} />}
-              </div>
+              </Glass>
             </>
           ) : null}
           <HomeIndicator />
@@ -2384,7 +2347,7 @@ export const demos = {
                   height: 32,
                   display: 'flex',
                   padding: 2,
-                  borderRadius: 10,
+                  borderRadius: 999,
                   background: 'rgba(118,118,128,0.12)',
                 }}
               >
@@ -2396,7 +2359,7 @@ export const demos = {
                     onClick={() => setSeg(i)}
                     style={{
                       flex: 1,
-                      borderRadius: 8,
+                      borderRadius: 999,
                       display: 'grid',
                       placeItems: 'center',
                       color: i === seg ? ios.label : ios.gray,
@@ -2418,7 +2381,7 @@ export const demos = {
                   height: 32,
                   display: 'flex',
                   padding: 2,
-                  borderRadius: 10,
+                  borderRadius: 999,
                   background: 'rgba(0,122,255,0.13)',
                 }}
               >
@@ -2429,7 +2392,7 @@ export const demos = {
                     onClick={() => setSeg(i)}
                     style={{
                       flex: 1,
-                      borderRadius: 8,
+                      borderRadius: 999,
                       fontSize: 13,
                       fontWeight: i === seg ? 600 : 500,
                       color: i === seg ? '#fff' : ios.blue,
@@ -2486,7 +2449,7 @@ export const demos = {
                         alignItems: 'center',
                         gap: 10,
                         padding: '8px 11px',
-                        borderRadius: 10,
+                        borderRadius: 999,
                         background: '#fff',
                         boxShadow: '0 0 0 0.5px rgba(60,60,67,0.08)',
                         marginBottom: 8,
@@ -2553,7 +2516,7 @@ export const demos = {
                     style={{
                       width: 32,
                       height: 38,
-                      borderRadius: 10,
+                      borderRadius: 999,
                       display: 'grid',
                       placeItems: 'center',
                       fontSize: 14,
@@ -2825,7 +2788,7 @@ export const demos = {
           />
           <Group>
             <div style={{ padding: 14, display: 'flex', gap: 13 }}>
-              <PhotoThumb scene="coast" w={82} h={96} radius={12} />
+              <PhotoThumb scene="glass" w={82} h={96} radius={12} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 15, fontWeight: 600 }}>Origin 玻璃杯</div>
                 <div style={{ fontSize: 12, color: ios.label2, marginTop: 2 }}>透明 · 350 ml</div>
@@ -3041,7 +3004,7 @@ export const demos = {
     const [style, setStyle] = useState<'inset' | 'plain' | 'editing'>('inset')
     const [picked, setPicked] = useState(0)
     const orders = [
-      ['Origin 玻璃杯', '订单 #2048 · 今天 09:41', '已发货', '¥128', 'coast'],
+      ['Origin 玻璃杯', '订单 #2048 · 今天 09:41', '已发货', '¥128', 'glass'],
       ['羊毛混纺毯', '订单 #2047 · 昨天', '运输中', '¥399', 'mountain'],
       ['陶瓷手冲壶', '订单 #2046 · 12 月 11 日', '已完成', '¥268', 'desert'],
       ['城市速写本', '订单 #2045 · 12 月 8 日', '已完成', '¥68', 'city'],
@@ -3342,7 +3305,9 @@ export const demos = {
           </div>
           <span style={{ width: 30 }} />
         </div>
-        <div
+        <Glass
+          material="panel"
+          radius={30}
           className="demo-in-slide-up"
           style={{
             position: 'absolute',
@@ -3350,14 +3315,6 @@ export const demos = {
             right: 0,
             bottom: 0,
             height: 330,
-            borderTopLeftRadius: 24,
-            borderTopRightRadius: 24,
-            borderBottomLeftRadius: 30,
-            borderBottomRightRadius: 30,
-            background: 'rgba(250,250,252,0.94)',
-            backdropFilter: 'blur(30px) saturate(180%)',
-            WebkitBackdropFilter: 'blur(30px) saturate(180%)',
-            boxShadow: '0 -18px 50px -22px rgba(0,0,0,0.55)',
             overflow: 'hidden',
           }}
         >
@@ -3438,7 +3395,7 @@ export const demos = {
             )
           })}
           <HomeIndicator />
-        </div>
+        </Glass>
       </Screen>
       <Caption>Activity view · 照片分享面板：预览、系统 App、自定义动作，材质从底部弹出</Caption>
     </div>
@@ -3471,7 +3428,7 @@ export const demos = {
             }
           />
           <div style={{ padding: '14px 16px 0' }}>
-            <PhotoThumb scene="coast" w="100%" h={132} radius={16} />
+            <PhotoThumb scene="glass" w="100%" h={132} radius={16} style={{ backgroundPosition: 'center 53%' }} />
             <div style={{ display: 'flex', alignItems: 'flex-start', marginTop: 14 }}>
               <div>
                 <div style={{ fontSize: 21, fontWeight: 700, letterSpacing: -0.3 }}>Origin 玻璃杯</div>
@@ -4320,18 +4277,11 @@ export const demos = {
                   justifyContent: 'center',
                 }}
               >
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 7,
-                    height: 24,
-                    padding: '0 11px',
-                    borderRadius: 999,
-                    background: 'rgba(20,22,27,0.34)',
-                    backdropFilter: 'blur(16px) saturate(160%)',
-                    WebkitBackdropFilter: 'blur(16px) saturate(160%)',
-                  }}
+                <Glass
+                  material="clear"
+                  tint="#191d24"
+                  style={{ height: 26, padding: '0 12px' }}
+                  contentStyle={{ display: 'flex', alignItems: 'center', gap: 8 }}
                 >
                   {scenes.map(([title], i) => (
                     <button
@@ -4348,7 +4298,7 @@ export const demos = {
                       }}
                     />
                   ))}
-                </div>
+                </Glass>
               </div>
               <HomeIndicator dark />
             </div>
@@ -5170,7 +5120,7 @@ export const demos = {
           position: 'relative',
           borderRadius: 22,
           overflow: 'hidden',
-          padding: 16,
+          padding: 20,
           background: '#6E8CA4',
           boxShadow: '0 14px 30px -16px rgba(15,23,42,0.38)',
         }}
@@ -5180,7 +5130,7 @@ export const demos = {
           w="100%"
           h="100%"
           radius={0}
-          style={{ position: 'absolute', inset: 0, boxShadow: 'none' }}
+          style={{ position: 'absolute', inset: 0, boxShadow: 'none', backgroundPosition: 'center 71%', filter: 'brightness(0.8)' }}
         />
         <div
           style={{
@@ -5188,51 +5138,49 @@ export const demos = {
             fontSize: 12,
             fontWeight: 600,
             color: 'rgba(255,255,255,0.95)',
-            marginBottom: 10,
-            textShadow: '0 1px 6px rgba(0,0,0,0.35)',
+            marginBottom: 18,
+            textShadow: '0 1px 5px rgba(0,0,0,0.8)',
           }}
         >
           折射背景光影与文字
         </div>
-        <div style={{ position: 'relative', display: 'grid', gap: 11 }}>
+        <div style={{ position: 'relative', display: 'grid', gap: 20 }}>
           <Glass
-            refract
-            radius={22}
+            interactive
+            radius={24}
             contentStyle={{ display: 'flex', alignItems: 'center', gap: 8, padding: '11px 14px' }}
           >
             <span style={{ fontSize: 14, fontWeight: 600, color: ios.label }}>regular 常规玻璃</span>
             <span style={{ marginLeft: 'auto', display: 'flex' }}>
-              <Search size={15} color={ios.label} />
+              <Search size={19} color={ios.label} />
             </span>
           </Glass>
           <div style={{ display: 'flex', gap: 8 }}>
             <Glass
-              refract
               tint={ios.blue}
-              radius={999}
-              style={{ flex: 1, background: 'rgba(0,122,255,0.72)' }}
-              contentStyle={{ padding: '9px 0', textAlign: 'center', fontSize: 13, fontWeight: 600, color: '#fff' }}
+              interactive
+              style={{ flex: 1 }}
+              contentStyle={{ padding: '12px 0', textAlign: 'center', fontSize: 13, fontWeight: 600, color: '#fff' }}
             >
               prominent 强调
             </Glass>
             <Glass
-              refract
-              radius={999}
-              style={{ flex: 1, background: 'rgba(255,255,255,0.28)' }}
-              contentStyle={{ padding: '9px 0', textAlign: 'center', fontSize: 13, fontWeight: 600, color: ios.label }}
+              interactive
+              material="clear"
+              style={{ flex: 1 }}
+              contentStyle={{ padding: '12px 0', textAlign: 'center', fontSize: 14, fontWeight: 600, color: '#fff', textShadow: '0 1px 5px #001d39' }}
             >
               clear 通透
             </Glass>
           </div>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <Glass
-              refract
-              radius={999}
-              contentStyle={{ display: 'flex', gap: 6, padding: 5 }}
+              interactive
+              contentStyle={{ display: 'flex', gap: 10, padding: 6 }}
             >
-              <BarButton><Share size={15} /></BarButton>
-              <BarButton><Star size={15} /></BarButton>
-              <BarButton><Ellipsis size={15} /></BarButton>
+              <BarButton><Share size={19} /></BarButton>
+              <BarButton><Star size={19} /></BarButton>
+              <BarButton><Ellipsis size={19} /></BarButton>
             </Glass>
           </div>
         </div>
@@ -5277,18 +5225,17 @@ export const demos = {
             9:41
           </div>
         </div>
-        <div
+        <Glass
+          material="regular"
+          tint="#1a1c22"
+          radius={26}
           className="demo-in-slide-up"
           style={{
             position: 'absolute',
             left: 16,
             right: 16,
             bottom: 34,
-            borderRadius: 24,
             padding: '14px 14px 12px',
-            background: 'rgba(26,28,34,0.58)',
-            backdropFilter: 'blur(28px) saturate(180%)',
-            WebkitBackdropFilter: 'blur(28px) saturate(180%)',
             border: '0.5px solid rgba(255,255,255,0.13)',
             boxShadow: '0 20px 40px -22px rgba(0,0,0,0.8)',
             color: '#fff',
@@ -5391,7 +5338,7 @@ export const demos = {
               </span>
             ))}
           </div>
-        </div>
+        </Glass>
         <HomeIndicator dark />
       </Screen>
       <Caption>Live Activity · 锁屏实时活动卡片，深色玻璃、进度与两个快捷操作</Caption>
@@ -5433,16 +5380,12 @@ export const demos = {
           <Wallpaper tone="day" />
           <StatusBar dark />
           <div style={{ position: 'relative', padding: '12px 16px 0' }}>
-            <div
+            <Glass
+              material="panel"
+              radius={26}
               style={{
                 height: 150,
-                borderRadius: 22,
                 padding: '13px 15px',
-                background: 'rgba(255,255,255,0.82)',
-                backdropFilter: 'blur(28px) saturate(180%)',
-                WebkitBackdropFilter: 'blur(28px) saturate(180%)',
-                border: '0.5px solid rgba(255,255,255,0.65)',
-                boxShadow: '0 16px 34px -22px rgba(18,30,48,0.55)',
                 color: '#171A1F',
               }}
             >
@@ -5484,7 +5427,7 @@ export const demos = {
                   </div>
                 ))}
               </div>
-            </div>
+            </Glass>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 18, padding: '0 2px' }}>
               <AppIcon label="信息" tint="#34C759">
                 <MessageCircle size={24} fill="#fff" strokeWidth={0} />
@@ -5500,15 +5443,12 @@ export const demos = {
               </AppIcon>
             </div>
             <div style={{ display: 'flex', gap: 12, marginTop: 18 }}>
-              <div
+              <Glass
+                material="panel"
+                radius={23}
                 style={{
                   width: 156,
                   height: 118,
-                  borderRadius: 20,
-                  background: 'rgba(255,255,255,0.84)',
-                  backdropFilter: 'blur(26px) saturate(180%)',
-                  WebkitBackdropFilter: 'blur(26px) saturate(180%)',
-                  border: '0.5px solid rgba(255,255,255,0.65)',
                   padding: '11px 12px',
                   color: '#171A1F',
                 }}
@@ -5520,7 +5460,7 @@ export const demos = {
                 <div style={{ fontSize: 30, fontWeight: 600, lineHeight: '34px', letterSpacing: -1 }}>13</div>
                 <div style={{ fontSize: 10.5, color: 'rgba(60,60,67,0.62)', marginTop: 2 }}>设计评审 10:00</div>
                 <div style={{ fontSize: 10.5, color: 'rgba(60,60,67,0.62)' }}>周会 14:30</div>
-              </div>
+              </Glass>
               <div
                 style={{
                   width: 158,
@@ -5588,16 +5528,13 @@ export const demos = {
       actions?: ReactNode,
       delay = 0,
     ) => (
-      <div
+      <Glass
+        material="panel"
+        radius={26}
         className="demo-in-slide-up"
         style={{
-          borderRadius: 20,
           overflow: 'hidden',
-          background: 'rgba(250,250,252,0.82)',
-          backdropFilter: 'blur(28px) saturate(180%)',
-          WebkitBackdropFilter: 'blur(28px) saturate(180%)',
-          border: '0.5px solid rgba(255,255,255,0.55)',
-          boxShadow: '0 16px 32px -24px rgba(0,0,0,0.55)',
+          background: 'rgba(250,250,252,0.64)',
           animationDelay: `${delay}ms`,
         }}
       >
@@ -5639,7 +5576,7 @@ export const demos = {
             {actions}
           </div>
         ) : null}
-      </div>
+      </Glass>
     )
     return (
       <div style={{ width: 360 }}>
@@ -5666,9 +5603,9 @@ export const demos = {
             <div style={{ fontSize: 12, fontWeight: 500, opacity: 0.82 }}>12 月 13 日 星期日</div>
             <div
               style={{
-                fontSize: 64,
+                fontSize: 78,
                 fontWeight: 600,
-                lineHeight: '72px',
+                lineHeight: '84px',
                 letterSpacing: -2.2,
                 fontVariantNumeric: 'tabular-nums',
                 marginTop: 1,
@@ -5823,16 +5760,17 @@ export const demos = {
     const [timerOn, setTimerOn] = useState(false)
     return (
       <div style={{ width: 360 }}>
-        <Screen w={360} h={238} radius={24} bg="#10151F">
+        <Screen w={360} h={238} radius={24} bg="#10151F" style={{ isolation: 'isolate' }}>
           <Wallpaper tone="night" />
           <div
             aria-hidden
             style={{
               position: 'absolute',
               inset: 0,
+              borderRadius: 'inherit',
               background: 'rgba(12,16,24,0.34)',
-              backdropFilter: 'blur(22px)',
-              WebkitBackdropFilter: 'blur(22px)',
+              backdropFilter: 'blur(12px) saturate(165%)',
+              WebkitBackdropFilter: 'blur(12px) saturate(165%)',
             }}
           />
           <StatusBar dark />
@@ -5845,71 +5783,54 @@ export const demos = {
             }}
           >
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 68px', gap: 10 }}>
-              <div
-                onClick={() => setLamp(!lamp)}
-                style={{
-                  cursor: 'pointer',
-                  height: 68,
-                  borderRadius: 999,
-                  padding: '0 14px 0 10px',
-                  background: lamp ? 'rgba(255,255,255,0.88)' : 'rgba(255,255,255,0.16)',
-                  border: '0.5px solid rgba(255,255,255,0.22)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 12,
-                  transition: 'background .22s ease',
-                }}
-              >
-                <span
-                  style={{
-                    width: 48,
-                    height: 48,
-                    borderRadius: 999,
-                    display: 'grid',
-                    placeItems: 'center',
-                    background: lamp ? ios.orange : 'rgba(255,255,255,0.16)',
-                    color: '#fff',
-                    boxShadow: lamp ? '0 4px 12px rgba(255,149,0,0.42)' : undefined,
-                  }}
+              <button type="button" aria-pressed={lamp} onClick={() => setLamp(!lamp)}>
+                <Glass
+                  interactive
+                  material={lamp ? 'regular' : 'clear'}
+                  tint={lamp ? '#fff' : '#32333e'}
+                  style={{ height: 68, padding: '0 14px 0 10px', textAlign: 'left' }}
+                  contentStyle={{ display: 'flex', alignItems: 'center', gap: 12 }}
                 >
-                  {lamp ? <Sun size={20} /> : <Moon size={20} />}
-                </span>
-                <div>
-                  <div style={{ fontSize: 14, fontWeight: 600, color: lamp ? ios.label : '#fff' }}>书房灯</div>
-                  <div style={{ fontSize: 12, color: lamp ? ios.label2 : 'rgba(255,255,255,0.68)' }}>
-                    {lamp ? '已开启' : '已关闭'}
+                  <span
+                    style={{
+                      width: 48,
+                      height: 48,
+                      borderRadius: 999,
+                      display: 'grid',
+                      placeItems: 'center',
+                      background: lamp ? ios.orange : 'rgba(255,255,255,0.16)',
+                      color: '#fff',
+                      boxShadow: lamp ? '0 4px 12px rgba(255,149,0,0.42)' : undefined,
+                    }}
+                  >
+                    {lamp ? <Sun size={20} /> : <Moon size={20} />}
+                  </span>
+                  <div>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: lamp ? ios.label : '#fff' }}>书房灯</div>
+                    <div style={{ fontSize: 12, color: lamp ? ios.label2 : 'rgba(255,255,255,0.68)' }}>
+                      {lamp ? '已开启' : '已关闭'}
+                    </div>
                   </div>
-                </div>
-              </div>
-              <div
-                onClick={() => setTimerOn(!timerOn)}
-                style={{
-                  cursor: 'pointer',
-                  width: 68,
-                  height: 68,
-                  borderRadius: 999,
-                  background: timerOn ? ios.blue : 'rgba(255,255,255,0.16)',
-                  border: '0.5px solid rgba(255,255,255,0.22)',
-                  color: '#fff',
-                  display: 'grid',
-                  placeItems: 'center',
-                  transition: 'background .22s ease',
-                }}
-              >
-                <Bell size={22} />
-              </div>
+                </Glass>
+              </button>
+              <button type="button" aria-label="开始番茄钟" aria-pressed={timerOn} onClick={() => setTimerOn(!timerOn)}>
+                <Glass
+                  interactive
+                  tint={timerOn ? ios.blue : '#32333e'}
+                  material={timerOn ? 'regular' : 'clear'}
+                  style={{ height: 68, color: '#fff' }}
+                  contentStyle={{ display: 'grid', placeItems: 'center' }}
+                >
+                  <Bell size={22} />
+                </Glass>
+              </button>
             </div>
-            <div
-              style={{
-                borderRadius: 20,
-                padding: '12px 14px',
-                background: 'rgba(255,255,255,0.15)',
-                border: '0.5px solid rgba(255,255,255,0.2)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                color: '#fff',
-              }}
+            <Glass
+              radius={24}
+              tint="#32333e"
+              material="clear"
+              style={{ padding: '12px 14px', color: '#fff' }}
+              contentStyle={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
             >
               <div>
                 <div style={{ fontSize: 13.5, fontWeight: 600 }}>开始番茄钟</div>
@@ -5917,18 +5838,8 @@ export const demos = {
                   {timerOn ? '专注计时中 · 25:00' : '执行后系统重新渲染控件'}
                 </div>
               </div>
-              <span
-                style={{
-                  padding: '3px 8px',
-                  borderRadius: 8,
-                  background: 'rgba(255,255,255,0.14)',
-                  fontFamily: '"SF Mono", ui-monospace, monospace',
-                  fontSize: 10.5,
-                }}
-              >
-                ControlValueProvider
-              </span>
-            </div>
+              <span style={{ fontSize: 20, fontWeight: 550, fontVariantNumeric: 'tabular-nums' }}>25:00</span>
+            </Glass>
           </div>
           <HomeIndicator dark />
         </Screen>

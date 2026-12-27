@@ -40,6 +40,8 @@ import {
   Settings as LucideSettings,
   Share2 as LucideShare2,
   Signal as LucideSignal,
+  SkipBack as LucideSkipBack,
+  SkipForward as LucideSkipForward,
   SlidersHorizontal as LucideSlidersHorizontal,
   Smartphone as LucideSmartphone,
   Sparkles as LucideSparkles,
@@ -127,6 +129,8 @@ export const Send = vendorIcon('send', LucideSend)
 export const Settings = vendorIcon('settings', LucideSettings)
 export const Share2 = vendorIcon('share', LucideShare2)
 export const Signal = vendorIcon('signal', LucideSignal)
+export const SkipBack = vendorIcon('skip-back', LucideSkipBack)
+export const SkipForward = vendorIcon('skip-forward', LucideSkipForward)
 export const SlidersHorizontal = vendorIcon('sliders', LucideSlidersHorizontal)
 export const Smartphone = vendorIcon('smartphone', LucideSmartphone)
 export const Sparkles = vendorIcon('sparkles', LucideSparkles)

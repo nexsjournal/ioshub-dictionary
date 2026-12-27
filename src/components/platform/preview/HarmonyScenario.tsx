@@ -35,6 +35,7 @@ import {
   X,
 } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
+import { useLocale } from '../../../lib/useLocale'
 import type {
   LocalizedPlatformEntry,
   PlatformDemoScenario,
@@ -123,9 +124,7 @@ function HpNav({
           <span className="hp-icon-button" aria-hidden>
             <ArrowLeft size={21} strokeWidth={1.9} />
           </span>
-        ) : (
-          <span className="hp-nav-spacer" />
-        )}
+        ) : null}
         {mode === 'mini' || mode === 'modal' ? (
           <strong className="hp-nav-mini-title">{title}</strong>
         ) : (
@@ -178,10 +177,10 @@ function HpSectionHeader({
 }
 
 const appTabs = [
-  { label: 'Home', icon: <Home size={23} strokeWidth={1.75} /> },
-  { label: 'Explore', icon: <Compass size={23} strokeWidth={1.75} /> },
-  { label: 'Alerts', icon: <Bell size={23} strokeWidth={1.75} /> },
-  { label: 'Profile', icon: <User size={23} strokeWidth={1.75} /> },
+  { label: 'Home', icon: <Home size={24} strokeWidth={1.75} /> },
+  { label: 'Explore', icon: <Compass size={24} strokeWidth={1.75} /> },
+  { label: 'Alerts', icon: <Bell size={24} strokeWidth={1.75} /> },
+  { label: 'Profile', icon: <User size={24} strokeWidth={1.75} /> },
 ] as const
 
 function HpTabs({
@@ -220,6 +219,9 @@ function HpTabs({
           </span>
         ))}
       </div>
+      {variant === 'mini' ? (
+        <span className="hp-tabs-player"><Play size={21} fill="currentColor" /></span>
+      ) : null}
     </nav>
   )
 }
@@ -409,25 +411,25 @@ function HpRadio({
   )
 }
 
-function HpSlider({ value, stepped = false }: { value: number; stepped?: boolean }) {
+function HpSlider({ variant, state }: { variant: string; state: string }) {
+  const stepped = variant === 'stepped'
+  const start = variant === 'range' ? 24 : 0
+  const value = stepped ? 70 : start ? 82 : 68
   return (
-    <div className="hp-slider" data-stepped={stepped || undefined}>
+    <div className="hp-slider" data-state={state}>
       <div className="hp-slider-track">
-        <i style={{ width: `${value}%` }} />
-        <b style={{ left: `${value}%` }} />
+        <i style={{ marginLeft: `${start}%`, width: `${value - start}%` }} />
         {stepped ? (
           <span className="hp-slider-ticks" aria-hidden>
-            <i />
-            <i />
-            <i />
-            <i />
-            <i />
+            {Array.from({ length: 11 }, (_, index) => <i key={index} />)}
           </span>
         ) : null}
+        {start > 0 ? <b style={{ left: `${start}%` }} /> : null}
+        <b style={{ left: `${value}%` }} />
       </div>
       <div className="hp-slider-labels">
-        <small>Quiet</small>
-        <strong>{Math.round(value)}%</strong>
+        <small>Dim</small>
+        <strong>{start ? `${start}–${value}%` : `${value}%`}</strong>
         <small>Bright</small>
       </div>
     </div>
@@ -452,11 +454,7 @@ function HpAvatar({
 
 function HpPhoto({ tone = 0, className = '' }: { tone?: number; className?: string }) {
   return (
-    <span className={`hp-photo ${className}`.trim()} data-tone={tone} aria-hidden>
-      <i className="hp-photo-sun" />
-      <i className="hp-photo-ridge hp-photo-ridge--one" />
-      <i className="hp-photo-ridge hp-photo-ridge--two" />
-    </span>
+    <span className={`hp-photo ${className}`.trim()} data-tone={tone} aria-hidden />
   )
 }
 
@@ -596,7 +594,7 @@ function HpWheel({
         {columns.map((column, columnIndex) => (
           <div className="hp-wheel-column" key={`${columnIndex}-${column.unit ?? ''}`}>
             {column.values.map((value, index) => (
-              <span key={value} data-active={index === active || undefined}>
+              <span key={index} data-active={index === active || undefined}>
                 {value}
                 {index === active && column.unit ? <small>{column.unit}</small> : null}
               </span>
@@ -1158,7 +1156,6 @@ function ButtonScene({
     <HpScreen scene="button" label={label} compact={compact}>
       <HpNav title="Buttons" mode="mini" actions="none" className="hp-nav--soft" />
       <div className="hp-scroll hp-control-page">
-        <HpSectionHeader eyebrow="ACTION HIERARCHY" title="Clear, not loud" copy="Emphasized, normal, and text actions in one system." />
         <div className="hp-button-stage">
           <HpButton variant={variant} state={state} icon={<Plus size={18} />}>
             Continue
@@ -1169,20 +1166,6 @@ function ButtonScene({
           <HpButton variant="text" state={state === 'disabled' ? 'disabled' : 'normal'}>
             Not now
           </HpButton>
-        </div>
-        <div className="hp-radius-diagram">
-          <span>20</span>
-          <div>
-            <small>NORMAL RADIUS</small>
-            <strong>Rounded rectangle</strong>
-          </div>
-          <i>vp</i>
-        </div>
-        <div className="hp-control-note">
-          <span>
-            <Sparkles size={17} />
-          </span>
-          <p>Press feedback comes from the system. Brand color is reserved for the emphasized action.</p>
         </div>
       </div>
     </HpScreen>
@@ -1517,6 +1500,7 @@ function RadioScene({
 
 function SliderScene({
   variant,
+  state,
   compact,
   label,
 }: {
@@ -1534,21 +1518,12 @@ function SliderScene({
           <div className="hp-brightness-orb">
             <Sun size={46} strokeWidth={1.4} />
           </div>
-          <HpSlider value={variant === 'range' ? 82 : 68} stepped={variant === 'stepped'} />
+          <HpSlider variant={variant} state={state} />
         </div>
         <div className="hp-group-card">
           <HpSwitch on label="Adaptive brightness" />
           <HpSwitch on={false} label="Sunset warm tone" />
         </div>
-        {variant === 'stepped' ? (
-          <div className="hp-step-scale">
-            {['10', '30', '50', '70', '90', '100'].map((value) => (
-              <span key={value} data-active={value === '70' || undefined}>
-                {value}
-              </span>
-            ))}
-          </div>
-        ) : null}
       </div>
     </HpScreen>
   )
@@ -1600,65 +1575,85 @@ function SelectScene({
 
 function PickerScene({
   kind,
+  state,
   variant,
   compact,
   label,
 }: {
+  state: string
   kind: 'date' | 'time'
   variant: string
   compact: boolean
   label: string
 }) {
+  const { locale } = useLocale()
+  const zh = locale === 'zh'
   const isDate = kind === 'date'
+  const title = isDate ? (zh ? '选择日期' : 'Choose date') : (zh ? '选择时间' : 'Choose time')
+  const columns = isDate
+    ? [
+        { values: ['2024', '2025', '2026', '2027', '2028'], unit: zh ? '年' : undefined },
+        { values: ['10', '11', '12', '01', '02'], unit: zh ? '月' : undefined },
+        { values: ['14', '15', '16', '17', '18'], unit: zh ? '日' : undefined },
+      ]
+    : [
+        { values: ['06', '07', '08', '09', '10'], unit: zh ? '时' : 'h' },
+        { values: ['00', '15', '30', '45', '00'], unit: zh ? '分' : 'min' },
+      ]
+  const weekdays = zh ? ['一', '二', '三', '四', '五', '六', '日'] : ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+  const picker = (
+    <div className="hp-picker-card" data-variant={variant} data-state={state}>
+      {variant === 'inline' && isDate ? (
+        <div className="hp-inline-calendar">
+          <strong>{zh ? '2026年12月' : 'December 2026'}</strong>
+          {weekdays.map((day, index) => <small key={index}>{day}</small>)}
+          {Array.from({ length: 31 }, (_, index) => (
+            <span key={index} data-active={index === 15 || undefined}>{index + 1}</span>
+          ))}
+        </div>
+      ) : <HpWheel active={2} columns={columns} />}
+    </div>
+  )
+  const actions = (
+    <div className="hp-picker-actions">
+      <button type="button">{zh ? '取消' : 'Cancel'}</button>
+      <button type="button" data-primary>{zh ? '确定' : 'Confirm'}</button>
+    </div>
+  )
   return (
-    <HpScreen scene={isDate ? 'arkui-datepicker' : 'arkui-timepicker'} label={label} compact={compact}>
-      <HpNav
-        title={isDate ? 'Choose date' : 'Choose time'}
-        mode="mini"
-        back
-        actions="none"
-        className="hp-nav--soft"
-      />
+    <HpScreen
+      scene={isDate ? 'arkui-datepicker' : 'arkui-timepicker'}
+      label={label}
+      compact={compact}
+      overlay={variant === 'dialog' ? (
+        <div className="hp-scrim" data-open>
+          <section className="hp-dialog hp-picker-dialog">
+            <h2>{title}</h2>
+            {picker}
+            {actions}
+          </section>
+        </div>
+      ) : null}
+    >
+      <HpNav title={title} mode="mini" back actions="none" className="hp-nav--soft" />
       <div className="hp-scroll hp-picker-page">
         <div className="hp-picker-summary">
-          <span>{isDate ? 'ARRIVAL DATE' : 'REMINDER TIME'}</span>
-          <strong>{isDate ? 'Tue, 16 December' : '08:30'}</strong>
-          <small>{isDate ? 'Standard delivery' : 'China Standard Time'}</small>
+          {isDate ? (
+            <>
+              <span>{zh ? '送达日期' : 'ARRIVAL DATE'}</span>
+              <strong>{zh ? '12月16日 星期三' : 'Wed, 16 December'}</strong>
+              <small>{zh ? '标准配送' : 'Standard delivery'}</small>
+            </>
+          ) : (
+            <>
+              <span>{zh ? '提醒时间' : 'REMINDER TIME'}</span>
+              <strong>08:30</strong>
+              <small>{zh ? '24 小时制' : '24-hour clock'} · UTC+8</small>
+            </>
+          )}
         </div>
-        <div className="hp-picker-card" data-variant={variant}>
-          <HpWheel
-            active={2}
-            columns={
-              isDate
-                ? [
-                    { values: ['2024', '2025', '2026', '2027'], unit: '年' },
-                    { values: ['10', '11', '12', '01'], unit: '月' },
-                    { values: ['14', '15', '16', '17'], unit: '日' },
-                  ]
-                : [
-                    { values: ['07', '08', '09', '10'], unit: '时' },
-                    { values: ['00', '15', '30', '45'], unit: '分' },
-                  ]
-            }
-          />
-        </div>
-        {variant === 'inline' ? (
-          <div className="hp-inline-calendar">
-            {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day) => (
-              <small key={day}>{day}</small>
-            ))}
-            {Array.from({ length: 14 }, (_, index) => (
-              <span key={index} data-active={index === 9 || undefined}>
-                {index + 8}
-              </span>
-            ))}
-          </div>
-        ) : (
-          <div className="hp-picker-actions">
-            <button type="button">Cancel</button>
-            <button type="button" data-primary>Confirm</button>
-          </div>
-        )}
+        {variant !== 'dialog' ? picker : null}
+        {variant === 'wheel' ? actions : null}
       </div>
     </HpScreen>
   )
@@ -2665,9 +2660,9 @@ export function HarmonyScenario({
     case 'arkui-select':
       return <SelectScene variant={variant} state={state} compact={compact} label={label} />
     case 'arkui-datepicker':
-      return <PickerScene kind="date" variant={variant} compact={compact} label={label} />
+      return <PickerScene state={state} kind="date" variant={variant} compact={compact} label={label} />
     case 'arkui-timepicker':
-      return <PickerScene kind="time" variant={variant} compact={compact} label={label} />
+      return <PickerScene state={state} kind="time" variant={variant} compact={compact} label={label} />
     case 'list':
       return <ListScene variant={variant} state={state} compact={compact} label={label} />
     case 'hds-list-item':

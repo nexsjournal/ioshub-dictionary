@@ -435,7 +435,7 @@ export const vendorEntries: PlatformEntry[] = [
       st('compact', '收起', 'Collapsed', '显示胶囊摘要', 'Capsule summary'),
       st('expanded', '展开', 'Expanded', '点击胶囊展开卡片', 'Tap to expand'),
       st('updated', '更新', 'Updated', '进度或状态变化', 'Progress or status changes'),
-      st('dismissed', '收起', 'Dismissed', '点击空白收起', 'Tap outside to collapse'),
+      st('dismissed', '已清除', 'Dismissed', '任务结束后胶囊消失', 'The capsule disappears when the task ends'),
     ],
     tokens: [
       { name: 'coloros.cloud.radius', value: '28px（采样）', layer: 'observed' },
@@ -453,7 +453,7 @@ export const vendorEntries: PlatformEntry[] = [
     demo: {
       renderer: 'coloros',
       scenario: 'fluid-cloud',
-      initialVariant: 'card',
+      initialVariant: 'media',
       initialState: 'expanded',
     },
     related: ['android-coloros-notification', 'android-coloros-lock-screen'],

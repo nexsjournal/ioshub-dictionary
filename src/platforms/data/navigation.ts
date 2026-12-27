@@ -217,7 +217,7 @@ export const navigationEntries: PlatformEntry[] = [
     evidence: 'official-spec',
     confidence: 'high',
     sources: [source.m3Components, source.composeM3, source.views, source.adaptive],
-    demo: { renderer: 'material', scenario: 'rail-drawer', initialVariant: 'rail' },
+    demo: { renderer: 'material', scenario: 'rail-drawer', initialVariant: 'collapsed' },
     related: ['android-navigation-bar', 'android-navigation-drawer', 'android-adaptive-layout'],
     pitfalls: [b('窄屏不要硬塞 rail；compact 应退回 Navigation bar。', 'Do not force a rail on compact windows; fall back to Navigation bar.')],
     tags: ['M3', 'Navigation', 'Adaptive'],
@@ -262,7 +262,7 @@ export const navigationEntries: PlatformEntry[] = [
     evidence: 'official-spec',
     confidence: 'high',
     sources: [source.m3Components, source.composeM3, source.views],
-    demo: { renderer: 'material', scenario: 'rail-drawer', initialVariant: 'drawer' },
+    demo: { renderer: 'material', scenario: 'rail-drawer', initialVariant: 'modal', initialState: 'open' },
     related: ['android-navigation-rail', 'android-navigation-bar', 'android-adaptive-layout'],
     pitfalls: [
       b('Drawer 不负责页面内部操作；它只切换大目的地或提供全局入口。', 'A drawer switches major destinations or exposes global entries, not local page actions.'),
@@ -369,7 +369,7 @@ export const navigationEntries: PlatformEntry[] = [
     evidence: 'official-spec',
     confidence: 'high',
     sources: [source.m3Expressive, source.composeReleases],
-    demo: { renderer: 'material', scenario: 'floating-toolbar' },
+    demo: { renderer: 'material', scenario: 'floating-toolbar', initialState: 'visible' },
     related: ['android-top-app-bar', 'android-button-group'],
     pitfalls: [
       b('浮动工具栏要避开系统手势区，并提供可预测的锚点。', 'Keep it clear of system gesture areas and anchor it predictably.'),

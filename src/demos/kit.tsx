@@ -5,7 +5,7 @@
  *  - 只用内联样式 + ios.* 色板，保证缩放后像素一致
  *  - 动画统一写在 src/demos/anim.css，类名前缀 demo-
  */
-import { Fragment, useEffect, useId, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import {
   ChevronRight,
@@ -45,10 +45,8 @@ export const ios = {
 export const FONT =
   '-apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif'
 
-const frostedFill =
-  'linear-gradient(180deg, rgba(252,252,254,0.8) 0%, rgba(244,244,249,0.72) 100%)'
-const frostedShadow =
-  '0 0 0 0.5px rgba(60,60,67,0.14), inset 0 1px 0 rgba(255,255,255,0.92), 0 24px 58px -20px rgba(15,23,42,0.42), 0 3px 10px -2px rgba(15,23,42,0.1)'
+const glassShadow =
+  '0 0 0 0.5px rgba(20,24,36,0.09), 0 2px 4px rgba(20,24,36,0.06), 0 6px 20px rgba(20,24,36,0.11), inset 0 1px 1px rgba(255,255,255,0.88), inset 0 -1px 1px rgba(255,255,255,0.48)'
 
 /* ── iOS 系统外壳 ───────────────────────────────────── */
 
@@ -153,7 +151,7 @@ export function HomeIndicator({ dark = false, bottom = 6 }: { dark?: boolean; bo
   )
 }
 
-/** 中性照片缩略图（扁平插画，不用花渐变） */
+/** 相册和玻璃背景共用本地照片。 */
 export function PhotoThumb({
   w = 44,
   h = 44,
@@ -164,99 +162,24 @@ export function PhotoThumb({
   w?: number | string
   h?: number | string
   radius?: number
-  scene?: 'mountain' | 'coast' | 'city' | 'desert'
+  scene?: 'mountain' | 'coast' | 'city' | 'desert' | 'glass'
   style?: CSSProperties
 }) {
-  const uid = useId().replace(/:/g, '')
   return (
     <div
+      aria-hidden
       style={{
         width: w,
         height: h,
         borderRadius: radius,
-        overflow: 'hidden',
         flex: '0 0 auto',
+        backgroundImage: `url(/preview/${scene}.webp)`,
+        backgroundSize: 'cover',
+        backgroundPosition: scene === 'glass' ? '50% 64%' : 'center',
         boxShadow: 'inset 0 0 0 0.5px rgba(0,0,0,0.08)',
         ...style,
       }}
-    >
-      <svg width="100%" height="100%" viewBox="0 0 44 44" preserveAspectRatio="xMidYMid slice" aria-hidden>
-        {scene === 'mountain' ? (
-          <>
-            <defs>
-              <linearGradient id={`${uid}-sky`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#AFC9DF" />
-                <stop offset="1" stopColor="#E8EEF3" />
-              </linearGradient>
-              <linearGradient id={`${uid}-haze`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#F5F8FA" stopOpacity="0" />
-                <stop offset="1" stopColor="#F5F8FA" stopOpacity=".55" />
-              </linearGradient>
-            </defs>
-            <rect width="44" height="44" fill={`url(#${uid}-sky)`} />
-            <circle cx="32.5" cy="11.8" r="5.4" fill="#F6D28A" opacity=".25" />
-            <circle cx="32.5" cy="11.8" r="3.6" fill="#F3C775" />
-            <path d="M0 30.5 10.5 18l6.2 6.8L24 17l8 9.2 5-4.8 7 7.8V44H0Z" fill="#8CA3B8" />
-            <path d="M0 35 12 22.8l7.6 7.5L28 24l7 7.5 9-5.2V44H0Z" fill="#6F8B78" />
-            <path d="M0 39.4 9.6 32l9.2 6.4 9.8-5 15.4 8.6V44H0Z" fill="#4F6A57" />
-            <rect y="26" width="44" height="9" fill={`url(#${uid}-haze)`} />
-          </>
-        ) : scene === 'coast' ? (
-          <>
-            <defs>
-              <linearGradient id={`${uid}-sky`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#C9DEE9" />
-                <stop offset="1" stopColor="#F4E9D5" />
-              </linearGradient>
-              <linearGradient id={`${uid}-sea`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#79A9BE" />
-                <stop offset="1" stopColor="#4F819B" />
-              </linearGradient>
-            </defs>
-            <rect width="44" height="44" fill={`url(#${uid}-sky)`} />
-            <circle cx="14" cy="13" r="4.2" fill="#F4D18B" />
-            <rect y="22" width="44" height="15" fill={`url(#${uid}-sea)`} />
-            <path d="M0 22.5c6-2.4 10.4 2.1 15.6 0S25.6 20 31 22.4s8.2 1 13-1.2" fill="none" stroke="#AFD3DF" strokeWidth="1.2" opacity=".7" />
-            <path d="M0 34.5c7-1 9.4-2.2 16.8-1.2 7.2 1 9.8 2.4 17 1.3 4-.6 6.3-.3 10.2.7V44H0Z" fill="#E9D3AD" />
-            <path d="M27 17.5c2.6-3.2 7.4-3.4 10.3-.6" fill="none" stroke="#5D8297" strokeWidth="1" opacity=".5" />
-          </>
-        ) : scene === 'city' ? (
-          <>
-            <defs>
-              <linearGradient id={`${uid}-sky`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#CED9EA" />
-                <stop offset="1" stopColor="#F0E4E4" />
-              </linearGradient>
-            </defs>
-            <rect width="44" height="44" fill={`url(#${uid}-sky)`} />
-            <circle cx="33" cy="10.7" r="3.2" fill="#F3C97E" opacity=".9" />
-            <path d="M2 43V23h8v20M11 43V16h9v27M21 43V26h7v17M29 43V12h10v31M39 43V21h5v22" fill="#8291A6" />
-            <g fill="#FAE3A6" opacity=".9">
-              <rect x="4" y="26" width="2" height="2" rx=".4" />
-              <rect x="7" y="30" width="2" height="2" rx=".4" />
-              <rect x="14" y="20" width="2" height="2" rx=".4" />
-              <rect x="17" y="24" width="2" height="2" rx=".4" />
-              <rect x="31" y="16" width="2" height="2" rx=".4" />
-              <rect x="35" y="21" width="2" height="2" rx=".4" />
-            </g>
-            <rect y="39" width="44" height="5" fill="#617085" />
-          </>
-        ) : (
-          <>
-            <defs>
-              <linearGradient id={`${uid}-sky`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#F0D2B2" />
-                <stop offset="1" stopColor="#F8EADB" />
-              </linearGradient>
-            </defs>
-            <rect width="44" height="44" fill={`url(#${uid}-sky)`} />
-            <circle cx="31" cy="12" r="4.4" fill="#EFB16B" />
-            <path d="M0 30c8-7.4 17.4-8.4 27-2.2 6 3.8 11 4.1 17 1.4V44H0Z" fill="#D9A96F" />
-            <path d="M0 37.4c10-5.8 17.6-5.2 25.6-.5 7 4.1 12.4 3.9 18.4.2V44H0Z" fill="#BC824D" />
-          </>
-        )}
-      </svg>
-    </div>
+    />
   )
 }
 
@@ -302,7 +225,7 @@ export function Screen({
   )
 }
 
-/** 液态玻璃容器：refract=true 时挂载真实 SVG Snell 折射滤镜（仅用于非嵌套顶层浮层） */
+/** 大面积浮层滤掉背景文字，透明控件保留细节供边缘折射。 */
 export function Glass({
   children,
   radius = 999,
@@ -310,7 +233,8 @@ export function Glass({
   contentStyle,
   tint,
   interactive = false,
-  refract = false,
+  material = 'regular',
+  className,
 }: {
   children?: ReactNode
   radius?: number
@@ -318,66 +242,41 @@ export function Glass({
   contentStyle?: CSSProperties
   tint?: string
   interactive?: boolean
-  refract?: boolean
+  material?: 'regular' | 'clear' | 'panel'
+  className?: string
 }) {
+  const panel = material === 'panel'
+  const clear = material === 'clear'
   const background = tint
-    ? `color-mix(in srgb, ${tint} 9%, rgba(250,250,252,0.68))`
-    : 'rgba(250,250,252,0.36)'
-  const boxShadow =
-    'inset 0 0.75px 0 rgba(255,255,255,0.84), inset 0 -0.75px 0 rgba(60,60,67,0.14), 0 1px 2px rgba(0,0,0,0.08), 0 8px 20px -14px rgba(0,0,0,0.24)'
-  const resolvedContentStyle =
-    contentStyle ??
-    (style?.display === 'flex' || style?.display === 'inline-flex'
-      ? {
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: style.gap,
-        }
-      : undefined)
-  if (refract) {
-    return (
-      <LiquidGlass
-        radius={radius}
-        bezel={Math.max(6, Math.min(radius === 999 ? 11 : radius * 0.48, 16))}
-        thickness={11}
-        ior={1.46}
-        dispersion={0.035}
-        blur={12}
-        saturation={1.6}
-        specular={0.44}
-        lightAngle={-135}
-        interactive={interactive}
-        tint="transparent"
-        className="demo-glass demo-glass-refract"
-        style={{
-          borderRadius: radius,
-          background,
-          boxShadow,
-          ...style,
-        }}
-        contentStyle={resolvedContentStyle}
-      >
-        {children}
-      </LiquidGlass>
-    )
-  }
+    ? `color-mix(in srgb, ${tint} ${clear ? 66 : 84}%, transparent)`
+    : `rgba(250,250,252,${panel ? 0.74 : clear ? 0.065 : 0.45})`
+  const flex = style?.display === 'flex' || style?.display === 'inline-flex'
   return (
-    <div
-      className={interactive ? 'demo-glass demo-glass-interactive' : 'demo-glass'}
+    <LiquidGlass
+      radius={radius}
+      bezel={panel ? 16 : 9}
+      thickness={panel ? 26 : clear ? 29 : 23}
+      dispersion={panel ? 0 : 0.035}
+      blur={panel ? 14 : clear ? 0.35 : 3}
+      saturation={panel ? 1.65 : 1.45}
+      specular={clear ? 0.88 : 0.62}
+      interactive={interactive}
+      tint={background}
+      className={className ? `demo-glass ${className}` : 'demo-glass'}
       style={{
-        borderRadius: radius,
-        background,
-        boxShadow,
-        backdropFilter: 'blur(16px) saturate(165%)',
-        WebkitBackdropFilter: 'blur(16px) saturate(165%)',
-        position: 'relative',
-        cursor: interactive ? 'pointer' : undefined,
+        '--demo-opaque': tint ?? (clear && contentStyle?.color === '#fff' ? '#303038' : '#f5f5f7'),
+        boxShadow: glassShadow,
         ...style,
-      }}
+      } as CSSProperties}
+      contentStyle={contentStyle ?? (flex ? {
+        display: 'flex',
+        alignItems: style.alignItems,
+        justifyContent: style.justifyContent,
+        gap: style.gap,
+      } : undefined)}
     >
       {children}
-    </div>
+    </LiquidGlass>
   )
 }
 
@@ -506,7 +405,7 @@ export function BarButton({
   children,
   glass = false,
   circle = true,
-  tint = ios.blue,
+  tint = ios.label,
 }: {
   children: ReactNode
   glass?: boolean
@@ -517,9 +416,9 @@ export function BarButton({
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
-    minWidth: 34,
-    width: circle ? 34 : undefined,
-    height: 34,
+    minWidth: 38,
+    width: circle ? 38 : undefined,
+    height: 38,
     padding: circle ? 0 : '0 10px',
     borderRadius: 999,
     color: tint,
@@ -532,7 +431,7 @@ export function BarButton({
   if (!glass) return <span style={base}>{children}</span>
   return (
     <Glass
-      refract
+      className="demo-bar-button"
       interactive
       style={base}
       contentStyle={{
@@ -588,12 +487,10 @@ export function NavBar({
   const material: CSSProperties =
     resolved === 'glass'
       ? {
-          background:
-            'linear-gradient(180deg, rgba(250,250,252,0.7) 0%, rgba(247,247,250,0.52) 100%)',
-          backdropFilter: 'blur(28px) saturate(170%)',
-          WebkitBackdropFilter: 'blur(28px) saturate(170%)',
-          boxShadow:
-            'inset 0 0.75px 0 rgba(255,255,255,0.78), inset 0 -0.5px 0 rgba(60,60,67,0.12)',
+          background: 'linear-gradient(rgba(249,249,251,0.62), rgba(249,249,251,0.08))',
+          backdropFilter: 'blur(10px) saturate(145%)',
+          WebkitBackdropFilter: 'blur(10px) saturate(145%)',
+          maskImage: 'linear-gradient(#000 45%, transparent)',
         }
       : resolved === 'solid'
         ? { background: '#F9F9F9' }
@@ -614,7 +511,7 @@ export function NavBar({
     >
       <div
         style={{
-          flex: compact ? '0 0 auto' : '0 1 74px',
+          flex: compact ? '0 0 auto' : '0 1 82px',
           minWidth: 0,
           display: 'flex',
           gap: compact ? 4 : 6,
@@ -657,7 +554,7 @@ export function NavBar({
       </div>
       <div
         style={{
-          flex: compact ? '0 0 auto' : '0 1 74px',
+          flex: compact ? '0 0 auto' : '0 1 82px',
           minWidth: 0,
           display: 'flex',
           gap: compact ? 4 : 6,
@@ -705,7 +602,7 @@ export function NavBar({
           ) : null}
         </div>
       ) : null}
-      {scrollEdge !== 'none' ? (
+      {scrollEdge === 'soft' ? (
         <div
           aria-hidden
           style={{
@@ -713,19 +610,12 @@ export function NavBar({
             left: 0,
             right: 0,
             top: '100%',
-            height: 52,
+            height: 14,
             pointerEvents: 'none',
             background: `linear-gradient(to bottom, ${scrim ?? '#F9F9F9'}A0 0%, ${scrim ?? '#F9F9F9'}38 50%, ${scrim ?? '#F9F9F9'}00 100%)`,
-            ...(scrollEdge === 'soft'
-              ? {
-                  backdropFilter: 'blur(18px) saturate(165%)',
-                  WebkitBackdropFilter: 'blur(18px) saturate(165%)',
-                  maskImage:
-                    'linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.86) 34%, rgba(0,0,0,0.35) 72%, rgba(0,0,0,0) 100%)',
-                  WebkitMaskImage:
-                    'linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.86) 34%, rgba(0,0,0,0.35) 72%, rgba(0,0,0,0) 100%)',
-                }
-              : {}),
+            backdropFilter: 'blur(8px) saturate(150%)',
+            WebkitBackdropFilter: 'blur(8px) saturate(150%)',
+            maskImage: 'linear-gradient(#000, transparent)',
           }}
         />
       ) : null}
@@ -908,11 +798,9 @@ export function TabBar({
             top: dense ? 3 : 4,
             bottom: dense ? 3 : 4,
             width: `calc((100% - ${dense ? 8 : 12}px) / ${slotCount})`,
-            borderRadius: dense ? 11 : 18,
-            background:
-              'linear-gradient(180deg, rgba(255,255,255,0.74) 0%, rgba(246,246,249,0.48) 100%)',
-            boxShadow:
-              'inset 0 0.75px 0 rgba(255,255,255,0.94), inset 0 -0.75px 0 rgba(60,60,67,0.14), inset 0 0 0 0.5px rgba(255,255,255,0.62), 0 2px 7px -3px rgba(0,0,0,0.22)',
+            borderRadius: 999,
+            background: drag ? 'rgba(255,255,255,0.48)' : 'rgba(40,40,48,0.08)',
+            boxShadow: drag ? glassShadow : undefined,
             transform: `translate3d(${indicatorPosition * 100}%, 0, 0) scale(${indicatorSx}, ${indicatorSy})`,
             transition: drag
               ? 'none'
@@ -944,8 +832,8 @@ export function TabBar({
               alignItems: 'center',
               justifyContent: 'center',
               gap: dense ? 1 : 2,
-              minWidth: dense ? 0 : 48,
-              color: on ? ios.blue : ios.gray,
+              minWidth: 0,
+              color: on ? ios.blue : ios.label,
               position: 'relative',
               zIndex: 1,
               cursor: onSelect ? 'pointer' : undefined,
@@ -1005,16 +893,7 @@ export function TabBar({
   )
   if (glass) {
     const bar = (
-      <Glass
-        refract
-        radius={minimized ? 999 : 24}
-        style={{
-          overflow: 'hidden',
-          boxShadow:
-            '0 10px 24px -16px rgba(0,0,0,0.22), 0 1px 3px rgba(0,0,0,0.08), inset 0 0 0 0.5px rgba(255,255,255,0.46)',
-        }}
-        contentStyle={{ display: 'block' }}
-      >
+      <Glass style={{ overflow: 'hidden', flex: separateSearch ? 1 : undefined }}>
         {inner}
       </Glass>
     )
@@ -1023,12 +902,11 @@ export function TabBar({
       <div style={{ display: 'flex', alignItems: 'center', gap: dense ? 5 : 8 }}>
         {bar}
         <Glass
-          refract
           radius={999}
           interactive
           style={{
-            width: dense ? 29 : 44,
-            height: dense ? 29 : 44,
+            width: dense ? 34 : 54,
+            height: dense ? 34 : 54,
             flex: '0 0 auto',
             color: ios.label,
           }}
@@ -1040,7 +918,7 @@ export function TabBar({
             lineHeight: 0,
           }}
         >
-          <Search size={dense ? 14 : 18} strokeWidth={2.15} />
+          <Search size={dense ? 16 : 22} strokeWidth={2.15} />
         </Glass>
       </div>
     )
@@ -1176,28 +1054,24 @@ export function Btn({
         </span>
       )
     case 'glass':
-      return <Glass style={{ ...base, color: tint }}>{Icon ? <Icon size={fs + 2} /> : null}{children}</Glass>
     case 'prominentGlass':
-      return (
-        <Glass tint={tint} style={{ ...base, color: '#fff', background: tint }}>
-          {Icon ? <Icon size={fs + 2} /> : null}
-          {children}
-        </Glass>
-      )
     case 'clearGlass':
+    case 'prominentClearGlass': {
+      const prominent = variant === 'prominentGlass' || variant === 'prominentClearGlass'
+      const clear = variant === 'clearGlass' || variant === 'prominentClearGlass'
       return (
-        <Glass style={{ ...base, color: tint, background: 'rgba(255,255,255,0.28)' }}>
+        <Glass
+          radius={radius}
+          interactive
+          material={clear ? 'clear' : 'regular'}
+          tint={prominent ? tint : undefined}
+          style={{ ...base, color: prominent ? '#fff' : tint }}
+        >
           {Icon ? <Icon size={fs + 2} /> : null}
           {children}
         </Glass>
       )
-    case 'prominentClearGlass':
-      return (
-        <Glass style={{ ...base, color: '#fff', background: `color-mix(in srgb, ${tint} 72%, transparent)` }}>
-          {Icon ? <Icon size={fs + 2} /> : null}
-          {children}
-        </Glass>
-      )
+    }
   }
 }
 
@@ -1286,7 +1160,7 @@ export function List({
   header?: string
   w?: number
 }) {
-  const radius = style === 'plain' ? 0 : style === 'grouped' ? 0 : 12
+  const radius = style === 'plain' ? 0 : style === 'grouped' ? 0 : 22
   return (
     <div style={{ width: w, fontFamily: FONT }}>
       {header ? (
@@ -1327,7 +1201,7 @@ export function Sheet({
   title,
   dim = true,
   w = 320,
-  radius = 20,
+  radius = 28,
 }: {
   children?: ReactNode
   detent?: 'medium' | 'large' | 'full'
@@ -1350,17 +1224,13 @@ export function Sheet({
           }}
         />
       ) : null}
-      <div
+      <Glass
+        material="panel"
+        radius={radius}
         style={{
           position: 'relative',
           marginTop: detent === 'full' ? 0 : 40,
           height: h,
-          background: frostedFill,
-          backdropFilter: 'blur(34px) saturate(190%)',
-          WebkitBackdropFilter: 'blur(34px) saturate(190%)',
-          borderRadius: `${radius}px ${radius}px 0 0`,
-          boxShadow:
-            '0 -18px 48px -18px rgba(15,23,42,0.42), inset 0 1px 0 rgba(255,255,255,0.9), 0 0 0 0.5px rgba(60,60,67,0.12)',
           overflow: 'hidden',
         }}
       >
@@ -1388,7 +1258,7 @@ export function Sheet({
           </div>
         ) : null}
         {children}
-      </div>
+      </Glass>
     </div>
   )
 }
@@ -1406,16 +1276,13 @@ export function Alert({
   textField?: string
   w?: number
 }) {
-  const horizontal = buttons.length <= 2 && !textField
+  const horizontal = buttons.length <= 2
   return (
-    <div
+    <Glass
+      material="panel"
+      radius={30}
       style={{
         width: w,
-        borderRadius: 14,
-        background: frostedFill,
-        backdropFilter: 'blur(36px) saturate(190%)',
-        WebkitBackdropFilter: 'blur(36px) saturate(190%)',
-        boxShadow: frostedShadow,
         fontFamily: FONT,
         overflow: 'hidden',
         textAlign: 'center',
@@ -1451,21 +1318,22 @@ export function Alert({
         style={{
           display: 'flex',
           flexDirection: horizontal ? 'row' : 'column',
-          borderTop: `1px solid ${ios.sep}`,
+          padding: '0 12px 12px',
+          gap: 8,
         }}
       >
-        {buttons.map((b, i) => (
+        {buttons.map((b) => (
           <div
             key={b.label}
             style={{
-              flex: 1,
-              padding: '11px 8px',
-              fontSize: 17,
+              flex: horizontal ? 1 : undefined,
+              padding: '9px 8px',
+              fontSize: 16,
               lineHeight: '22px',
-              color: b.style === 'destructive' ? ios.red : ios.blue,
-              fontWeight: b.style === 'preferred' ? 600 : 400,
-              borderLeft: horizontal && i > 0 ? `1px solid ${ios.sep}` : undefined,
-              borderTop: !horizontal && i > 0 ? `1px solid ${ios.sep}` : undefined,
+              borderRadius: 999,
+              background: b.style === 'preferred' ? ios.blue : 'rgba(80,80,90,0.09)',
+              color: b.style === 'preferred' ? '#fff' : b.style === 'destructive' ? ios.red : ios.label,
+              fontWeight: b.style === 'cancel' ? 500 : 600,
               textAlign: 'center',
             }}
           >
@@ -1473,7 +1341,7 @@ export function Alert({
           </div>
         ))}
       </div>
-    </div>
+    </Glass>
   )
 }
 
@@ -1489,15 +1357,12 @@ export function ActionSheet({
   cancel?: string | null
 }) {
   return (
-    <div style={{ width: 280, fontFamily: FONT, display: 'grid', gap: 8 }}>
-      <div
+    <div style={{ width: 312, fontFamily: FONT, display: 'grid', gap: 8 }}>
+      <Glass
+        material="panel"
+        radius={28}
         style={{
-          borderRadius: 14,
-          background: frostedFill,
-          backdropFilter: 'blur(34px) saturate(190%)',
-          WebkitBackdropFilter: 'blur(34px) saturate(190%)',
           overflow: 'hidden',
-          boxShadow: frostedShadow,
         }}
       >
         {title || message ? (
@@ -1518,9 +1383,9 @@ export function ActionSheet({
           <div
             key={a.label}
             style={{
-              padding: '13px 16px',
+              padding: '10px 16px',
               textAlign: 'center',
-              fontSize: 18,
+              fontSize: 17,
               lineHeight: '24px',
               color: a.destructive ? ios.red : ios.blue,
               fontWeight: a.preferred ? 600 : 400,
@@ -1530,24 +1395,21 @@ export function ActionSheet({
             {a.label}
           </div>
         ))}
-      </div>
+      </Glass>
       {cancel ? (
-        <div
+        <Glass
+          material="panel"
+          radius={999}
           style={{
-            borderRadius: 14,
-            background: frostedFill,
-            backdropFilter: 'blur(34px) saturate(190%)',
-            WebkitBackdropFilter: 'blur(34px) saturate(190%)',
-            padding: '13px 16px',
+            padding: '10px 16px',
             textAlign: 'center',
-            fontSize: 18,
+            fontSize: 17,
             fontWeight: 600,
-            color: ios.blue,
-            boxShadow: frostedShadow,
+            color: ios.label,
           }}
         >
           {cancel}
-        </div>
+        </Glass>
       ) : null}
     </div>
   )
@@ -1584,18 +1446,15 @@ export function Popover({
           : { right: -7, top: '50%', marginTop: -7, transform: 'rotate(45deg)' }
   return (
     <div style={{ position: 'relative', width: w, fontFamily: FONT }}>
-      <div
+      <Glass
+        material="panel"
+        radius={22}
         style={{
-          borderRadius: 14,
-          background: frostedFill,
-          backdropFilter: 'blur(34px) saturate(190%)',
-          WebkitBackdropFilter: 'blur(34px) saturate(190%)',
-          boxShadow: frostedShadow,
           overflow: 'hidden',
         }}
       >
         {children}
-      </div>
+      </Glass>
       <div
         style={{
           position: 'absolute',
@@ -1644,7 +1503,6 @@ export function EditMenu({
       style={{ position: 'relative', display: 'inline-flex', fontFamily: FONT }}
     >
       <Glass
-        refract
         radius={16}
         style={{
           position: 'relative',
@@ -1756,15 +1614,12 @@ export function Menu({
 }) {
   if (palette) {
     return (
-      <div
+      <Glass
+        material="panel"
+        radius={24}
         style={{
           width: w,
           padding: 10,
-          borderRadius: 14,
-          background: frostedFill,
-          backdropFilter: 'blur(34px) saturate(190%)',
-          WebkitBackdropFilter: 'blur(34px) saturate(190%)',
-          boxShadow: frostedShadow,
           display: 'flex',
           gap: 8,
           justifyContent: 'center',
@@ -1791,18 +1646,15 @@ export function Menu({
             </div>
           )
         })}
-      </div>
+      </Glass>
     )
   }
   return (
-    <div
+    <Glass
+      material="panel"
+      radius={24}
       style={{
         width: w,
-        borderRadius: 14,
-        background: frostedFill,
-        backdropFilter: 'blur(34px) saturate(190%)',
-        WebkitBackdropFilter: 'blur(34px) saturate(190%)',
-        boxShadow: frostedShadow,
         fontFamily: FONT,
         overflow: 'hidden',
         padding: 5,
@@ -1838,7 +1690,7 @@ export function Menu({
           </div>
         )
       })}
-    </div>
+    </Glass>
   )
 }
 
@@ -1860,19 +1712,11 @@ export function SearchField({
   return (
     <div style={{ width: w, fontFamily: FONT }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <div
-          style={{
-            flex: 1,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-            height: 36,
-            padding: '0 10px',
-            borderRadius: 10,
-            background: 'rgba(60,60,67,0.08)',
-          }}
+        <Glass
+          style={{ flex: 1, minWidth: 0, height: 40, padding: '0 14px' }}
+          contentStyle={{ display: 'flex', alignItems: 'center', gap: 7, whiteSpace: 'nowrap' }}
         >
-          <Search size={15} color={ios.gray} />
+          <Search size={18} color={ios.label2} />
           {tokens?.map((t) => (
             <span
               key={t}
@@ -1888,7 +1732,7 @@ export function SearchField({
               {t}
             </span>
           ))}
-          <span style={{ fontSize: 15, color: ios.label3 }}>{placeholder}</span>
+          <span style={{ fontSize: 15, color: ios.label2, overflow: 'hidden', textOverflow: 'ellipsis' }}>{placeholder}</span>
           {mode === 'integrated' ? (
             <span
               style={{
@@ -1906,7 +1750,7 @@ export function SearchField({
               <X size={11} strokeWidth={3} />
             </span>
           ) : null}
-        </div>
+        </Glass>
         {cancel ? <span style={{ fontSize: 15, color: ios.blue }}>取消</span> : null}
       </div>
       {scope ? (

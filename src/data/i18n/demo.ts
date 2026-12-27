@@ -119,6 +119,7 @@ export const demoEn: DemoTranslationMap = {
   "设计评审": "Design Review",
   "会议室 3": "Meeting Room 3",
   "周会": "Weekly Sync",
+  "迭代复盘": "Sprint Review",
   "线上": "Online",
   "玻璃浮动": "Floating glass",
   "滚动收起": "Minimize on scroll",

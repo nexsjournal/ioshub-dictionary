@@ -16,7 +16,7 @@ export function GlassPlayground() {
   const [ior, setIor] = useState(1.5)
   const [dispersion, setDispersion] = useState(0.08)
   const [specular, setSpecular] = useState(0.55)
-  const [blur, setBlur] = useState(6)
+  const [blur, setBlur] = useState(2)
   const [radius, setRadius] = useState(28)
 
   const svgOk = supportsSvgBackdrop()

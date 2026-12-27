@@ -284,13 +284,14 @@
   animation: demo-float 2.6s ease-in-out infinite;
 }
 .demo-in-pop {
-  animation: demo-pop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  /* 结束后释放 opacity 动画创建的 backdrop root，让菜单能采样下层内容。 */
+  animation: demo-pop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 .demo-in-fade-up {
   animation: demo-fade-up 0.5s var(--ease) both;
 }
 .demo-in-slide-up {
-  animation: demo-slide-up 0.6s var(--ease) both;
+  animation: demo-slide-up 0.6s var(--ease) backwards;
 }
 .demo-in-slide-right {
   animation: demo-slide-right 0.5s var(--ease) both;
@@ -338,7 +339,7 @@
   animation: demo-tab-icon-in 0.44s cubic-bezier(0.2, 1.38, 0.34, 1) both;
 }
 .demo-in-sheet {
-  animation: demo-sheet-up 0.5s cubic-bezier(0.2, 1.06, 0.32, 1) both;
+  animation: demo-sheet-up 0.5s cubic-bezier(0.2, 1.06, 0.32, 1) backwards;
 }
 .demo-in-ring {
   animation: demo-ring-draw 0.9s cubic-bezier(0.2, 0.82, 0.24, 1) both;
@@ -346,11 +347,25 @@
 .demo-loop-petal {
   animation: demo-ios-petal 0.96s linear infinite;
 }
-.demo-glass-interactive {
-  transition: transform 0.36s cubic-bezier(0.2, 1.4, 0.34, 1), box-shadow 0.24s ease;
+/* 控件按下时露出轨道，松开后恢复白色滑块。 */
+.demo-switch > span,
+.demo-slider-thumb {
+  transform-origin: center;
 }
-.demo-glass-interactive:active {
-  transform: scale(1.06);
+.demo-switch[aria-disabled="false"]:active > span,
+.demo-slider-thumb[data-dragging] {
+  background: rgba(255, 255, 255, 0.32) !important;
+  backdrop-filter: blur(2px) saturate(145%);
+  -webkit-backdrop-filter: blur(2px) saturate(145%);
+  box-shadow: inset 0 1px 2px white, inset 0 -1px 2px #ffffffb0, 0 3px 12px #10152533 !important;
+}
+.demo-switch[aria-disabled="false"]:active > span {
+  transform: scale(1.21, 1.38);
+}
+.demo-bar-button svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 2.25;
 }
 .demo-tab-track {
   user-select: none;
@@ -391,8 +406,8 @@
   border-radius: inherit;
   pointer-events: none;
   background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.64) 0%,
+    var(--lg-sheen-angle),
+    rgba(255, 255, 255, 0.94) 0%,
     rgba(255, 255, 255, 0.04) 34%,
     rgba(60, 60, 67, 0.08) 66%,
     rgba(255, 255, 255, 0.3) 100%
@@ -402,7 +417,7 @@
     linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  padding: 0.75px;
+  padding: 1px;
 }
 .demo-glass::after {
   content: "";
@@ -423,14 +438,20 @@
   opacity: 0;
   animation: demo-sheen-sweep 1.5s cubic-bezier(0.2, 0.7, 0.3, 1) 0.12s both;
 }
-.demo-stage[data-compact="true"] .demo-glass-refract::after {
+.demo-stage[data-compact="true"] .demo-glass::after {
   animation: demo-sheen-sweep 4.8s cubic-bezier(0.2, 0.7, 0.3, 1) 0.2s infinite;
 }
 .demo-stage[data-paused="true"] .demo-liquid-indicator-glint,
-.demo-stage[data-paused="true"] .demo-glass-refract::after {
+.demo-stage[data-paused="true"] .demo-glass::after {
   animation-play-state: paused;
 }
 .entry-card:hover .demo-stage[data-paused="true"] .demo-liquid-indicator-glint,
-.entry-card:hover .demo-stage[data-paused="true"] .demo-glass-refract::after {
+.entry-card:hover .demo-stage[data-paused="true"] .demo-glass::after {
   animation-play-state: running;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .demo-glass {
+    background: var(--demo-opaque, #f5f5f7) !important;
+  }
 }

@@ -320,7 +320,7 @@ export const actionEntries: PlatformEntry[] = [
     evidence: 'official-spec',
     confidence: 'high',
     sources: actionSources,
-    demo: { renderer: 'material', scenario: 'fab', initialVariant: 'extended' },
+    demo: { renderer: 'material', scenario: 'fab', initialVariant: 'regular' },
     related: ['android-fab', 'android-fab-menu'],
     pitfalls: [b('标签要短且动宾明确，避免把 Extended FAB 做成通栏按钮。', 'Keep the label short and verb-led; it is not a full-width button.')],
     tags: ['M3', 'FAB', 'Extended'],

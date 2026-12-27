@@ -9,8 +9,8 @@ import { AndroidScenario } from './AndroidScenario'
 import { HarmonyScenario } from './HarmonyScenario'
 
 const DESIGN_WIDTH = 360
-const FULL_HEIGHT = 556
-const COMPACT_HEIGHT = 258
+const FULL_HEIGHT = 610
+const COMPACT_HEIGHT = 322
 
 export function PlatformPreview({
   entry,
@@ -122,6 +122,9 @@ export function PlatformLiveDemo({
   const [theme, setTheme] = useState<'light' | 'dark'>(
     entry.demo.initialTheme ?? siteTheme,
   )
+  const selectedState = stateId === 'dynamic-light' || stateId === 'dynamic-dark'
+    ? `dynamic-${theme}`
+    : stateId
 
   useEffect(() => {
     setVariantId(entry.demo.initialVariant ?? entry.variants[0]?.id ?? '')
@@ -135,6 +138,20 @@ export function PlatformLiveDemo({
     entry.states,
     siteTheme,
   ])
+
+  const selectVariant = (variant: string) => {
+    setVariantId(variant)
+    if (entry.demo.scenario === 'checkbox') setStateId(variant)
+  }
+
+  const selectState = (state: string) => {
+    setStateId(state)
+    if (state === 'dynamic-dark') setTheme('dark')
+    if (state === 'dynamic-light') setTheme('light')
+    if (entry.demo.scenario === 'checkbox' && entry.variants.some((item) => item.id === state)) {
+      setVariantId(state)
+    }
+  }
 
   const reset = () => {
     setVariantId(entry.demo.initialVariant ?? entry.variants[0]?.id ?? '')
@@ -154,7 +171,7 @@ export function PlatformLiveDemo({
                   key={variant.id}
                   type="button"
                   data-active={variant.id === variantId || undefined}
-                  onClick={() => setVariantId(variant.id)}
+                  onClick={() => selectVariant(variant.id)}
                 >
                   {variant.label}
                 </button>
@@ -169,8 +186,8 @@ export function PlatformLiveDemo({
               <button
                 key={state.id}
                 type="button"
-                data-active={state.id === stateId || undefined}
-                onClick={() => setStateId(state.id)}
+                data-active={state.id === selectedState || undefined}
+                onClick={() => selectState(state.id)}
               >
                 {state.label}
               </button>
@@ -196,7 +213,7 @@ export function PlatformLiveDemo({
         skin={skin}
         theme={theme}
         variantId={variantId}
-        stateId={stateId}
+        stateId={selectedState}
       />
       <p className="platform-demo-note">{labels.note}</p>
     </div>
