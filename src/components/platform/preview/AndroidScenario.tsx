@@ -2744,7 +2744,7 @@ export function AndroidScenario(props: ScenarioProps) {
 
   return (
     <SkinContext.Provider value={props.skin}>
-      <div className="ad-root" data-scene={scenario} data-skin={props.skin} data-variant={variant} data-state={state}>
+      <div className="android-preview-root" data-scene={scenario} data-skin={props.skin} data-variant={variant} data-state={state}>
         {content}
       </div>
     </SkinContext.Provider>
